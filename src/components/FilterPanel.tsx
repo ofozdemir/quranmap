@@ -1,0 +1,253 @@
+"use client";
+
+import React from "react";
+import { Layers, Sparkles, Tag, X } from "lucide-react";
+import type {
+  LayoutMode,
+  Locale,
+  NodeType,
+  ProvenanceLayer,
+  RevelationFilter,
+  SurahMeta,
+} from "@/types/firmament";
+import { LAYER_COLORS, NODE_COLORS, TEXTS } from "@/lib/i18n";
+
+interface FilterPanelProps {
+  locale: Locale;
+  layoutMode: LayoutMode;
+  onLayoutChange: (mode: LayoutMode) => void;
+  visibleTypes: Set<NodeType>;
+  onToggleType: (type: NodeType) => void;
+  activeLayers: Set<ProvenanceLayer>;
+  onToggleLayer: (layer: ProvenanceLayer) => void;
+  revelationFilter: RevelationFilter;
+  onRevelationChange: (rev: RevelationFilter) => void;
+  surahFilter: number | null;
+  onSurahFilterChange: (surah: number | null) => void;
+  surahs: SurahMeta[];
+  showLabels: boolean;
+  onToggleLabels: () => void;
+  onClose: () => void;
+}
+
+const NODE_TYPE_ORDER: NodeType[] = [
+  "person",
+  "concept",
+  "story",
+  "place",
+  "nation",
+  "root",
+  "surah",
+  "ayah",
+];
+
+const LAYER_ORDER: ProvenanceLayer[] = [
+  "narrative",
+  "thematic",
+  "linguistic",
+  "structural",
+];
+
+const LAYOUT_ORDER: LayoutMode[] = ["firmament", "spiral", "sphere"];
+
+export default function FilterPanel({
+  locale,
+  layoutMode,
+  onLayoutChange,
+  visibleTypes,
+  onToggleType,
+  activeLayers,
+  onToggleLayer,
+  revelationFilter,
+  onRevelationChange,
+  surahFilter,
+  onSurahFilterChange,
+  surahs,
+  showLabels,
+  onToggleLabels,
+  onClose,
+}: FilterPanelProps) {
+  const t = TEXTS[locale];
+
+  return (
+    <div className="flex max-h-[calc(100vh-7.5rem)] w-72 flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/85 shadow-2xl backdrop-blur-xl sm:w-80">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+          <Layers className="h-4 w-4 text-amber-300" />
+          <span>{t.filters}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+          aria-label="Close filters"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="space-y-5 overflow-y-auto p-4 text-xs">
+        {/* 3D Layout Switcher */}
+        <section>
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="font-semibold uppercase tracking-wider text-slate-400">
+              {t.layoutTitle}
+            </h3>
+            <button
+              type="button"
+              onClick={onToggleLabels}
+              className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
+                showLabels
+                  ? "border-amber-300/50 bg-amber-400/15 text-amber-200"
+                  : "border-white/10 bg-white/5 text-slate-400"
+              }`}
+            >
+              <Tag className="h-3 w-3" />
+              <span>{t.hideLabels}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-1.5">
+            {LAYOUT_ORDER.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onLayoutChange(mode)}
+                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left font-medium transition ${
+                  layoutMode === mode
+                    ? "border-amber-300/60 bg-amber-400/15 text-amber-100"
+                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                }`}
+              >
+                <span>{t.layouts[mode]}</span>
+                {layoutMode === mode && (
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                )}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Provenance / Evidence Layers */}
+        <section>
+          <h3 className="mb-2 font-semibold uppercase tracking-wider text-slate-400">
+            {t.provenanceTitle}
+          </h3>
+          <div className="space-y-1.5">
+            {LAYER_ORDER.map((layer) => {
+              const active = activeLayers.has(layer);
+              return (
+                <button
+                  key={layer}
+                  type="button"
+                  onClick={() => onToggleLayer(layer)}
+                  className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                    active
+                      ? "border-white/20 bg-white/10 text-slate-100"
+                      : "border-white/5 bg-white/[0.02] text-slate-500"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{
+                        backgroundColor: LAYER_COLORS[layer],
+                        opacity: active ? 1 : 0.25,
+                      }}
+                    />
+                    <span>{t.provenance[layer]}</span>
+                  </div>
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      active ? "bg-emerald-400" : "bg-slate-700"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Entity Types */}
+        <section>
+          <h3 className="mb-2 font-semibold uppercase tracking-wider text-slate-400">
+            {t.nodeTypesTitle}
+          </h3>
+          <div className="grid grid-cols-1 gap-1.5">
+            {NODE_TYPE_ORDER.map((nt) => {
+              const active = visibleTypes.has(nt);
+              return (
+                <button
+                  key={nt}
+                  type="button"
+                  onClick={() => onToggleType(nt)}
+                  className={`flex items-center justify-between rounded-xl border px-3 py-1.5 text-left transition ${
+                    active
+                      ? "border-white/15 bg-white/[0.07] text-slate-100"
+                      : "border-white/5 bg-transparent text-slate-500"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{
+                        backgroundColor: NODE_COLORS[nt],
+                        opacity: active ? 1 : 0.25,
+                      }}
+                    />
+                    <span>{t.nodeTypes[nt]}</span>
+                  </div>
+                  <span className="text-[10px] text-slate-400">
+                    {active ? "ON" : "OFF"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Revelation Filter & Surah Dropdown */}
+        <section className="space-y-2.5">
+          <h3 className="font-semibold uppercase tracking-wider text-slate-400">
+            {t.revelationTitle}
+          </h3>
+          <div className="grid grid-cols-3 gap-1">
+            {(["all", "meccan", "medinan"] as RevelationFilter[]).map((rv) => (
+              <button
+                key={rv}
+                type="button"
+                onClick={() => onRevelationChange(rv)}
+                className={`rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium transition ${
+                  revelationFilter === rv
+                    ? "border-cyan-300/60 bg-cyan-400/15 text-cyan-100"
+                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                }`}
+              >
+                {rv === "all" ? t.showAll : rv === "meccan" ? t.meccan : t.medinan}
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-400">
+              {t.surahFilterLabel}
+            </label>
+            <select
+              value={surahFilter ?? ""}
+              onChange={(e) =>
+                onSurahFilterChange(e.target.value ? Number(e.target.value) : null)
+              }
+              className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-300/60"
+            >
+              <option value="">{t.allSurahs}</option>
+              {surahs.map((s) => (
+                <option key={s.number} value={s.number}>
+                  {s.number}. {locale === "tr" ? s.nameTr : s.nameEn} ({s.ayahCount})
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
