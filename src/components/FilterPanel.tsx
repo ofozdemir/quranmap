@@ -45,6 +45,7 @@ const LAYER_ORDER: ProvenanceLayer[] = [
   "narrative",
   "thematic",
   "linguistic",
+  "crossref",
   "structural",
 ];
 

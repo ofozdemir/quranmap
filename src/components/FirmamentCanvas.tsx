@@ -30,6 +30,7 @@ interface FirmamentCanvasProps {
   revelationFilter: RevelationFilter;
   surahFilter: number | null;
   selectedNodeId: string | null;
+  highlightedNodeIds?: Set<string> | null;
   focusSeq: number;
   resetSeq: number;
   pathSteps: PathStep[] | null;
@@ -104,6 +105,7 @@ export default function FirmamentCanvas({
   revelationFilter,
   surahFilter,
   selectedNodeId,
+  highlightedNodeIds = null,
   focusSeq,
   resetSeq,
   pathSteps,
@@ -126,6 +128,7 @@ export default function FirmamentCanvas({
     revelationFilter,
     surahFilter,
     selectedNodeId,
+    highlightedNodeIds,
     pathSteps,
     showLabels,
     hoveredId,
@@ -142,6 +145,7 @@ export default function FirmamentCanvas({
     revelationFilter,
     surahFilter,
     selectedNodeId,
+    highlightedNodeIds,
     pathSteps,
     showLabels,
     hoveredId,
@@ -177,13 +181,13 @@ export default function FirmamentCanvas({
       if (ok && surahFilter !== null && (n.type === "ayah" || n.type === "surah")) {
         ok = n.surah === surahFilter;
       }
-      // Always show nodes on active path or directly connected to selected node
-      if (pSet.has(n.id) || nSet.has(n.id)) ok = true;
+      // Always show nodes on active path, query highlights, or directly connected to selected node
+      if (pSet.has(n.id) || nSet.has(n.id) || highlightedNodeIds?.has(n.id)) ok = true;
       mask[i] = ok ? 1 : 0;
     }
 
     return { visibleMask: mask, neighborIds: nSet, pathNodeIds: pSet };
-  }, [nodes, adjacency, visibleTypes, activeLayers, revelationFilter, surahFilter, selectedNodeId, pathSteps]);
+  }, [nodes, adjacency, visibleTypes, activeLayers, revelationFilter, surahFilter, selectedNodeId, highlightedNodeIds, pathSteps]);
 
   const filterRef = useRef({ visibleMask, neighborIds, pathNodeIds });
   filterRef.current = { visibleMask, neighborIds, pathNodeIds };
@@ -240,15 +244,29 @@ export default function FirmamentCanvas({
     controls.dampingFactor = 0.065;
     controls.rotateSpeed = 0.65;
     controls.zoomSpeed = 0.95;
+    controls.panSpeed = 0.85;
+    controls.screenSpacePanning = true;
+    controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.PAN,
+    };
     controls.minDistance = 14;
     controls.maxDistance = 560;
     controls.target.set(0, 0, 0);
 
-    // Cancel auto fly-to on user interaction
-    const cancelCamAnim = () => {
+    let isControlsActive = false;
+    let activePointerId: number | null = null;
+    const onControlsStart = () => {
+      isControlsActive = true;
       if (cameraAnimRef.current) cameraAnimRef.current.active = false;
     };
-    controls.addEventListener("start", cancelCamAnim);
+    const onControlsEnd = () => {
+      isControlsActive = false;
+      activePointerId = null;
+    };
+    controls.addEventListener("start", onControlsStart);
+    controls.addEventListener("end", onControlsEnd);
 
     // 1. Ambient deep-space starfield
     const bgCount = 1300;
@@ -354,9 +372,15 @@ export default function FirmamentCanvas({
     scene.add(edgeGroup);
 
     const updateAttributes = () => {
-      const { selectedNodeId: selId, hoveredId: hovId, pathSteps: pSteps } = propsRef.current;
+      const {
+        selectedNodeId: selId,
+        hoveredId: hovId,
+        pathSteps: pSteps,
+        highlightedNodeIds: hSet,
+      } = propsRef.current;
       const { visibleMask: mask, neighborIds: nSet, pathNodeIds: pSet } = filterRef.current;
-      const hasFocus = Boolean(selId || (pSteps && pSteps.length > 0));
+      const hasHighlightSet = Boolean(hSet && hSet.size > 0);
+      const hasFocus = Boolean(selId || (pSteps && pSteps.length > 0) || hasHighlightSet);
 
       for (let i = 0; i < count; i++) {
         const n = nodes[i];
@@ -364,6 +388,7 @@ export default function FirmamentCanvas({
         const isSel = n.id === selId;
         const isHov = n.id === hovId;
         const isPath = pSet.has(n.id);
+        const isQueryHit = Boolean(hSet && hSet.has(n.id));
         const isNeighbor = nSet.has(n.id);
 
         let baseSize = 1.9;
@@ -374,21 +399,22 @@ export default function FirmamentCanvas({
         else if (n.type === "ayah") baseSize = n.deg > 2 ? 2.8 : 1.7;
 
         if (isSel || isPath) baseSize *= 1.85;
+        else if (isQueryHit) baseSize *= 1.75;
         else if (isHov || isNeighbor) baseSize *= 1.45;
 
         sizes[i] = baseSize;
 
         if (!vis) {
           alphas[i] = 0.0;
-        } else if (isSel || isPath || isHov) {
+        } else if (isSel || isPath || isHov || isQueryHit) {
           alphas[i] = 1.0;
         } else if (hasFocus) {
-          alphas[i] = isNeighbor ? 0.96 : 0.14;
+          alphas[i] = isNeighbor ? 0.96 : 0.12;
         } else {
           alphas[i] = n.type === "ayah" ? (n.deg > 2 ? 0.72 : 0.48) : 0.92;
         }
 
-        pulses[i] = isSel || isPath ? 1.0 : 0.0;
+        pulses[i] = isSel || isPath || isQueryHit ? 1.0 : 0.0;
       }
 
       starGeo.attributes.aSize.needsUpdate = true;
@@ -491,6 +517,7 @@ export default function FirmamentCanvas({
 
     // Pointer interaction (screen-space picking for crisp selection at any distance)
     let pointerDownPos = { x: 0, y: 0 };
+    let pointerDownButton = -1;
     const projVec = new THREE.Vector3();
 
     const pickNearestStar = (clientX: number, clientY: number): string | null => {
@@ -529,11 +556,49 @@ export default function FirmamentCanvas({
       return bestId;
     };
 
+    const forceReleaseControls = (pointerId?: number) => {
+      if (!isControlsActive) return;
+      const pid = pointerId ?? activePointerId;
+      isControlsActive = false;
+      activePointerId = null;
+      if (pid !== null && pid !== undefined) {
+        try {
+          if (renderer.domElement.hasPointerCapture(pid)) {
+            renderer.domElement.releasePointerCapture(pid);
+          }
+        } catch {
+          // ignore if capture already released
+        }
+        renderer.domElement.dispatchEvent(
+          new PointerEvent("pointerup", {
+            pointerId: pid,
+            bubbles: false,
+            cancelable: true,
+          })
+        );
+      }
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
     const onPointerDown = (e: PointerEvent) => {
+      activePointerId = e.pointerId;
+      pointerDownButton = e.button;
       pointerDownPos = { x: e.clientX, y: e.clientY };
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      // Guard against OrbitControls getting stuck in pan/orbit if pointerup was swallowed
+      if (isControlsActive && e.pointerType === "mouse" && e.buttons === 0) {
+        forceReleaseControls(e.pointerId);
+      }
+      if (isControlsActive) {
+        renderer.domElement.style.cursor = "grabbing";
+        return;
+      }
       const hit = pickNearestStar(e.clientX, e.clientY);
       renderer.domElement.style.cursor = hit ? "pointer" : "grab";
       if (hit !== propsRef.current.hoveredId) {
@@ -542,17 +607,35 @@ export default function FirmamentCanvas({
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      const wasLeftClick = e.button === 0 && pointerDownButton === 0;
+      pointerDownButton = -1;
+      if (!wasLeftClick) return; // Never select stars on right-click pan or middle-click
+
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 5) return; // Was an orbit/pan drag
+      if (dist > 5) return; // Was an orbit drag
       const hit = pickNearestStar(e.clientX, e.clientY);
       if (hit) {
         propsRef.current.onSelectNode(hit);
       }
     };
 
+    const onWindowBlur = () => {
+      pointerDownButton = -1;
+      forceReleaseControls();
+    };
+
+    const onWindowPointerUp = (e: PointerEvent) => {
+      if (isControlsActive && e.target !== renderer.domElement) {
+        forceReleaseControls(e.pointerId);
+      }
+    };
+
+    renderer.domElement.addEventListener("contextmenu", onContextMenu);
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("blur", onWindowBlur);
+    window.addEventListener("pointerup", onWindowPointerUp);
 
     // Resize observer
     const onResize = () => {
@@ -691,7 +774,11 @@ export default function FirmamentCanvas({
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", onResize);
-      controls.removeEventListener("start", cancelCamAnim);
+      window.removeEventListener("blur", onWindowBlur);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      controls.removeEventListener("start", onControlsStart);
+      controls.removeEventListener("end", onControlsEnd);
+      renderer.domElement.removeEventListener("contextmenu", onContextMenu);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
@@ -725,7 +812,7 @@ export default function FirmamentCanvas({
     if (!refs) return;
     refs.updateAttributes();
     refs.rebuildEdges();
-  }, [visibleMask, neighborIds, pathNodeIds, selectedNodeId, hoveredId, activeLayers, pathSteps]);
+  }, [visibleMask, neighborIds, pathNodeIds, selectedNodeId, highlightedNodeIds, hoveredId, activeLayers, pathSteps]);
 
   // Fly camera to focused node
   useEffect(() => {
@@ -769,7 +856,10 @@ export default function FirmamentCanvas({
   }, [resetSeq]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#040711]">
+    <div
+      className="relative h-full w-full overflow-hidden bg-[#040711]"
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <div ref={containerRef} className="h-full w-full" />
 
       {/* Projected 3D Celestial Labels */}

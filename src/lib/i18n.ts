@@ -18,6 +18,7 @@ export const LAYER_COLORS: Record<ProvenanceLayer, string> = {
   linguistic: "#3ef2c8",
   narrative: "#ff8b60",
   thematic: "#78a6ff",
+  crossref: "#f472b6",
 };
 
 export const TEXTS = {
@@ -56,6 +57,7 @@ export const TEXTS = {
       narrative: "Kıssa, Silsile & Tarih",
       thematic: "Tematik Kavram & Tefsir",
       linguistic: "Arapça Kök Ortaklığı",
+      crossref: "Müteşâbihât & Ayet Benzerliği",
       structural: "Sure / Nüzul Yapısı",
     } as Record<ProvenanceLayer, string>,
     revelationTitle: "Nüzul Dönemi",
@@ -133,6 +135,7 @@ export const TEXTS = {
       narrative: "Narrative, Lineage & History",
       thematic: "Thematic Concepts",
       linguistic: "Arabic Root Morphology",
+      crossref: "Cross-References (Root Similarity)",
       structural: "Surah & Structural",
     } as Record<ProvenanceLayer, string>,
     revelationTitle: "Revelation Period",

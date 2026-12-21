@@ -8,6 +8,7 @@ import {
   Layers,
   RotateCcw,
   Sparkles,
+  X,
 } from "lucide-react";
 import type {
   FirmamentGraphData,
@@ -22,6 +23,7 @@ import type {
   VersesMap,
 } from "@/types/firmament";
 import { findShortestPath } from "@/lib/graphUtils";
+import type { SmartQueryResult } from "@/lib/smartQuery";
 import { TEXTS } from "@/lib/i18n";
 import FirmamentCanvas from "./FirmamentCanvas";
 import SearchBar from "./SearchBar";
@@ -44,6 +46,7 @@ const ALL_LAYERS: ProvenanceLayer[] = [
   "narrative",
   "thematic",
   "linguistic",
+  "crossref",
   "structural",
 ];
 
@@ -65,6 +68,10 @@ export default function QuranFirmamentApp() {
   const [showLabels, setShowLabels] = useState(true);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [nav, setNav] = useState<{ history: string[]; index: number }>({
+    history: [],
+    index: -1,
+  });
   const [focusSeq, setFocusSeq] = useState(0);
   const [resetSeq, setResetSeq] = useState(0);
 
@@ -73,6 +80,11 @@ export default function QuranFirmamentApp() {
   const [toId, setToId] = useState<string | null>("p:muhammed");
   const [pathSteps, setPathSteps] = useState<PathStep[] | null>(null);
   const [pathNotFound, setPathNotFound] = useState(false);
+  const [queryHighlight, setQueryHighlight] = useState<{
+    title: string;
+    subtitle: string;
+    nodeIds: string[];
+  } | null>(null);
 
   const t = TEXTS[locale];
 
@@ -127,9 +139,65 @@ export default function QuranFirmamentApp() {
   const handleSelectNode = useCallback((nodeId: string | null) => {
     setSelectedNodeId(nodeId);
     if (nodeId) {
+      setNav((prev) => {
+        const base = prev.history.slice(0, prev.index + 1);
+        if (base[base.length - 1] === nodeId) return prev;
+        const nextHistory = [...base, nodeId];
+        return { history: nextHistory, index: nextHistory.length - 1 };
+      });
       setFocusSeq((s) => s + 1);
+    } else {
+      setNav({ history: [], index: -1 });
     }
   }, []);
+
+  const canGoBack = nav.index > 0;
+  const canGoForward = nav.index >= 0 && nav.index < nav.history.length - 1;
+  const prevNode =
+    canGoBack && nav.history[nav.index - 1]
+      ? nodesById.get(nav.history[nav.index - 1]) || null
+      : null;
+
+  const handleGoBack = useCallback(() => {
+    setNav((prev) => {
+      if (prev.index <= 0) return prev;
+      const nextIdx = prev.index - 1;
+      const targetId = prev.history[nextIdx];
+      if (targetId) {
+        setSelectedNodeId(targetId);
+        setFocusSeq((s) => s + 1);
+      }
+      return { ...prev, index: nextIdx };
+    });
+  }, []);
+
+  const handleGoForward = useCallback(() => {
+    setNav((prev) => {
+      if (prev.index < 0 || prev.index >= prev.history.length - 1) return prev;
+      const nextIdx = prev.index + 1;
+      const targetId = prev.history[nextIdx];
+      if (targetId) {
+        setSelectedNodeId(targetId);
+        setFocusSeq((s) => s + 1);
+      }
+      return { ...prev, index: nextIdx };
+    });
+  }, []);
+
+  // Alt+Left / Alt+Right shortcuts for Inspector history
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleGoBack();
+      } else if (e.altKey && e.key === "ArrowRight") {
+        e.preventDefault();
+        handleGoForward();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleGoBack, handleGoForward]);
 
   const handleToggleType = useCallback((nt: NodeType) => {
     setVisibleTypes((prev) => {
@@ -161,14 +229,80 @@ export default function QuranFirmamentApp() {
       if (result) {
         setPathSteps(result);
         setPathNotFound(false);
-        setSelectedNodeId(end);
-        setFocusSeq((s) => s + 1);
+        handleSelectNode(end);
       } else {
         setPathSteps(null);
         setPathNotFound(true);
       }
     },
-    [nodesById, adjacency, activeLayers]
+    [nodesById, adjacency, activeLayers, handleSelectNode]
+  );
+
+  const rootVerseIndex = useMemo(() => {
+    if (!verses) return null;
+    const map = new Map<string, string[]>();
+    for (const key of Object.keys(verses)) {
+      const v = verses[key];
+      for (const r of v.r) {
+        let arr = map.get(r);
+        if (!arr) {
+          arr = [];
+          map.set(r, arr);
+        }
+        arr.push(key);
+      }
+    }
+    return map;
+  }, [verses]);
+
+  const highlightedNodeIds = useMemo(
+    () => (queryHighlight ? new Set(queryHighlight.nodeIds) : null),
+    [queryHighlight]
+  );
+
+  const handleExploreRoot = useCallback(
+    (rootAr: string) => {
+      if (!graph) return;
+      const curated = graph.rootAyahs[`r:${rootAr}`];
+      const occ =
+        curated || (rootVerseIndex ? rootVerseIndex.get(rootAr) : undefined) || [];
+      if (occ.length === 0) return;
+      const ids = occ.map((ak) => `a:${ak}`);
+      if (nodesById.has(`r:${rootAr}`)) ids.push(`r:${rootAr}`);
+      setQueryHighlight({
+        title: `${locale === "tr" ? "Kök Takımyıldızı" : "Root Constellation"}: ${rootAr}`,
+        subtitle:
+          locale === "tr"
+            ? `${occ.length} ayette geçiyor — tümü 3D uzayda parlatıldı`
+            : `Appears in ${occ.length} verses — illuminated in 3D`,
+        nodeIds: ids,
+      });
+    },
+    [graph, rootVerseIndex, nodesById, locale]
+  );
+
+  const handleRunSmartQuery = useCallback(
+    (res: SmartQueryResult) => {
+      if (res.kind === "connect") {
+        setQueryHighlight(null);
+        setFromId(res.fromNode.id);
+        setToId(res.toNode.id);
+        setLeftDrawer("connect");
+        handleTracePath(res.fromNode.id, res.toNode.id);
+      } else {
+        setPathSteps(null);
+        setPathNotFound(false);
+        setQueryHighlight({
+          title: res.title,
+          subtitle: res.subtitle,
+          nodeIds: res.nodeIds,
+        });
+        if (res.nodeIds.length === 1) {
+          handleSelectNode(res.nodeIds[0]);
+        }
+      }
+    },
+    [handleTracePath, handleSelectNode]
   );
 
   const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) || null : null;
@@ -209,6 +343,7 @@ export default function QuranFirmamentApp() {
         revelationFilter={revelationFilter}
         surahFilter={surahFilter}
         selectedNodeId={selectedNodeId}
+        highlightedNodeIds={highlightedNodeIds}
         focusSeq={focusSeq}
         resetSeq={resetSeq}
         pathSteps={pathSteps}
@@ -242,10 +377,12 @@ export default function QuranFirmamentApp() {
         {/* Omni Search */}
         <div className="pointer-events-auto order-3 w-full md:order-2 md:w-auto md:flex-1 md:max-w-md">
           <SearchBar
-            nodes={graph.nodes}
+            graph={graph}
             verses={verses}
+            rootVerseIndex={rootVerseIndex}
             locale={locale}
             onSelect={(id) => handleSelectNode(id)}
+            onRunSmartQuery={handleRunSmartQuery}
           />
         </div>
 
@@ -284,9 +421,10 @@ export default function QuranFirmamentApp() {
           <button
             type="button"
             onClick={() => {
-              setSelectedNodeId(null);
+              handleSelectNode(null);
               setPathSteps(null);
               setPathNotFound(false);
+              setQueryHighlight(null);
               setResetSeq((s) => s + 1);
             }}
             className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/75 px-2.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-xl transition hover:bg-slate-900"
@@ -365,9 +503,16 @@ export default function QuranFirmamentApp() {
             verses={verses}
             surahs={graph.surahs}
             rootAyahs={graph.rootAyahs}
+            allRoots={graph.allRoots}
             activeLayers={activeLayers}
             locale={locale}
+            canGoBack={canGoBack}
+            canGoForward={canGoForward}
+            prevNode={prevNode}
+            onGoBack={handleGoBack}
+            onGoForward={handleGoForward}
             onSelectNode={handleSelectNode}
+            onExploreRoot={handleExploreRoot}
             onFocusNode={(id) => {
               setSelectedNodeId(id);
               setFocusSeq((s) => s + 1);
@@ -376,14 +521,63 @@ export default function QuranFirmamentApp() {
               setFromId(id);
               setLeftDrawer("connect");
             }}
-            onClose={() => setSelectedNodeId(null)}
+            onClose={() => handleSelectNode(null)}
           />
         </aside>
       )}
 
-      {/* Bottom Legend & Quick Guided Journey Pill Bar */}
+      {/* Bottom Legend, Smart Query Results & Quick Guided Journey Pill Bar */}
       <footer className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2 px-3">
-        {!selectedNode && !leftDrawer && (
+        {queryHighlight && (
+          <div className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-cyan-400/35 bg-slate-950/88 px-4 py-2.5 shadow-2xl backdrop-blur-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-200">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                  <span className="truncate">{queryHighlight.title}</span>
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  {queryHighlight.subtitle}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQueryHighlight(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                title={locale === "tr" ? "Vurgulamayı Temizle" : "Clear Highlight"}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="mt-2 flex max-h-20 flex-wrap gap-1 overflow-y-auto">
+              {queryHighlight.nodeIds.slice(0, 40).map((nid) => {
+                const n = nodesById.get(nid);
+                if (!n) return null;
+                return (
+                  <button
+                    key={nid}
+                    type="button"
+                    onClick={() => handleSelectNode(nid)}
+                    className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
+                      selectedNodeId === nid
+                        ? "border-amber-300 bg-amber-400/20 text-amber-100"
+                        : "border-white/15 bg-white/5 text-slate-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"
+                    }`}
+                  >
+                    {locale === "tr" ? n.nameTr : n.nameEn}
+                  </button>
+                );
+              })}
+              {queryHighlight.nodeIds.length > 40 && (
+                <span className="px-1.5 py-0.5 text-[10px] text-slate-400">
+                  +{queryHighlight.nodeIds.length - 40}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!selectedNode && !leftDrawer && !queryHighlight && (
           <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/12 bg-slate-950/75 px-3.5 py-2 text-xs shadow-xl backdrop-blur-xl">
             <span className="flex items-center gap-1.5 text-slate-300">
               <Compass className="h-3.5 w-3.5 text-amber-300" />

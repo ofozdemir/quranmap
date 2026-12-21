@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   BookOpen,
   ChevronRight,
   Crosshair,
@@ -23,6 +25,7 @@ import {
   NODE_COLORS,
   TEXTS,
 } from "@/lib/i18n";
+import SurahDnaChart from "./SurahDnaChart";
 
 interface InspectorPanelProps {
   node: GraphNode;
@@ -31,9 +34,16 @@ interface InspectorPanelProps {
   verses: VersesMap | null;
   surahs: SurahMeta[];
   rootAyahs: Record<string, string[]>;
+  allRoots?: Record<string, [number, number, number]>;
   activeLayers: Set<ProvenanceLayer>;
   locale: Locale;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  prevNode: GraphNode | null;
+  onGoBack: () => void;
+  onGoForward: () => void;
   onSelectNode: (id: string) => void;
+  onExploreRoot: (rootAr: string) => void;
   onFocusNode: (id: string) => void;
   onConnectFrom: (id: string) => void;
   onClose: () => void;
@@ -43,6 +53,7 @@ const LAYER_ORDER: ProvenanceLayer[] = [
   "narrative",
   "thematic",
   "linguistic",
+  "crossref",
   "structural",
 ];
 
@@ -53,9 +64,16 @@ export default function InspectorPanel({
   verses,
   surahs,
   rootAyahs,
+  allRoots,
   activeLayers,
   locale,
+  canGoBack,
+  canGoForward,
+  prevNode,
+  onGoBack,
+  onGoForward,
   onSelectNode,
+  onExploreRoot,
   onFocusNode,
   onConnectFrom,
   onClose,
@@ -80,6 +98,7 @@ export default function InspectorPanel({
       narrative: [],
       thematic: [],
       linguistic: [],
+      crossref: [],
       structural: [],
     };
     const list = adjacency.get(node.id) || [];
@@ -101,6 +120,40 @@ export default function InspectorPanel({
 
   return (
     <div className="flex max-h-[calc(100vh-7.5rem)] w-80 flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/90 shadow-2xl backdrop-blur-xl sm:w-[26rem]">
+      {/* Navigation History Bar */}
+      {(canGoBack || canGoForward) && (
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px]">
+          <button
+            type="button"
+            disabled={!canGoBack}
+            onClick={onGoBack}
+            className="flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 font-medium text-slate-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
+            title={locale === "tr" ? "Geri Dön (Alt + ←)" : "Back (Alt + ←)"}
+          >
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+            <span className="truncate">
+              {prevNode
+                ? `${locale === "tr" ? "Geri" : "Back"}: ${
+                    locale === "tr" ? prevNode.nameTr : prevNode.nameEn
+                  }`
+                : locale === "tr"
+                  ? "Geri"
+                  : "Back"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!canGoForward}
+            onClick={onGoForward}
+            className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30"
+            title={locale === "tr" ? "İleri (Alt + →)" : "Forward (Alt + →)"}
+          >
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-3.5">
         <div className="min-w-0">
@@ -181,6 +234,65 @@ export default function InspectorPanel({
           </p>
         )}
 
+        {/* Surah Radial DNA Fingerprint */}
+        {node.type === "surah" && surahMeta?.dna && (
+          <SurahDnaChart
+            dna={surahMeta.dna}
+            rev={surahMeta.rev}
+            locale={locale}
+            onSelectRoot={(r) => {
+              const rId = `r:${r}`;
+              if (nodesById.has(rId)) onSelectNode(rId);
+              onExploreRoot(r);
+            }}
+          />
+        )}
+
+        {/* Root Meccan/Medinan Distribution + 3D Constellation Button */}
+        {node.type === "root" && allRoots?.[node.nameAr] && (
+          <div className="space-y-2 rounded-xl border border-teal-400/20 bg-teal-950/20 p-3">
+            {(() => {
+              const [tot, mec, med] = allRoots[node.nameAr];
+              const mecPct = tot > 0 ? Math.round((mec / tot) * 100) : 0;
+              const medPct = 100 - mecPct;
+              return (
+                <>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-amber-200">
+                      {t.meccan}: {mec} ({mecPct}%)
+                    </span>
+                    <span className="text-cyan-200">
+                      {t.medinan}: {med} ({medPct}%)
+                    </span>
+                  </div>
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full bg-[#f0c15a]"
+                      style={{ width: `${mecPct}%` }}
+                    />
+                    <div
+                      className="h-full bg-[#5bc0f8]"
+                      style={{ width: `${medPct}%` }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onExploreRoot(node.nameAr)}
+                    className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-lg border border-teal-400/40 bg-teal-400/15 px-2.5 py-1.5 text-[11px] font-semibold text-teal-100 transition hover:bg-teal-400/25"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>
+                      {locale === "tr"
+                        ? `3D'de Tüm ${tot} Ayeti Parlat`
+                        : `Illuminate All ${tot} Verses in 3D`}
+                    </span>
+                  </button>
+                </>
+              );
+            })()}
+          </div>
+        )}
+
         {/* Ayah Full Content */}
         {node.type === "ayah" && (
           <div className="space-y-3">
@@ -240,22 +352,38 @@ export default function InspectorPanel({
                       {verse.r.map((rootStr) => {
                         const rootNodeId = `r:${rootStr}`;
                         const exists = nodesById.has(rootNodeId);
-                        return exists ? (
+                        const stats = allRoots?.[rootStr];
+                        return (
                           <button
                             key={rootStr}
                             type="button"
-                            onClick={() => onSelectNode(rootNodeId)}
-                            className="font-arabic rounded-lg border border-teal-400/40 bg-teal-400/15 px-2.5 py-1 text-sm font-medium text-teal-200 transition hover:bg-teal-400/25"
+                            onClick={() => {
+                              if (exists) {
+                                onSelectNode(rootNodeId);
+                              } else {
+                                onExploreRoot(rootStr);
+                              }
+                            }}
+                            title={
+                              stats
+                                ? `${rootStr} • ${stats[0]} ${
+                                    locale === "tr" ? "ayette geçer" : "verses"
+                                  }`
+                                : rootStr
+                            }
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-sm font-medium transition ${
+                              exists
+                                ? "border-teal-400/45 bg-teal-400/15 text-teal-200 hover:bg-teal-400/25"
+                                : "border-white/15 bg-white/5 text-slate-300 hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-200"
+                            }`}
                           >
-                            {rootStr}
+                            <span className="font-arabic">{rootStr}</span>
+                            {stats && (
+                              <span className="font-mono text-[10px] opacity-70">
+                                {stats[0]}
+                              </span>
+                            )}
                           </button>
-                        ) : (
-                          <span
-                            key={rootStr}
-                            className="font-arabic rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-sm text-slate-400"
-                          >
-                            {rootStr}
-                          </span>
                         );
                       })}
                     </div>

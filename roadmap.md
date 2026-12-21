@@ -54,3 +54,10 @@
 - [x] TypeScript tip kontrolü (`tsc --noEmit`) ve `next build` prodüksiyon derleme testi
 - [x] Canlı sunucu & grafik/ayet veri bütünlüğü doğrulaması (6.236 ayet, Connect yolları, JSON uçları)
 - [x] `README.md` (Vercel deploy adımları dahil) ve `roadmap.md` final işaretlemesi
+
+## Faz 8: Akıllı Keşif, Müteşâbihât Çapraz Referans & Kök DNA (Yeni)
+- [x] Sağ tuş pan takılmasının ve yanlış yıldız seçiminin giderilmesi (`FirmamentCanvas`)
+- [x] Sağ inceleme panelinde (Inspector) gezinme geçmişi ve Geri / İleri butonları (`Alt + ←/→`)
+- [x] **Özellik 1 — Müteşâbihât & Ayet Benzerliği (`crossref` katmanı):** 6.236 ayet arası TF-IDF Arapça kök benzerliğiyle 5.000+ çapraz referans bağlantısı
+- [x] **Özellik 6 — Sure Kök DNA Parmak İzi & 1.651 Kök İndeksi:** Her sure için SVG radyal DNA grafiği, tüm ayet köklerine tıklanabilir erişim ve Mekkî/Medenî dağılım barı
+- [x] **Özellik 7 — Doğal Dil Akıllı Keşif (Smart Query):** *"Sabır ve şükür"*, *"Secde ayetleri"*, *"30. cüz"*, *"Âdem'den Muhammed'e bağ kur"* gibi sorgularla 3D çoklu yıldız parlatma ve yol çizimi

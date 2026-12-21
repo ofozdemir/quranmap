@@ -135,6 +135,7 @@ def main():
             tr_text = at["text"].strip()
             en_text = ae["text"].strip()
             roots = ayah_roots.get(key, [])
+            is_sajda = bool(aa.get("sajda"))
 
             verses_out[key] = {
                 "k": key,
@@ -146,6 +147,7 @@ def main():
                 "tr": tr_text,
                 "en": en_text,
                 "r": roots,
+                **({"sj": 1} if is_sajda else {}),
             }
             ayah_list.append({
                 "key": key,
@@ -156,10 +158,42 @@ def main():
                 "nuzul": nuzul_order,
                 "ayahCount": len(ayahs_ar),
                 "roots": roots,
+                "sajda": is_sajda,
             })
 
     assert len(verses_out) == 6236, f"Expected 6236 ayahs, got {len(verses_out)}"
     print(f"Verified 114 surahs and {len(verses_out)} ayahs.")
+
+    # Compute Surah DNA (top 8 distinctive roots by TF-IDF) & full root index stats
+    total_ayahs_n = len(ayah_list)
+    root_df = {r: len(occs) for r, occs in root_to_ayahs.items()}
+    root_idf = {
+        r: math.log((total_ayahs_n + 1.0) / (df + 1.0)) + 1.0
+        for r, df in root_df.items()
+    }
+    ayah_rev_map = {a["key"]: a["rev"] for a in ayah_list}
+
+    all_roots_meta = {}
+    for r, occs in root_to_ayahs.items():
+        mec_c = sum(1 for ak in occs if ayah_rev_map.get(ak) == "meccan")
+        med_c = len(occs) - mec_c
+        all_roots_meta[r] = [len(occs), mec_c, med_c]
+
+    surah_root_counts = defaultdict(lambda: defaultdict(int))
+    for a in ayah_list:
+        for r in a["roots"]:
+            surah_root_counts[a["s"]][r] += 1
+
+    for s in surahs_out:
+        rc = surah_root_counts[s["number"]]
+        scored = []
+        for r, cnt in rc.items():
+            # Slightly penalize ultra-common particles/pronoun-like roots if df > 900
+            df = root_df.get(r, 1)
+            idf_w = root_idf.get(r, 1.0) * (0.45 if df > 900 else 1.0)
+            scored.append((cnt * idf_w, r, cnt, df))
+        scored.sort(reverse=True)
+        s["dna"] = [[r, cnt, df] for _, r, cnt, df in scored[:8]]
 
     # 2. Build Nodes (Surah hubs + Ontology + Roots + Ayahs)
     nodes = []
@@ -252,6 +286,7 @@ def main():
             "nameTr": f"{s_meta[1]} {a['key']}",
             "nameEn": f"{s_meta[2]} {a['key']}",
             "nameAr": f"{s_meta[0]}:{a['n']}",
+            **({"sajda": True} if a["sajda"] else {}),
         })
 
     # 3. Build Edges with Provenance Layers
@@ -324,6 +359,77 @@ def main():
     for group, rtr, ren in surah_clusters:
         for i in range(len(group) - 1):
             add_edge(f"s:{group[i]}", f"s:{group[i+1]}", "structural", rtr, ren, 0.8)
+
+    # 3e. Ayah <-> Ayah TF-IDF Semantic Root Cross-References ("crossref")
+    # Build weighted TF-IDF vector per ayah using roots with df <= 450
+    print("Computing Ayah <-> Ayah TF-IDF root cross-references...")
+    ayah_vec = {}
+    ayah_norm = {}
+    inv_index = defaultdict(list)
+
+    for idx, a in enumerate(ayah_list):
+        vec = {}
+        for r in a["roots"]:
+            df = root_df.get(r, 0)
+            if 2 <= df <= 450:
+                w = root_idf[r]
+                vec[r] = w
+        if len(vec) >= 2:
+            norm = math.sqrt(sum(v * v for v in vec.values()))
+            if norm > 0:
+                ayah_vec[idx] = vec
+                ayah_norm[idx] = norm
+                for r in vec:
+                    inv_index[r].append(idx)
+
+    crossref_count = 0
+    for idx_a, vec_a in ayah_vec.items():
+        norm_a = ayah_norm[idx_a]
+        dot_map = defaultdict(float)
+        shared_map = defaultdict(list)
+        for r, w_a in vec_a.items():
+            for idx_b in inv_index[r]:
+                if idx_b == idx_a:
+                    continue
+                dot_map[idx_b] += w_a * ayah_vec[idx_b][r]
+                shared_map[idx_b].append(r)
+
+        # Score candidates sharing >= 2 non-trivial roots; slight bonus for cross-surah parallels
+        scored_cands = []
+        a_surah = ayah_list[idx_a]["s"]
+        a_num = ayah_list[idx_a]["n"]
+        for idx_b, dot in dot_map.items():
+            shared = shared_map[idx_b]
+            if len(shared) < 2:
+                continue
+            b_surah = ayah_list[idx_b]["s"]
+            b_num = ayah_list[idx_b]["n"]
+            if a_surah == b_surah and abs(a_num - b_num) <= 2:
+                continue
+            cos = dot / (norm_a * ayah_norm[idx_b])
+            if cos >= 0.44 or (len(shared) >= 3 and cos >= 0.28):
+                # Prioritize cross-surah parallels slightly
+                rank = cos + (0.04 if a_surah != b_surah else 0.0) + (0.03 * min(3, len(shared) - 2))
+                scored_cands.append((rank, cos, idx_b, shared))
+
+        scored_cands.sort(reverse=True)
+        for _, cos, idx_b, shared in scored_cands[:2]:
+            ak_a = ayah_list[idx_a]["key"]
+            ak_b = ayah_list[idx_b]["key"]
+            pct = min(99, int(round(cos * 100)))
+            shared_sorted = sorted(shared, key=lambda r: root_df[r])[:3]
+            roots_str = "، ".join(shared_sorted)
+            add_edge(
+                f"a:{ak_a}",
+                f"a:{ak_b}",
+                "crossref",
+                f"Ortak Kökler (%{pct}): {roots_str}",
+                f"Shared Roots ({pct}%): {roots_str}",
+                round(cos, 3),
+            )
+            crossref_count += 1
+
+    print(f"Generated {crossref_count} candidate cross-reference links.")
 
     # Compute node degrees
     degree_map = defaultdict(int)
@@ -487,6 +593,7 @@ def main():
         "nodes": nodes,
         "edges": edges,
         "rootAyahs": root_ayah_full,
+        "allRoots": all_roots_meta,
         "journeys": GUIDED_JOURNEYS,
     }
 

@@ -185,7 +185,9 @@ export function findShortestPath(
       if (!dstNode) continue;
 
       let stepCost = 1.0;
-      if (dstNode.type === "ayah" && neighbor !== endId) {
+      if (edge.l === "crossref" && neighbor !== endId) {
+        stepCost = 2.4;
+      } else if (dstNode.type === "ayah" && neighbor !== endId) {
         stepCost = 2.6;
       } else if (dstNode.type === "surah" && neighbor !== endId) {
         stepCost = 1.8;

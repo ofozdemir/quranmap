@@ -12,7 +12,12 @@ export type NodeType =
   | "concept"
   | "root";
 
-export type ProvenanceLayer = "structural" | "linguistic" | "narrative" | "thematic";
+export type ProvenanceLayer =
+  | "structural"
+  | "linguistic"
+  | "narrative"
+  | "thematic"
+  | "crossref";
 
 export type RevelationFilter = "all" | "meccan" | "medinan";
 
@@ -27,6 +32,7 @@ export interface SurahMeta {
   nuzul: number;
   ayahCount: number;
   juz: number[];
+  dna?: [string, number, number][];
 }
 
 export interface GraphNode {
@@ -46,6 +52,7 @@ export interface GraphNode {
   juz?: number;
   rev?: "meccan" | "medinan";
   nuzul?: number;
+  sajda?: boolean;
   deg: number;
   pos: {
     firmament: [number, number, number];
@@ -84,6 +91,7 @@ export interface FirmamentGraphData {
   nodes: GraphNode[];
   edges: GraphEdge[];
   rootAyahs: Record<string, string[]>;
+  allRoots?: Record<string, [number, number, number]>;
   journeys: GuidedJourney[];
 }
 
@@ -97,6 +105,7 @@ export interface VerseEntry {
   tr: string;
   en: string;
   r: string[];
+  sj?: number;
 }
 
 export type VersesMap = Record<string, VerseEntry>;
