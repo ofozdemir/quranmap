@@ -46,17 +46,27 @@ export default function NarratorInspector({
   const ref = node.narratorRef;
   const generation = ref?.generation ?? "other";
   const genColor = NARRATOR_GENERATION_COLORS[generation];
+  const bioEntry = hadithNarrators?.narrators[node.id] ?? null;
   const reliability =
     locale === "tr"
-      ? ref?.reliabilityTr ?? ref?.reliability ?? ""
-      : ref?.reliability ?? "";
-  const reliabilityGrade = getNarratorReliabilityGrade(ref, locale);
-  const bioEntry = hadithNarrators?.narrators[node.id] ?? null;
+      ? bioEntry?.reliabilityTr ??
+        bioEntry?.reliability ??
+        ref?.reliabilityTr ??
+        ref?.reliability ??
+        ""
+      : bioEntry?.reliability ?? ref?.reliability ?? "";
+  const reliabilityGrade = getNarratorReliabilityGrade(
+    {
+      reliability: bioEntry?.reliability ?? ref?.reliability,
+      reliabilityTr: bioEntry?.reliabilityTr ?? ref?.reliabilityTr,
+    },
+    locale
+  );
   const bio =
     locale === "tr"
       ? bioEntry?.bioTr ?? node.descTr ?? ""
       : bioEntry?.bioEn ?? node.descEn ?? "";
-  const deathAh = ref?.deathAh ?? bioEntry?.deathAh;
+  const deathAh = bioEntry?.deathAh ?? ref?.deathAh;
 
   const rows = useMemo(() => {
     const byHadith = new Map<string, HadithRow>();

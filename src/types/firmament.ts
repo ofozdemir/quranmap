@@ -72,7 +72,8 @@ export interface HadithRef {
 
 export interface NarratorRef {
   generation: NarratorGeneration;
-  reliability: string;
+  /** Loaded lazily from bukhari-narrators.json; absent in the compact startup meta. */
+  reliability?: string;
   reliabilityTr?: string;
   deathAh?: string;
 }
@@ -217,9 +218,14 @@ export interface NarratorBio {
   bioTr: string;
   bioEn: string;
   deathAh?: string;
+  reliability?: string;
+  reliabilityTr?: string;
+  aliases?: string[];
+  isnadMatchForms?: string[];
 }
 
 export interface HadithMetaData {
+  schemaVersion?: number;
   meta: {
     seedCount: number;
     totalHadiths?: number;
@@ -236,6 +242,81 @@ export interface HadithMetaData {
   nodes: GraphNode[];
   edges: GraphEdge[];
   chains: IsnadChain[];
+}
+
+/* ───────────────────────── Phase 15: compact startup meta wire format ───────────────────────── */
+
+export type CompactNodeRef = number | string;
+
+export interface CompactHadithNode {
+  id: string;
+  type: "hadith";
+  nameTr: string;
+  nameEn: string;
+  nameAr: string;
+  /** [x,y,z] when all layouts share the same coordinates, otherwise 9 values in layouts order. */
+  pos: number[];
+  hadithRef: {
+    bookNo: number;
+    inBookNo: number;
+    authenticity: Authenticity;
+  };
+}
+
+export interface CompactNarratorNode {
+  id: string;
+  type: "narrator";
+  nameTr: string;
+  nameEn: string;
+  nameAr: string;
+  pos: number[];
+  narratorRef: {
+    generation: NarratorGeneration;
+  };
+}
+
+export type CompactMetaNode = CompactHadithNode | CompactNarratorNode;
+
+/** [sourceRef, targetRef, edgeKindCode, noteIndex, weightOverride?, verificationStatus?] */
+export type CompactEdgeRow = [
+  CompactNodeRef,
+  CompactNodeRef,
+  number,
+  number,
+  ...(number | null | VerificationStatus)[]
+];
+
+/** [hadithRef, narratorRefs, completeFlag, gapRef|null, noteIndex|null, automatedFlag] */
+export type CompactChainRow = [
+  CompactNodeRef,
+  CompactNodeRef[],
+  0 | 1,
+  CompactNodeRef | null,
+  number | null,
+  0 | 1
+];
+
+export interface CompactHadithMetaData {
+  schemaVersion: 2;
+  meta: HadithMetaData["meta"];
+  layouts: LayoutMode[];
+  notes: [string, string][];
+  nodes: CompactMetaNode[];
+  edges: CompactEdgeRow[];
+  chains: CompactChainRow[];
+}
+
+/**
+ * Phase 16 — 3D book isolation state. When a single Bukhari book is selected,
+ * `hadithIds` are the hadiths of that book and `linkedIds` are the directly
+ * linked Quranic ayah / person / concept nodes (kept bright when
+ * `isolateLinked` is enabled).
+ */
+export interface BookIsolation {
+  bookNo: number;
+  hadithIds: Set<string>;
+  linkedIds: Set<string>;
+  isolateLinked: boolean;
 }
 
 /** Entry in books-index.json (bookNo -> lazy book text chunk). */

@@ -1,5 +1,7 @@
 import type {
   Authenticity,
+  CompactHadithMetaData,
+  CompactNodeRef,
   EdgeKind,
   FirmamentGraphData,
   GraphEdge,
@@ -10,6 +12,8 @@ import type {
   HadithNarratorsData,
   HadithSearchData,
   HadithSearchIndex,
+  IsnadChain,
+  LayoutMode,
   Locale,
   NarratorGeneration,
   NarratorRef,
@@ -128,7 +132,7 @@ export const NARRATOR_GENERATION_COLORS: Record<NarratorGeneration, string> = {
  * (Thiqah, Saduq, Sahabi, ...). The full note stays available separately.
  */
 export function getNarratorReliabilityGrade(
-  ref: NarratorRef | undefined,
+  ref: { reliability?: string; reliabilityTr?: string } | undefined,
   locale: Locale
 ): string {
   const raw =
@@ -199,14 +203,239 @@ export function mergeHadithMeta(
   };
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
   if (!res.ok) throw new Error(`HTTP ${res.status} while loading ${url}`);
   return (await res.json()) as T;
 }
 
-export function loadHadithMeta(): Promise<HadithMetaData> {
-  return fetchJson<HadithMetaData>("/data/hadith/bukhari-meta.json");
+const COMPACT_EDGE_KINDS: EdgeKind[] = [
+  "asbab_nuzul",
+  "explains",
+  "confirms",
+  "transmitted_to",
+  "related_concept",
+];
+
+const COMPACT_EDGE_DEFAULT_WEIGHTS = [1.08, 1.05, 1.0, 1.15, 1.0];
+
+const roundCoord = (value: number): number => {
+  const rounded = Math.round(value * 100) / 100;
+  return rounded === 0 ? 0 : rounded;
+};
+
+function decodeCompactPos(
+  compact: number[],
+  layouts: LayoutMode[]
+): GraphNode["pos"] {
+  if (!Array.isArray(compact)) {
+    throw new Error("Compact hadith meta node is missing pos");
+  }
+  const values = compact.map((v) => {
+    if (typeof v !== "number" || !Number.isFinite(v)) {
+      throw new Error(`Compact hadith meta has invalid position value ${String(v)}`);
+    }
+    return roundCoord(v);
+  });
+  const pos: GraphNode["pos"] = {
+    firmament: [0, 0, 0],
+    spiral: [0, 0, 0],
+    sphere: [0, 0, 0],
+  };
+  if (values.length === 3) {
+    for (const layout of layouts) {
+      pos[layout] = [...values] as [number, number, number];
+    }
+    return pos;
+  }
+  if (values.length !== layouts.length * 3) {
+    throw new Error(
+      `Compact hadith meta pos must contain 3 or ${layouts.length * 3} values, got ${values.length}`
+    );
+  }
+  layouts.forEach((layout, i) => {
+    pos[layout] = values.slice(i * 3, i * 3 + 3) as [number, number, number];
+  });
+  return pos;
+}
+
+/**
+ * Expand the Phase 15 compact startup wire format into runtime GraphNode /
+ * GraphEdge / IsnadChain objects. Derived values (degrees, chain ids, book
+ * names, references) are reconstructed here so the startup payload only ships
+ * each repeated string once.
+ */
+export function decodeCompactHadithMeta(
+  compact: CompactHadithMetaData,
+  booksIndex: HadithBooksIndex
+): HadithMetaData {
+  if (compact.schemaVersion !== 2) {
+    throw new Error(
+      `Unsupported compact hadith meta schemaVersion: ${String(compact.schemaVersion)}`
+    );
+  }
+  const layouts = compact.layouts ?? [];
+  const notes = compact.notes ?? [];
+  const nodeIds = compact.nodes.map((n) => n.id);
+
+  const resolveRef = (ref: CompactNodeRef): string => {
+    if (typeof ref === "number") {
+      const id = nodeIds[ref];
+      if (id === undefined) {
+        throw new Error(`Compact hadith meta has dangling node index ${ref}`);
+      }
+      return id;
+    }
+    return ref;
+  };
+  const resolveNote = (index: number): [string, string] => {
+    const pair = notes[index];
+    if (!Array.isArray(pair) || pair.length !== 2) {
+      throw new Error(`Compact hadith meta has dangling note index ${index}`);
+    }
+    return pair;
+  };
+
+  const chainIdsByHadith = new Map<string, string[]>();
+  const chains: IsnadChain[] = compact.chains.map((row) => {
+    const hadithId = resolveRef(row[0]);
+    const num = hadithId.startsWith("h:bukhari:")
+      ? hadithId.slice("h:bukhari:".length)
+      : hadithId;
+    const complete = row[2] === 1;
+    const chain: IsnadChain = {
+      id: `isnad:bukhari:${num}`,
+      hadithId,
+      narratorIds: row[1].map(resolveRef),
+      complete,
+    };
+    if (!complete && row[3] !== null && row[3] !== undefined) {
+      chain.gapAfterNarratorId = resolveRef(row[3]);
+    }
+    if (row[4] !== null && row[4] !== undefined) {
+      const [noteTr, noteEn] = resolveNote(row[4]);
+      if (noteTr || noteEn) {
+        chain.noteTr = noteTr;
+        chain.noteEn = noteEn;
+      }
+    }
+    if (row[5] === 1) chain.automated = true;
+    const list = chainIdsByHadith.get(hadithId);
+    if (list) list.push(chain.id);
+    else chainIdsByHadith.set(hadithId, [chain.id]);
+    return chain;
+  });
+
+  const degree = new Map<string, number>();
+  const incDegree = (id: string) => {
+    degree.set(id, (degree.get(id) ?? 0) + 1);
+  };
+  const edges: GraphEdge[] = compact.edges.map((row) => {
+    const s = resolveRef(row[0]);
+    const t = resolveRef(row[1]);
+    incDegree(s);
+    incDegree(t);
+    const kind = COMPACT_EDGE_KINDS[row[2]];
+    if (!kind) {
+      throw new Error(`Compact hadith meta has invalid edge kind code ${row[2]}`);
+    }
+    const [tr, en] = resolveNote(row[3]);
+    const weightOverride = row[4];
+    const weight =
+      typeof weightOverride === "number"
+        ? weightOverride
+        : COMPACT_EDGE_DEFAULT_WEIGHTS[row[2]];
+    const edge: GraphEdge = {
+      s,
+      t,
+      l: "hadith",
+      kind,
+      tr,
+      en,
+      w: weight,
+    };
+    const status = row[5];
+    if (typeof status === "string" && status.length > 0) {
+      edge.verificationStatus = status as VerificationStatus;
+    }
+    return edge;
+  });
+
+  const nodes: GraphNode[] = compact.nodes.map((n) => {
+    const pos = decodeCompactPos(n.pos, layouts);
+    if (n.type === "hadith") {
+      const num = Number(
+        n.id.startsWith("h:bukhari:") ? n.id.slice("h:bukhari:".length) : NaN
+      );
+      const bookNo = n.hadithRef.bookNo;
+      const book = booksIndex[String(bookNo)];
+      return {
+        id: n.id,
+        type: "hadith",
+        nameTr: n.nameTr,
+        nameEn: n.nameEn,
+        nameAr: n.nameAr,
+        deg: degree.get(n.id) ?? 0,
+        pos,
+        hadithRef: {
+          reference: n.nameEn || `Sahih al-Bukhari ${num}`,
+          bookNo,
+          bookNameTr: book?.bookNameTr ?? "",
+          bookNameEn: book?.bookNameEn ?? "",
+          hadithNo: num,
+          inBookNo: n.hadithRef.inBookNo,
+          authenticity: n.hadithRef.authenticity,
+          chainIds: chainIdsByHadith.get(n.id) ?? [],
+        },
+      };
+    }
+    return {
+      id: n.id,
+      type: "narrator",
+      nameTr: n.nameTr,
+      nameEn: n.nameEn,
+      nameAr: n.nameAr,
+      deg: degree.get(n.id) ?? 0,
+      pos,
+      narratorRef: { generation: n.narratorRef.generation },
+    };
+  });
+
+  return {
+    schemaVersion: compact.schemaVersion,
+    meta: compact.meta,
+    nodes,
+    edges,
+    chains,
+  };
+}
+
+let metaPromise: Promise<HadithMetaData> | null = null;
+
+/**
+ * Load, decode and memoize the compact startup metadata. The tiny
+ * books-index.json is fetched alongside it to reconstruct book names without
+ * repeating them on every hadith node. No book text chunks or narrator
+ * biographies are fetched here.
+ */
+export function loadHadithMeta(forceRetry = false): Promise<HadithMetaData> {
+  if (forceRetry) metaPromise = null;
+  if (!metaPromise) {
+    metaPromise = Promise.all([
+      fetchJson<CompactHadithMetaData>("/data/hadith/bukhari-meta.json", {
+        cache: "force-cache",
+      }),
+      loadHadithBooksIndex(),
+    ])
+      .then(([compact, booksIndex]) =>
+        decodeCompactHadithMeta(compact, booksIndex)
+      )
+      .catch((err) => {
+        metaPromise = null;
+        throw err;
+      });
+  }
+  return metaPromise;
 }
 
 let booksIndexPromise: Promise<HadithBooksIndex> | null = null;
@@ -218,7 +447,8 @@ export function loadHadithBooksIndex(
   if (forceRetry) booksIndexPromise = null;
   if (!booksIndexPromise) {
     booksIndexPromise = fetchJson<HadithBooksIndex>(
-      "/data/hadith/books-index.json"
+      "/data/hadith/books-index.json",
+      { cache: "force-cache" }
     ).catch((err) => {
       booksIndexPromise = null;
       throw err;
@@ -320,6 +550,51 @@ export function normalizeHadithQuery(input: string): string {
     .replace(/[أإآٱ]/g, "ا")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Compact, human-friendly book labels used by the Book Filter and Book
+ * Explorer. Unknown/future books fall back to a cleaned version of the source
+ * book name from books-index.json.
+ */
+const BOOK_SHORT_NAMES: Record<number, { tr: string; en: string }> = {
+  1: { tr: "Vahiy", en: "Revelation" },
+  2: { tr: "Îmân", en: "Belief" },
+  3: { tr: "İlim", en: "Knowledge" },
+  8: { tr: "Namaz", en: "Prayer" },
+  24: { tr: "Zekât", en: "Zakah" },
+  25: { tr: "Hac", en: "Hajj" },
+  30: { tr: "Oruç", en: "Fasting" },
+  60: { tr: "Peygamberler", en: "Prophets" },
+  65: { tr: "Tefsir", en: "Tafsir" },
+  66: { tr: "Kur'an'ın Faziletleri", en: "Virtues of Qur'an" },
+  81: { tr: "Rikâk", en: "Riqaq" },
+};
+
+export function getBookShortName(
+  book: { bookNo: number; bookNameTr: string; bookNameEn: string },
+  locale: Locale
+): string {
+  const mapped = BOOK_SHORT_NAMES[book.bookNo];
+  if (mapped) return locale === "tr" ? mapped.tr : mapped.en;
+  const raw = locale === "tr" ? book.bookNameTr : book.bookNameEn;
+  const cleaned = raw
+    .replace(/^Book of\s+/i, "")
+    .replace(/\s*\(.*\)\s*$/, "")
+    .replace(/\s+Kitabı$/i, "")
+    .trim();
+  return cleaned || `${locale === "tr" ? "Kitap" : "Book"} ${book.bookNo}`;
+}
+
+export function formatBookNumber(bookNo: number): string {
+  return String(bookNo).padStart(2, "0");
+}
+
+export function formatBookOptionLabel(
+  book: { bookNo: number; bookNameTr: string; bookNameEn: string; hadithCount: number },
+  locale: Locale
+): string {
+  return `${formatBookNumber(book.bookNo)} · ${getBookShortName(book, locale)} (${book.hadithCount})`;
 }
 
 /** Locate a hadith reference such as “Bukhari 8”, “Buhari 8” or “Sahih al-Bukhari 8”. */

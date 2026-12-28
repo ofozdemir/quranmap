@@ -1,21 +1,24 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Compass,
   GitCompare,
   Globe,
   Layers,
+  Library,
   RotateCcw,
   Sparkles,
   X,
 } from "lucide-react";
 import type {
   AuthenticityFilter,
+  BookIsolation,
   FirmamentGraphData,
   GraphEdge,
   GraphNode,
   HadithBookChunk,
+  HadithBooksIndex,
   HadithNarratorsData,
   HadithSearchIndex,
   IsnadChain,
@@ -32,7 +35,10 @@ import type {
 import { attachSupplementaryHadiths, findShortestPath } from "@/lib/graphUtils";
 import { EMPTY_NARRATOR_LOD, resolveNarratorLod } from "@/lib/narratorLod";
 import {
+  formatBookNumber,
+  formatBookOptionLabel,
   loadHadithBookTexts,
+  loadHadithBooksIndex,
   loadHadithMeta,
   loadHadithNarrators,
   loadHadithSearchIndex,
@@ -83,11 +89,10 @@ export default function QuranFirmamentApp() {
   const [bookChunks, setBookChunks] = useState<Record<number, HadithBookChunk>>(
     {}
   );
-  const [hadithTextsLoading, setHadithTextsLoading] = useState(false);
-  const [hadithTextsError, setHadithTextsError] = useState<string | null>(null);
+  const [bookLoading, setBookLoading] = useState<Record<number, boolean>>({});
+  const [bookErrors, setBookErrors] = useState<Record<number, string | null>>({});
   const [hadithNarrators, setHadithNarrators] =
     useState<HadithNarratorsData | null>(null);
-  const bookRequestSeq = useRef(0);
   const [hadithSearch, setHadithSearch] = useState<HadithSearchIndex | null>(null);
   const [hadithSearchLoading, setHadithSearchLoading] = useState(false);
 
@@ -106,6 +111,9 @@ export default function QuranFirmamentApp() {
   const [revelationFilter, setRevelationFilter] = useState<RevelationFilter>("all");
   const [surahFilter, setSurahFilter] = useState<number | null>(null);
   const [showLabels, setShowLabels] = useState(true);
+  const [booksIndex, setBooksIndex] = useState<HadithBooksIndex | null>(null);
+  const [bookFilter, setBookFilter] = useState<number | null>(null);
+  const [isolateBookLinks, setIsolateBookLinks] = useState(false);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [nav, setNav] = useState<{ history: string[]; index: number }>({
@@ -164,30 +172,39 @@ export default function QuranFirmamentApp() {
         console.error("Verses load failed:", err);
       });
 
+    loadHadithBooksIndex()
+      .then((index) => {
+        if (!cancelled) setBooksIndex(index);
+      })
+      .catch((err) => {
+        console.error("Hadith books index load failed:", err);
+      });
+
     return () => {
       cancelled = true;
     };
   }, []);
 
   const requestHadithBook = useCallback((bookNo: number, forceRetry = false) => {
-    const requestId = ++bookRequestSeq.current;
-    setHadithTextsLoading(true);
-    setHadithTextsError(null);
+    setBookLoading((prev) => (prev[bookNo] ? prev : { ...prev, [bookNo]: true }));
+    setBookErrors((prev) =>
+      (prev[bookNo] ?? null) === null ? prev : { ...prev, [bookNo]: null }
+    );
     loadHadithBookTexts(bookNo, forceRetry)
       .then((chunk) => {
         setBookChunks((prev) =>
           prev[bookNo] === chunk ? prev : { ...prev, [bookNo]: chunk }
         );
-        if (bookRequestSeq.current === requestId) {
-          setHadithTextsLoading(false);
-        }
+        setBookLoading((prev) =>
+          prev[bookNo] ? { ...prev, [bookNo]: false } : prev
+        );
       })
       .catch((err) => {
         console.error("Hadith book chunk load failed:", err);
-        if (bookRequestSeq.current === requestId) {
-          setHadithTextsError(String(err));
-          setHadithTextsLoading(false);
-        }
+        setBookErrors((prev) => ({ ...prev, [bookNo]: String(err) }));
+        setBookLoading((prev) =>
+          prev[bookNo] ? { ...prev, [bookNo]: false } : prev
+        );
       });
   }, []);
 
@@ -215,6 +232,49 @@ export default function QuranFirmamentApp() {
     }
     return { nodesById: nMap, adjacency: adj };
   }, [graph]);
+
+  const hadithNodes = useMemo(
+    () => (graph ? graph.nodes.filter((n) => n.type === "hadith") : []),
+    [graph]
+  );
+
+  const bookIsolation = useMemo<BookIsolation | null>(() => {
+    if (bookFilter == null || !graph) return null;
+    const hadithIds = new Set<string>();
+    for (const n of graph.nodes) {
+      if (n.type === "hadith" && n.hadithRef?.bookNo === bookFilter) {
+        hadithIds.add(n.id);
+      }
+    }
+    const linkedIds = new Set<string>();
+    for (const hid of hadithIds) {
+      const list = adjacency.get(hid);
+      if (!list) continue;
+      for (const { neighbor, edge } of list) {
+        if (edge.l !== "hadith") continue;
+        const target = nodesById.get(neighbor);
+        if (!target) continue;
+        if (
+          target.type === "ayah" ||
+          target.type === "person" ||
+          target.type === "concept"
+        ) {
+          linkedIds.add(neighbor);
+        }
+      }
+    }
+    return {
+      bookNo: bookFilter,
+      hadithIds,
+      linkedIds,
+      isolateLinked: isolateBookLinks,
+    };
+  }, [bookFilter, isolateBookLinks, graph, adjacency, nodesById]);
+
+  const isolatedBookEntry =
+    bookIsolation && booksIndex
+      ? booksIndex[String(bookIsolation.bookNo)] ?? null
+      : null;
 
   const narratorGenerationCounts = useMemo(() => {
     const counts: Record<NarratorGeneration, number> = {
@@ -340,6 +400,26 @@ export default function QuranFirmamentApp() {
       else next.add(layer);
       return next;
     });
+  }, []);
+
+  const handleBookFilterChange = useCallback((bookNo: number | null) => {
+    setBookFilter(bookNo);
+    if (bookNo == null) {
+      setIsolateBookLinks(false);
+      return;
+    }
+    // A selected book must be visible in 3D, so make sure the hadith layer/type
+    // that the user may have hidden earlier is switched back on.
+    setActiveLayers((prev) =>
+      prev.has("hadith") ? prev : new Set(prev).add("hadith")
+    );
+    setVisibleTypes((prev) =>
+      prev.has("hadith") ? prev : new Set(prev).add("hadith")
+    );
+  }, []);
+
+  const handleToggleIsolateBookLinks = useCallback(() => {
+    setIsolateBookLinks((v) => !v);
   }, []);
 
   const handleTracePath = useCallback(
@@ -489,25 +569,31 @@ export default function QuranFirmamentApp() {
     selectedHadithBookNo != null
       ? bookChunks[selectedHadithBookNo] ?? null
       : null;
+  const hadithTextsLoading =
+    selectedHadithBookNo != null &&
+    !selectedBookChunk &&
+    Boolean(bookLoading[selectedHadithBookNo]);
+  const hadithTextsError =
+    selectedHadithBookNo != null
+      ? bookErrors[selectedHadithBookNo] ?? null
+      : null;
 
   // Lazy-load only the text chunk for the inspected hadith's book. The loader
   // module caches each book promise, and this state cache keeps already-loaded
   // books in memory for the session.
   useEffect(() => {
-    if (selectedHadithBookNo == null) {
-      bookRequestSeq.current += 1;
-      setHadithTextsLoading(false);
-      setHadithTextsError(null);
-      return;
-    }
-    if (selectedBookChunk) {
-      bookRequestSeq.current += 1;
-      setHadithTextsLoading(false);
-      setHadithTextsError(null);
+    if (selectedHadithBookNo == null || selectedBookChunk) return;
+    if (bookLoading[selectedHadithBookNo] || bookErrors[selectedHadithBookNo]) {
       return;
     }
     requestHadithBook(selectedHadithBookNo);
-  }, [selectedHadithBookNo, selectedBookChunk, requestHadithBook]);
+  }, [
+    selectedHadithBookNo,
+    selectedBookChunk,
+    bookLoading,
+    bookErrors,
+    requestHadithBook,
+  ]);
 
   // Narrator biographies are small and separate from the book chunks.
   useEffect(() => {
@@ -564,6 +650,7 @@ export default function QuranFirmamentApp() {
         narratorLod={narratorLod}
         revelationFilter={revelationFilter}
         surahFilter={surahFilter}
+        bookIsolation={bookIsolation}
         selectedNodeId={selectedNodeId}
         highlightedNodeIds={highlightedNodeIds}
         focusSeq={focusSeq}
@@ -694,6 +781,18 @@ export default function QuranFirmamentApp() {
             onNarratorGenerationChange={setNarratorGenerationFilter}
             narratorGenerationCounts={narratorGenerationCounts}
             narratorLod={narratorLod}
+            booksIndex={booksIndex}
+            bookFilter={bookFilter}
+            onBookFilterChange={handleBookFilterChange}
+            isolateBookLinks={isolateBookLinks}
+            onToggleIsolateBookLinks={handleToggleIsolateBookLinks}
+            bookIsolation={bookIsolation}
+            hadithNodes={hadithNodes}
+            bookChunks={bookChunks}
+            bookLoading={bookLoading}
+            bookErrors={bookErrors}
+            onRequestBookChunk={requestHadithBook}
+            onSelectHadith={handleSelectNode}
             showLabels={showLabels}
             onToggleLabels={() => setShowLabels((v) => !v)}
             onClose={() => setLeftDrawer(null)}
@@ -771,6 +870,34 @@ export default function QuranFirmamentApp() {
 
       {/* Bottom Legend, Smart Query Results & Quick Guided Journey Pill Bar */}
       <footer className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2 px-3">
+        {bookIsolation && (
+          <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-300/35 bg-slate-950/85 px-3 py-1 text-[11px] text-emerald-100 shadow-xl backdrop-blur-xl">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Library className="h-3 w-3 shrink-0 text-emerald-300" />
+              <span className="font-semibold">{t.bookIsolationBadge}:</span>
+              <span className="truncate">
+                {isolatedBookEntry
+                  ? formatBookOptionLabel(isolatedBookEntry, locale)
+                  : `${formatBookNumber(bookIsolation.bookNo)} · ${bookIsolation.hadithIds.size}`}
+              </span>
+            </span>
+            <span className="hidden text-emerald-200/70 sm:inline">
+              •{" "}
+              {isolateBookLinks
+                ? t.isolateLinkedVerses
+                : locale === "tr"
+                  ? "Bağlantılı ayetler gizli"
+                  : "Linked verses off"}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleBookFilterChange(null)}
+              className="rounded-full border border-emerald-300/35 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-medium text-emerald-100 transition hover:bg-emerald-400/20"
+            >
+              {t.bookIsolationReset}
+            </button>
+          </div>
+        )}
         {queryHighlight && (
           <div className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-cyan-400/35 bg-slate-950/88 px-4 py-2.5 shadow-2xl backdrop-blur-xl">
             <div className="flex items-start justify-between gap-3">

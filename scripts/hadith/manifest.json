@@ -73,21 +73,38 @@
     "index": "public/data/hadith/books-index.json",
     "filenamePattern": "{bookNo:02d}-{slug}.json",
     "slugPolicy": "Stable human-readable slugs (e.g. 01-revelation, 02-belief, 08-prayer, 65-tafsir) so chunks remain cache-friendly and predictable for all 97 books.",
-    "startupPolicy": "bukhari-meta.json carries only graph metadata (nodes, edges, chains); full Arabic/Turkish/English texts live in per-book chunks fetched on first inspection of a hadith from that book and cached in memory.",
-    "narratorsPolicy": "Narrator biographies are emitted separately in bukhari-narrators.json and loaded lazily when a narrator is inspected."
+    "startupPolicy": "bukhari-meta.json uses compact schemaVersion 2: shared deduplicated note pool, integer node references, 2-decimal compact positions, derived names/degrees/chain ids and no repeated book names (resolved through books-index.json). Full Arabic/Turkish/English texts live in per-book chunks fetched on first inspection of a hadith from that book and cached in memory.",
+    "narratorsPolicy": "Narrator biographies, reliability, death year, aliases and isnad match forms are emitted separately in bukhari-narrators.json and loaded lazily only when a narrator is inspected."
   },
   "ingestion": {
     "script": "scripts/ingest_bukhari_books.py",
     "booksDir": "scripts/hadith/books",
     "rawCacheDir": "scripts/raw/hadith",
-    "wave": 1,
+    "wave": 2,
     "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784",
+    "waves": [
+      {
+        "wave": 1,
+        "label": "High-signal foundational books",
+        "books": [1, 2, 3, 8, 65]
+      },
+      {
+        "wave": 2,
+        "label": "High-signal books (Zakah, Hajj, Fasting, Prophets, Riqaq)",
+        "books": [24, 25, 30, 60, 81]
+      }
+    ],
     "books": [
       { "bookNo": 1, "slug": "revelation", "file": "01-revelation.json" },
       { "bookNo": 2, "slug": "belief", "file": "02-belief.json" },
       { "bookNo": 3, "slug": "knowledge", "file": "03-knowledge.json" },
       { "bookNo": 8, "slug": "prayer", "file": "08-prayer.json" },
-      { "bookNo": 65, "slug": "tafsir", "file": "65-tafsir.json" }
+      { "bookNo": 65, "slug": "tafsir", "file": "65-tafsir.json" },
+      { "bookNo": 24, "slug": "zakah", "file": "24-zakah.json" },
+      { "bookNo": 25, "slug": "hajj", "file": "25-hajj.json" },
+      { "bookNo": 30, "slug": "fasting", "file": "30-fasting.json" },
+      { "bookNo": 60, "slug": "prophets", "file": "60-prophets.json" },
+      { "bookNo": 81, "slug": "riqaq", "file": "81-riqaq.json" }
     ],
     "numberingPolicy": "Only integer API hadith numbers in the pinned editions are ingested (suffixed variants such as 402.2 are excluded). bookNo, hadithNo and inBookNo are preserved exactly.",
     "verificationPolicy": {
@@ -101,6 +118,7 @@
       "otherBooks": "confirms"
     },
     "narratorPolicy": "Only explicit Arabic isnad names are extracted. Unparsed or incomplete chains are emitted with complete:false and an explicit, never-filled gap; no narrators are fabricated.",
+    "book60PersonLinking": "Book 60 (Kitab al-Anbiya) hadiths link to existing Quran person nodes only as related_concept edges and only on unambiguous prophet-name matches in the Arabic/Turkish/English text; ambiguous forms and Arabic-only matches without translation corroboration are rejected. No other book emits automated related_concept links.",
     "mergePolicy": "scripts/hadith/bukhari-seed.json is authoritative: existing curated hadiths, links, chains and positions are preserved untouched when automated book records are merged."
   },
   "verification": {

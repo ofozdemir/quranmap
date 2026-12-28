@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type {
   AuthenticityFilter,
+  BookIsolation,
   GraphEdge,
   GraphNode,
   IsnadChain,
@@ -40,6 +41,7 @@ interface FirmamentCanvasProps {
   narratorLod: NarratorLodResult;
   revelationFilter: RevelationFilter;
   surahFilter: number | null;
+  bookIsolation: BookIsolation | null;
   selectedNodeId: string | null;
   highlightedNodeIds?: Set<string> | null;
   focusSeq: number;
@@ -142,6 +144,7 @@ export default function FirmamentCanvas({
   narratorLod,
   revelationFilter,
   surahFilter,
+  bookIsolation,
   selectedNodeId,
   highlightedNodeIds = null,
   focusSeq,
@@ -168,6 +171,7 @@ export default function FirmamentCanvas({
     showIsnadChains,
     revelationFilter,
     surahFilter,
+    bookIsolation,
     selectedNodeId,
     highlightedNodeIds,
     pathSteps,
@@ -188,6 +192,7 @@ export default function FirmamentCanvas({
     showIsnadChains,
     revelationFilter,
     surahFilter,
+    bookIsolation,
     selectedNodeId,
     highlightedNodeIds,
     pathSteps,
@@ -203,6 +208,8 @@ export default function FirmamentCanvas({
     pathNodeIds,
     supplementaryNodeIds,
     revealNarratorIds,
+    bookTargetIds,
+    bookActive,
   } = useMemo(() => {
     const mask = new Uint8Array(nodes.length);
     const nSet = new Set<string>();
@@ -210,6 +217,18 @@ export default function FirmamentCanvas({
     const suppSet = new Set<string>();
     const hadithLayerOn = activeLayers.has("hadith");
     const narratorTypeOn = visibleTypes.has("narrator");
+
+    // Phase 16 — book isolation is active only while the hadith layer/type are
+    // enabled. Targets stay bright; every other visible star is dimmed.
+    const bookActive =
+      Boolean(bookIsolation) && hadithLayerOn && visibleTypes.has("hadith");
+    const bookTargets = new Set<string>();
+    if (bookActive && bookIsolation) {
+      for (const id of bookIsolation.hadithIds) bookTargets.add(id);
+      if (bookIsolation.isolateLinked) {
+        for (const id of bookIsolation.linkedIds) bookTargets.add(id);
+      }
+    }
 
     if (pathSteps) {
       for (const s of pathSteps) {
@@ -258,10 +277,12 @@ export default function FirmamentCanvas({
         baseOk = n.surah === surahFilter;
       }
 
+      const isBookTarget = bookTargets.has(n.id);
       const isExplicit =
         n.id === selectedNodeId ||
         pSet.has(n.id) ||
         suppSet.has(n.id) ||
+        isBookTarget ||
         Boolean(highlightedNodeIds?.has(n.id));
       const isNeighbor = nSet.has(n.id);
       let ok = baseOk || isExplicit || isNeighbor;
@@ -290,6 +311,8 @@ export default function FirmamentCanvas({
       pathNodeIds: pSet,
       supplementaryNodeIds: suppSet,
       revealNarratorIds: revealNarrators,
+      bookTargetIds: bookTargets,
+      bookActive,
     };
   }, [
     nodes,
@@ -301,6 +324,7 @@ export default function FirmamentCanvas({
     narratorLod,
     revelationFilter,
     surahFilter,
+    bookIsolation,
     selectedNodeId,
     highlightedNodeIds,
     pathSteps,
@@ -313,6 +337,8 @@ export default function FirmamentCanvas({
     pathNodeIds,
     supplementaryNodeIds,
     revealNarratorIds,
+    bookTargetIds,
+    bookActive,
   });
   filterRef.current = {
     visibleMask,
@@ -320,6 +346,8 @@ export default function FirmamentCanvas({
     pathNodeIds,
     supplementaryNodeIds,
     revealNarratorIds,
+    bookTargetIds,
+    bookActive,
   };
 
   // Camera fly-to target ref
@@ -456,6 +484,7 @@ export default function FirmamentCanvas({
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const alphas = new Float32Array(count);
+    const targetAlphas = new Float32Array(count);
     const pulses = new Float32Array(count);
     const shapes = new Float32Array(count);
 
@@ -518,6 +547,8 @@ export default function FirmamentCanvas({
         pathNodeIds: pSet,
         supplementaryNodeIds: suppSet,
         revealNarratorIds: revealedSet,
+        bookTargetIds: bookTargets,
+        bookActive: isBookActive,
       } = filterRef.current;
       const hasHighlightSet = Boolean(hSet && hSet.size > 0);
       const hasFocus = Boolean(selId || (pSteps && pSteps.length > 0) || hasHighlightSet);
@@ -532,6 +563,7 @@ export default function FirmamentCanvas({
         const isQueryHit = Boolean(hSet && hSet.has(n.id));
         const isNeighbor = nSet.has(n.id);
         const isRevealedNarrator = Boolean(revealedSet && revealedSet.has(n.id));
+        const isBookTarget = isBookActive && bookTargets.has(n.id);
 
         let baseSize = 1.9;
         if (n.type === "surah") baseSize = 4.2;
@@ -548,16 +580,39 @@ export default function FirmamentCanvas({
         else if (isHov || isNeighbor) baseSize *= 1.45;
         else if (isRevealedNarrator) baseSize *= 1.3;
 
+        if (isBookActive) {
+          if (isBookTarget) {
+            baseSize *=
+              n.type === "ayah" || n.type === "person" || n.type === "concept"
+                ? 1.35
+                : 1.22;
+          } else {
+            baseSize *= 0.82;
+          }
+        }
+
         sizes[i] = baseSize;
 
         if (!vis) {
-          alphas[i] = 0.0;
+          targetAlphas[i] = 0.0;
+        } else if (isBookActive) {
+          if (isBookTarget) {
+            targetAlphas[i] =
+              isSel || isHov || isPath || isQueryHit || isSupplement
+                ? 1.0
+                : n.type === "hadith"
+                  ? 0.98
+                  : 0.9;
+          } else {
+            targetAlphas[i] = 0.07;
+          }
         } else if (isSel || isPath || isHov || isQueryHit || isSupplement) {
-          alphas[i] = 1.0;
+          targetAlphas[i] = 1.0;
         } else if (hasFocus) {
-          alphas[i] = isNeighbor || isRevealedNarrator ? 0.96 : 0.12;
+          targetAlphas[i] =
+            isNeighbor || isRevealedNarrator ? 0.96 : 0.12;
         } else {
-          alphas[i] =
+          targetAlphas[i] =
             n.type === "ayah"
               ? n.deg > 2
                 ? 0.72
@@ -571,7 +626,6 @@ export default function FirmamentCanvas({
       }
 
       starGeo.attributes.aSize.needsUpdate = true;
-      starGeo.attributes.aAlpha.needsUpdate = true;
       starGeo.attributes.aPulse.needsUpdate = true;
     };
 
@@ -595,7 +649,10 @@ export default function FirmamentCanvas({
         nodesById: nMap,
         showIsnadChains: showIsnad,
         authenticityFilter: authFilter,
+        bookIsolation: bIso,
       } = propsRef.current;
+      const bookActiveNow = filterRef.current.bookActive;
+      const bookTargetsNow = filterRef.current.bookTargetIds;
 
       const addArc = (
         a: GraphNode,
@@ -695,6 +752,8 @@ export default function FirmamentCanvas({
             if (!dstNode) continue;
             const dstIdx = nodeIndexMap.get(dstNode.id);
             if (dstIdx === undefined || filterRef.current.visibleMask[dstIdx] === 0) continue;
+            // In book isolation mode only arcs to isolated book targets stay lit.
+            if (bookActiveNow && !bookTargetsNow.has(dstNode.id)) continue;
             drawEdgeArc(srcNode, dstNode, edge, isSelected ? 1 : 0.6);
             if (edge.kind === "transmitted_to") isnadArcBudget--;
             drawn++;
@@ -771,6 +830,39 @@ export default function FirmamentCanvas({
           for (const chain of chainList) {
             if (isnadArcBudget <= 0) break;
             drawChainSegments(chain, 0.48);
+          }
+        }
+      }
+
+      // Phase 16 — Book isolation arcs: map the selected book's hadiths onto
+      // their directly linked Quranic nodes. Capped for a steady 60 FPS.
+      if (bookActiveNow && bIso && bIso.isolateLinked && layers.has("hadith")) {
+        let bookArcBudget = 160;
+        for (const hid of bIso.hadithIds) {
+          if (bookArcBudget <= 0) break;
+          if (hid === selId || hid === hovId) continue;
+          const hIdx = nodeIndexMap.get(hid);
+          if (hIdx === undefined || filterRef.current.visibleMask[hIdx] === 0) {
+            continue;
+          }
+          const hNode = nMap.get(hid);
+          if (!hNode) continue;
+          const list = adj.get(hid) || [];
+          for (const { neighbor, edge } of list) {
+            if (bookArcBudget <= 0) break;
+            if (!bIso.linkedIds.has(neighbor)) continue;
+            if (!layers.has(edge.l)) continue;
+            const dst = nMap.get(neighbor);
+            if (!dst) continue;
+            const dstIdx = nodeIndexMap.get(dst.id);
+            if (
+              dstIdx === undefined ||
+              filterRef.current.visibleMask[dstIdx] === 0
+            ) {
+              continue;
+            }
+            drawEdgeArc(hNode, dst, edge, 0.48);
+            bookArcBudget--;
           }
         }
       }
@@ -872,7 +964,11 @@ export default function FirmamentCanvas({
       const py = clientY - rect.top;
       const w = rect.width;
       const h = rect.height;
-      const { visibleMask: mask } = filterRef.current;
+      const {
+        visibleMask: mask,
+        bookActive: pickBookActive,
+        bookTargetIds: pickBookTargets,
+      } = filterRef.current;
 
       let bestId: string | null = null;
       let bestDistSq = 18 * 18;
@@ -892,10 +988,14 @@ export default function FirmamentCanvas({
         const dx = sx - px;
         const dy = sy - py;
         const dSq = dx * dx + dy * dy;
-        // Prefer non-ayah hubs slightly on tight overlap
+        // Prefer non-ayah hubs slightly on tight overlap.
         const hubBonus = nodes[i].type === "ayah" ? 1.0 : 0.65;
-        if (dSq * hubBonus < bestDistSq) {
-          bestDistSq = dSq * hubBonus;
+        // In book isolation mode bright targets win over dimmed background stars.
+        const bookBonus =
+          pickBookActive && !pickBookTargets.has(nodes[i].id) ? 6.0 : 1.0;
+        const weighted = dSq * hubBonus * bookBonus;
+        if (weighted < bestDistSq) {
+          bestDistSq = weighted;
           bestId = nodes[i].id;
         }
       }
@@ -1015,6 +1115,23 @@ export default function FirmamentCanvas({
       }
       if (posChanged) {
         starGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Smoothly interpolate per-star alpha so book isolation / focus dimming
+      // fades instead of snapping.
+      let alphaChanged = false;
+      for (let i = 0; i < alphas.length; i++) {
+        const diff = targetAlphas[i] - alphas[i];
+        if (Math.abs(diff) > 0.002) {
+          alphas[i] += diff * 0.16;
+          alphaChanged = true;
+        } else if (alphas[i] !== targetAlphas[i]) {
+          alphas[i] = targetAlphas[i];
+          alphaChanged = true;
+        }
+      }
+      if (alphaChanged) {
+        starGeo.attributes.aAlpha.needsUpdate = true;
       }
 
       // Smooth camera fly-to animation
@@ -1169,6 +1286,7 @@ export default function FirmamentCanvas({
     pathSteps,
     showIsnadChains,
     chains,
+    bookIsolation,
   ]);
 
   // Fly camera to focused node

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic, idempotent Sahih al-Bukhari book ingestion (Wave 1).
+Deterministic, idempotent Sahih al-Bukhari book ingestion (Waves 1 & 2).
 
 Reads the pinned Fawaz Ahmed Hadith API editions (Arabic / Turkish / English)
 at the commit recorded in scripts/hadith/manifest.json and emits normalized,
@@ -15,6 +15,13 @@ Wave 1 books:
    8  Kitab as-Salah      (08-prayer.json)
   65  Kitab at-Tafsir     (65-tafsir.json)
 
+Wave 2 books (high-signal):
+  24  Kitab az-Zakah      (24-zakah.json)
+  25  Kitab al-Hajj       (25-hajj.json)
+  30  Kitab as-Sawm       (30-fasting.json)
+  60  Kitab al-Anbiya     (60-prophets.json)
+  81  Kitab ar-Riqaq      (81-riqaq.json)
+
 Policies:
 - Exact API / Dar-us-Salam numbering (`bookNo`, `hadithNo`, `inBookNo`) is kept.
   Non-integer API rows (e.g. 402.2) are ignored, matching manifest numbering.
@@ -24,6 +31,11 @@ Policies:
   links.
 - No `asbab_nuzul` tag is ever inferred automatically. Automated links default
   to `explains` for Book 65 (Tafsir) and `confirms` for all other books.
+- For Book 60 (al-Anbiya), narrations are conservatively linked to existing
+  Quran `person` nodes (recorded as `related_concept`) only on unambiguous
+  prophet-name matches in the Arabic / Turkish / English text; Arabic-only
+  names are not trusted without translation corroboration to avoid isnad and
+  lexical ambiguities.
 - Narrator names are extracted only from explicit formulas in the Arabic isnad
   text and are marked with generic, unassessed metadata. Every automated chain
   is emitted with `complete: false` and an explicit, never-filled gap.
@@ -77,6 +89,66 @@ BOOK_CONFIG: dict[int, dict[str, str]] = {
         "bookNameTr": "Tefsir Kitabı",
         "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
     },
+    24: {
+        "slug": "zakah",
+        "bookNameTr": "Zekât Kitabı",
+        "bookNameEn": "Book of Zakat (Kitab az-Zakah)",
+    },
+    25: {
+        "slug": "hajj",
+        "bookNameTr": "Hac Kitabı",
+        "bookNameEn": "Book of Hajj (Kitab al-Hajj)",
+    },
+    30: {
+        "slug": "fasting",
+        "bookNameTr": "Oruç Kitabı",
+        "bookNameEn": "Book of Fasting (Kitab as-Sawm)",
+    },
+    60: {
+        "slug": "prophets",
+        "bookNameTr": "Peygamberler Kitabı",
+        "bookNameEn": "Book of Prophets (Kitab al-Anbiya)",
+    },
+    81: {
+        "slug": "riqaq",
+        "bookNameTr": "Kalpleri Yumuşatan Kitap",
+        "bookNameEn": "Book of Heart-Softening (Kitab ar-Riqaq)",
+    },
+}
+
+WAVE1_BOOKS = {1, 2, 3, 8, 65}
+WAVE2_BOOKS = {24, 25, 30, 60, 81}
+
+# Conservative, unambiguous prophet-name forms used only for Book 60
+# (Kitab al-Anbiya) -> existing Quran `person` node `related_concept` links.
+# Ambiguous Turkish forms such as "Salih" (also a common adjective) are
+# deliberately omitted; English forms are matched case-sensitively.
+PROPHET_PERSON_FORMS: dict[str, dict[str, list[str]]] = {
+    "p:adem": {"ar": ["آدم"], "tr": ["Adem", "Âdem"], "en": ["Adam"]},
+    "p:idris": {"ar": ["إدريس"], "tr": ["İdris", "Idris"], "en": ["Idris", "Enoch"]},
+    "p:nuh": {"ar": ["نوح"], "tr": ["Nuh", "Nûh"], "en": ["Noah"]},
+    "p:hud": {"ar": ["هود"], "tr": ["Hud", "Hûd"], "en": ["Hud"]},
+    "p:salih": {"ar": ["صالح"], "tr": [], "en": ["Salih", "Saleh"]},
+    "p:ibrahim": {"ar": ["إبراهيم"], "tr": ["İbrahim", "Ibrahim"], "en": ["Abraham"]},
+    "p:lut": {"ar": ["لوط"], "tr": ["Lut", "Lût"], "en": ["Lot"]},
+    "p:ismail": {"ar": ["إسماعيل"], "tr": ["İsmail", "Ismail"], "en": ["Ishmael"]},
+    "p:ishak": {"ar": ["إسحاق"], "tr": ["İshak", "Ishak"], "en": ["Isaac"]},
+    "p:yakub": {"ar": ["يعقوب"], "tr": ["Yakub", "Yakup"], "en": ["Jacob"]},
+    "p:yusuf": {"ar": ["يوسف"], "tr": ["Yusuf"], "en": ["Joseph"]},
+    "p:eyyub": {"ar": ["أيوب"], "tr": ["Eyyub", "Eyyüb", "Eyüp", "Eyyüp"], "en": ["Job", "Ayyub"]},
+    "p:suayb": {"ar": ["شعيب"], "tr": ["Şuayb", "Suayb"], "en": ["Shuayb", "Shuaib"]},
+    "p:musa": {"ar": ["موسى"], "tr": ["Musa", "Mûsâ"], "en": ["Moses"]},
+    "p:harun": {"ar": ["هارون"], "tr": ["Harun"], "en": ["Aaron"]},
+    "p:davud": {"ar": ["داود", "داوود"], "tr": ["Davud", "Davut", "Dâvûd"], "en": ["David"]},
+    "p:suleyman": {"ar": ["سليمان"], "tr": ["Süleyman", "Suleyman", "Süleymân"], "en": ["Solomon"]},
+    "p:ilyas": {"ar": ["إلياس"], "tr": ["İlyas", "Ilyas"], "en": ["Elijah"]},
+    "p:elyesa": {"ar": ["اليسع"], "tr": ["Elyesa"], "en": ["Elisha"]},
+    "p:zulkifl": {"ar": ["ذو الكفل", "ذا الكفل"], "tr": ["Zülkifl", "Zulkifl"], "en": ["Dhul-Kifl", "Zul-Kifl", "Dhul Kifl"]},
+    "p:yunus": {"ar": ["يونس"], "tr": ["Yunus", "Yûnus"], "en": ["Jonah"]},
+    "p:zekeriyya": {"ar": ["زكريا"], "tr": ["Zekeriyya", "Zekeriya"], "en": ["Zechariah"]},
+    "p:yahya": {"ar": ["يحيى"], "tr": ["Yahya", "Yahyâ"], "en": ["John"]},
+    "p:isa": {"ar": ["عيسى"], "tr": ["İsa", "Isa", "Îsâ"], "en": ["Jesus"]},
+    "p:muhammed": {"ar": ["محمد"], "tr": ["Muhammed", "Muhammad"], "en": ["Muhammad"]},
 }
 
 MAX_LINKS_PER_HADITH = 20
@@ -1002,6 +1074,144 @@ def is_muallaq_text(arabic_text: str) -> bool:
     )
 
 
+AR_HONORIFIC_NORM = normalize_ar_for_match("صلى الله عليه وسلم")
+AR_HONORIFIC_OCR_NORM = normalize_ar_for_match("صلي الله عليه وسلم")
+AR_COMPANION_HONORIFIC_RE = re.compile(
+    normalize_ar_for_match("رضي الله عن") + r"(?:ه|ها|هما|هم)"
+)
+LATIN_LETTER_BOUNDARY_BEFORE = r"(?<![^\W\d_])"
+LATIN_LETTER_BOUNDARY_AFTER = r"(?![^\W\d_])"
+
+
+def _arabic_person_matn(arabic_text: str) -> str:
+    """Best-effort matn slice (drops isnad prefix and trailing commentary)."""
+    t = normalize_ar_for_match(arabic_text)
+    for marker in (AR_HONORIFIC_NORM, AR_HONORIFIC_OCR_NORM):
+        idx = t.find(marker)
+        if idx >= 0:
+            t = t[idx + len(marker):]
+            # Use only the first quoted narration block when present so
+            # trailing cross-reference chains cannot leak narrator names.
+            for opener, closer in (('"', '"'), ("“", "”"), ("«", "»")):
+                start = t.find(opener)
+                end = t.find(closer, start + 1) if start >= 0 else -1
+                if start >= 0 and end > start:
+                    return t[start + 1:end]
+            return t
+    m = AR_COMPANION_HONORIFIC_RE.search(t)
+    if m:
+        return t[m.end():]
+    return t
+
+
+def _turkish_person_matn(turkish_text: str) -> str:
+    """Extract the main Turkish narration body used for conservative matching."""
+    colon = turkish_text.find(":")
+    if not (0 <= colon < 250):
+        return ""
+    t = turkish_text[colon + 1:]
+    for pattern in (
+        r"\[-\d+-\]",
+        r"\bel-Hamevi\b",
+        r"\bBu rivayette\b",
+        r"\bMuhammed b\.",
+        r"\bBu Hadis\b",
+    ):
+        m = re.search(pattern, t)
+        if m:
+            t = t[: m.start()]
+    # Remove editorial parentheticals and bracketed Qur'an/surah citations.
+    t = re.sub(r"\((?:[^()]*(?:ravilerden|Buhari'nin|Buhari\))[^()]*)\)", " ", t)
+    t = re.sub(r"\[[^\]]{1,80}\]", " ", t)
+    return t
+
+
+def _english_person_matn(english_text: str) -> str:
+    """Extract the main English narration after the `Narrated ...:` prefix."""
+    if not re.match(r"\s*\(?Narr\w*\b", english_text):
+        return ""
+    colon = english_text.find(":")
+    if not (0 <= colon < 300):
+        return ""
+    return english_text[colon + 1:]
+
+
+def _match_latin_name(text: str, forms: list[str]) -> bool:
+    for form in forms:
+        if not form:
+            continue
+        pattern = (
+            LATIN_LETTER_BOUNDARY_BEFORE
+            + re.escape(form)
+            + LATIN_LETTER_BOUNDARY_AFTER
+        )
+        if re.search(pattern, text):
+            return True
+    return False
+
+
+def _match_arabic_name(text: str, forms: list[str]) -> bool:
+    for form in forms:
+        norm = normalize_ar_for_match(form)
+        if not norm:
+            continue
+        pattern = r"(?<![\u0621-\u064A])" + re.escape(norm) + r"(?![\u0621-\u064A])"
+        if re.search(pattern, text):
+            return True
+    return False
+
+
+def link_book60_person_mentions(
+    arabic: str,
+    turkish: str,
+    english: str,
+    person_order: list[str],
+    base_nodes: dict[str, dict],
+) -> list[dict]:
+    """
+    Conservative Book 60 -> Quran `person` related_concept links.
+
+    Only explicit prophet-name matches are admitted. Arabic matching is
+    restricted to the matn slice and must be corroborated by at least one
+    translation (Turkish or English) to avoid isnad narrator and lexical
+    ambiguities (e.g. Arabic آدم as the colour 'dark/brown', Turkish 'salih'
+    as an adjective, or a narrator named Musa/Yahya).
+    """
+    ar_text = _arabic_person_matn(arabic)
+    tr_text = _turkish_person_matn(turkish)
+    en_text = _english_person_matn(english)
+    related: list[dict] = []
+    lang_tr = {"ar": "Arapça", "tr": "Türkçe", "en": "İngilizce"}
+    lang_en = {"ar": "Arabic", "tr": "Turkish", "en": "English"}
+    for person_id in person_order:
+        forms = PROPHET_PERSON_FORMS.get(person_id)
+        if not forms or person_id not in base_nodes:
+            continue
+        ar_hit = _match_arabic_name(ar_text, forms["ar"])
+        tr_hit = _match_latin_name(tr_text, forms["tr"])
+        en_hit = _match_latin_name(en_text, forms["en"])
+        if not (tr_hit or en_hit):
+            continue
+        langs = [lang for lang, hit in (("ar", ar_hit), ("tr", tr_hit), ("en", en_hit)) if hit]
+        node = base_nodes[person_id]
+        name_tr = str(node.get("nameTr", person_id))
+        name_en = str(node.get("nameEn", person_id))
+        related.append({
+            "target": person_id,
+            "noteTr": (
+                f"Kitap 60 metninde {name_tr} adına açıkça rastlanması nedeniyle "
+                f"mevcut Kur'an şahıs düğümüne otomatik ad eşleşmesiyle bağlandı "
+                f"({', '.join(lang_tr[x] for x in langs)})."
+            ),
+            "noteEn": (
+                f"Linked to the existing Qur'an person node by a conservative automated "
+                f"name match because {name_en} is explicitly named in the Book 60 text "
+                f"({', '.join(lang_en[x] for x in langs)})."
+            ),
+        })
+    return related
+
+
 def ingest(args: argparse.Namespace) -> int:
     manifest = load_json(MANIFEST_PATH)
     commit = manifest["source"]["commit"]
@@ -1013,6 +1223,8 @@ def ingest(args: argparse.Namespace) -> int:
     verses = load_json(VERSES_PATH)
     graph = load_json(BASE_GRAPH_PATH)
     matcher = VerseMatcher(verses, graph)
+    base_nodes = {n["id"]: n for n in graph["nodes"]}
+    person_order = [n["id"] for n in graph["nodes"] if n.get("type") == "person"]
 
     indexed: dict[str, dict[int, dict]] = {}
     for edition_name, rows in editions.items():
@@ -1039,7 +1251,7 @@ def ingest(args: argparse.Namespace) -> int:
                 if all_nums[num]["book"] != book_no:
                     raise IngestError(f"book mismatch for hadith {num} in {edition_name}")
     if not all_nums:
-        raise IngestError("no hadith rows found for Wave 1 books")
+        raise IngestError("no hadith rows found for the configured Bukhari books")
 
     by_book: dict[int, list[int]] = defaultdict(list)
     for num, meta in all_nums.items():
@@ -1051,6 +1263,7 @@ def ingest(args: argparse.Namespace) -> int:
         "heuristic_links": 0,
         "links": 0,
         "hadiths_with_links": 0,
+        "person_links": 0,
         "auto_narrators": 0,
         "parsed_names": 0,
         "unparsed_chains": 0,
@@ -1107,6 +1320,12 @@ def ingest(args: argparse.Namespace) -> int:
                 explicit.update(matcher.extract_explicit(chapter_heading, is_turkish=True))
             heuristic = matcher.extract_heuristic(arabic, chapter_heading)
             links = make_links(num, book_no, explicit, heuristic)
+            if book_no == 60:
+                related = link_book60_person_mentions(
+                    arabic, raw_turkish, raw_english, person_order, base_nodes
+                )
+            else:
+                related = []
 
             # Narrators & chain
             parsed = parse_arabic_names(arabic)
@@ -1215,8 +1434,9 @@ def ingest(args: argparse.Namespace) -> int:
                 if len(raw_turkish) < 40
                 else ""
             )
+            wave = 1 if book_no in WAVE1_BOOKS else 2
             source_edits = [
-                "Automated Wave 1 ingestion from Fawaz Ahmed Hadith API (The Unlicense), commit "
+                f"Automated Wave {wave} ingestion from Fawaz Ahmed Hadith API (The Unlicense), commit "
                 + commit[:7]
                 + "; Turkish commentary/footnotes trimmed, embedded chapter headings separated, no asbab_nuzul inferred."
                 + (" Turkish edition text is absent/short in the pinned API for this narration." if len(raw_turkish) < 40 else "")
@@ -1268,7 +1488,7 @@ def ingest(args: argparse.Namespace) -> int:
                 "aliases": [f"Bukhari {num}", f"Buhari {num}"],
                 "sourceEdits": source_edits,
                 "links": links,
-                "related": [],
+                "related": related,
                 "chains": [chain],
             }
             if chapter_heading:
@@ -1281,6 +1501,7 @@ def ingest(args: argparse.Namespace) -> int:
                 stats["hadiths_with_links"] += 1
             stats["explicit_links"] += sum(1 for l in links if l["verificationStatus"] == "cross_verified")
             stats["heuristic_links"] += sum(1 for l in links if l["verificationStatus"] == "machine_linked")
+            stats["person_links"] += len(related)
             stats["total_chars"] += len(arabic) + len(raw_turkish) + len(raw_english)
 
         used_ids = {nid for h in hadiths_out for ch in h["chains"] for nid in ch["narratorIds"]}
@@ -1333,9 +1554,10 @@ def ingest(args: argparse.Namespace) -> int:
 
     stats["auto_narrators"] = len(all_auto_narrators)
     print("Ingestion summary:")
-    print(f"  rows ingested (integer ids in Wave 1 books): {stats['rows']}")
+    print(f"  rows ingested (integer ids in configured Wave 1+2 books): {stats['rows']}")
     print(f"  rows with Quran links: {stats['hadiths_with_links']} / {stats['rows']}")
     print(f"  links: {stats['links']} (cross_verified explicit: {stats['explicit_links']}, machine_linked heuristic: {stats['heuristic_links']})")
+    print(f"  Book 60 person related_concept links: {stats['person_links']}")
     print(f"  auto narrators emitted: {stats['auto_narrators']}")
     print(f"  parsed narrator occurrences: {stats['parsed_names']}")
     print(f"  unparsed chains: {stats['unparsed_chains']}")
@@ -1345,7 +1567,7 @@ def ingest(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Ingest Sahih al-Bukhari Wave 1 books from the pinned API editions.")
+    parser = argparse.ArgumentParser(description="Ingest Sahih al-Bukhari Wave 1 & Wave 2 books from the pinned API editions.")
     parser.add_argument("--force-download", action="store_true", help="Re-download the pinned editions even if cached.")
     parser.add_argument("--offline", action="store_true", help="Use cached raw editions only; fail if missing.")
     args = parser.parse_args()

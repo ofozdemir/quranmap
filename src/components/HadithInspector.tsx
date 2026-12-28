@@ -14,6 +14,7 @@ import type {
   GraphEdge,
   GraphNode,
   HadithBookChunk,
+  HadithNarratorsData,
   IsnadChain,
   Locale,
   VersesMap,
@@ -37,6 +38,7 @@ interface HadithInspectorProps {
   hadithTexts: HadithBookChunk | null;
   textsLoading: boolean;
   textsError: string | null;
+  hadithNarrators?: HadithNarratorsData | null;
   onRetryTexts: () => void;
   locale: Locale;
   onSelectNode: (id: string) => void;
@@ -65,11 +67,13 @@ function ProphetHeader({ label, caption }: { label: string; caption: string }) {
 function IsnadTimeline({
   chains,
   nodesById,
+  hadithNarrators,
   locale,
   onSelectNode,
 }: {
   chains: IsnadChain[];
   nodesById: Map<string, GraphNode>;
+  hadithNarrators: HadithNarratorsData | null;
   locale: Locale;
   onSelectNode: (id: string) => void;
 }) {
@@ -116,12 +120,18 @@ function IsnadTimeline({
                 const n = nodesById.get(nid);
                 if (!n) return null;
                 const ref = n.narratorRef;
+                const bio = hadithNarrators?.narrators[nid];
                 const generation = ref?.generation ?? "other";
                 const genColor = NARRATOR_GENERATION_COLORS[generation];
                 const reliability =
                   locale === "tr"
-                    ? ref?.reliabilityTr ?? ref?.reliability ?? ""
-                    : ref?.reliability ?? "";
+                    ? bio?.reliabilityTr ??
+                      bio?.reliability ??
+                      ref?.reliabilityTr ??
+                      ref?.reliability ??
+                      ""
+                    : bio?.reliability ?? ref?.reliability ?? "";
+                const deathAh = bio?.deathAh ?? ref?.deathAh;
                 return (
                   <React.Fragment key={`${chain.id}-${nid}-${idx}`}>
                     <button
@@ -158,14 +168,18 @@ function IsnadTimeline({
                           {t.generations[generation]}
                         </span>
                       </div>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-400">
-                        <span className="text-slate-300">{reliability}</span>
-                        {ref?.deathAh && (
-                          <span className="text-slate-500">
-                            • {t.narratorDeathLabel}: {ref.deathAh}
-                          </span>
-                        )}
-                      </div>
+                      {(reliability || deathAh) && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-400">
+                          {reliability && (
+                            <span className="text-slate-300">{reliability}</span>
+                          )}
+                          {deathAh && (
+                            <span className="text-slate-500">
+                              • {t.narratorDeathLabel}: {deathAh}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </button>
 
                     {!chain.complete && idx === gapIdx && (
@@ -224,6 +238,7 @@ export default function HadithInspector({
   hadithTexts,
   textsLoading,
   textsError,
+  hadithNarrators = null,
   onRetryTexts,
   locale,
   onSelectNode,
@@ -495,6 +510,7 @@ export default function HadithInspector({
           <IsnadTimeline
             chains={myChains}
             nodesById={nodesById}
+            hadithNarrators={hadithNarrators}
             locale={locale}
             onSelectNode={onSelectNode}
           />

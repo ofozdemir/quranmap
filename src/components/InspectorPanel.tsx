@@ -277,6 +277,7 @@ export default function InspectorPanel({
             hadithTexts={hadithTexts}
             textsLoading={hadithTextsLoading}
             textsError={hadithTextsError}
+            hadithNarrators={hadithNarrators}
             onRetryTexts={onRetryHadithTexts}
             locale={locale}
             onSelectNode={onSelectNode}

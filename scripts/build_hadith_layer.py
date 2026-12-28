@@ -48,6 +48,17 @@ VERIFICATION_STATUSES = ("curated", "cross_verified", "machine_linked")
 RELATED_TYPES = {"concept", "root", "person", "place", "story"}
 GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
 
+# Compact startup schema (schemaVersion 2). The runtime decodes these compact
+# records back into GraphNode / GraphEdge / IsnadChain shapes in src/lib/hadith.ts.
+COMPACT_EDGE_KIND_CODES = {
+    "asbab_nuzul": 0,
+    "explains": 1,
+    "confirms": 2,
+    "transmitted_to": 3,
+    "related_concept": 4,
+}
+COMPACT_EDGE_DEFAULT_WEIGHTS = (1.08, 1.05, 1.0, 1.15, 1.0)
+
 # Stable, cache-friendly slugs for all 97 books of Sahih al-Bukhari.
 # Unknown/future book numbers fall back to a slug derived from bookNameEn.
 BOOK_SLUGS: dict[int, str] = {
@@ -74,7 +85,7 @@ BOOK_SLUGS: dict[int, str] = {
     21: "actions-in-prayer",
     22: "forgetfulness",
     23: "funerals",
-    24: "zakat",
+    24: "zakah",
     25: "hajj",
     26: "umrah",
     27: "prevented-pilgrimage",
@@ -131,7 +142,7 @@ BOOK_SLUGS: dict[int, str] = {
     78: "manners",
     79: "permission",
     80: "invocations",
-    81: "heart-softening",
+    81: "riqaq",
     82: "qadar",
     83: "oaths",
     84: "oath-expiation",
@@ -172,6 +183,22 @@ def book_chunk_path(book_no: int, book_name_en: str = "") -> str:
 
 def verification_edge_key(hadith_id: str, kind: str, target: str) -> str:
     return f"{hadith_id}|{kind}|{target}"
+
+
+def compact_pos(pos: dict) -> list[float]:
+    """Round 3D coordinates to 2 decimals; share one triple when layouts match."""
+    coords: list[list[float]] = []
+    for layout in LAYOUTS:
+        triple: list[float] = []
+        for value in pos[layout]:
+            rounded = round(float(value), 2)
+            if rounded == 0:
+                rounded = 0.0
+            triple.append(rounded)
+        coords.append(triple)
+    if coords[0] == coords[1] == coords[2]:
+        return coords[0]
+    return [value for triple in coords for value in triple]
 
 TR_LOWER = str.maketrans(
     {"â": "a", "ä": "a", "î": "i", "ï": "i", "ı": "i", "û": "u", "ü": "u", "ô": "o", "ö": "o", "ğ": "g", "ş": "s", "ç": "c"}
@@ -216,7 +243,7 @@ def load_ingested_datasets(manifest: dict, errors: list[str]) -> list[tuple[dict
     """Load the raw normalized book datasets declared in manifest.ingestion."""
     ing = manifest.get("ingestion")
     if not isinstance(ing, dict):
-        errors.append("manifest.ingestion must be an object describing the Wave 1 ingested books")
+        errors.append("manifest.ingestion must be an object describing the ingested books")
         return []
     books_dir_rel = str(ing.get("booksDir", "")).strip()
     if books_dir_rel != "scripts/hadith/books":
@@ -1003,78 +1030,104 @@ def compute_positions(ctx: dict) -> dict[str, dict]:
 
 
 def build(seed: dict, merged: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict, dict, dict, dict]:
-    # ── Aggregate degree and position data ─────────────────────────────────
-    deg: dict[str, int] = defaultdict(int)
-    for e in ctx["node_edges"]:
-        deg[e["s"]] += 1
-        deg[e["t"]] += 1
     positions = compute_positions(ctx)
-    curated_narrator_ids = {n["id"] for n in seed.get("narrators", [])}
 
+    # ── Compact startup nodes ───────────────────────────────────────────────
+    # Startup nodes keep only display/identity/position fields plus the minimal
+    # references needed for filtering, Connect and LOD. Summaries, aliases,
+    # repeated book names, derived references/chain ids and degrees are either
+    # held in books-index.json / bukhari-search.json or recomputed at decode
+    # time. Narrator reliability/death/bio/alias/isnad-match fields are moved
+    # to the lazy bukhari-narrators.json file.
     nodes_out: list[dict] = []
     for h in merged["hadiths"]:
         hid = h["id"]
         num = h["hadithNo"]
-        ref = f"Sahih al-Bukhari {num}"
-        aliases = list(dict.fromkeys([
-            f"Bukhari {num}", f"Buhari {num}", f"Buhârî {num}", ref,
-            *h.get("aliases", []),
-        ]))
         nodes_out.append({
             "id": hid,
             "type": "hadith",
             "nameTr": f"Buhârî {num}",
-            "nameEn": ref,
+            "nameEn": f"Sahih al-Bukhari {num}",
             "nameAr": f"صحيح البخاري {num}",
-            "descTr": h["summaryTr"],
-            "descEn": h["summaryEn"],
-            "aliases": aliases,
-            "deg": deg[hid],
-            "pos": positions[hid],
+            "pos": compact_pos(positions[hid]),
             "hadithRef": {
-                "reference": ref,
                 "bookNo": h["bookNo"],
-                "bookNameTr": h["bookNameTr"],
-                "bookNameEn": h["bookNameEn"],
-                "hadithNo": num,
                 "inBookNo": h["inBookNo"],
                 "authenticity": h["authenticity"],
-                "chainIds": [c["id"] for c in h["chains"]],
-                "summaryTr": h["summaryTr"],
-                "summaryEn": h["summaryEn"],
             },
         })
 
     for n in merged["narrators"]:
-        nid = n["id"]
-        is_curated_narrator = nid in curated_narrator_ids
-        node = {
-            "id": nid,
+        nodes_out.append({
+            "id": n["id"],
             "type": "narrator",
             "nameTr": n["nameTr"],
             "nameEn": n["nameEn"],
             "nameAr": n["nameAr"],
-            "deg": deg[nid],
-            "pos": positions[nid],
-            "narratorRef": {
-                "generation": n["generation"],
-                "reliability": n["reliability"],
-                "reliabilityTr": n["reliabilityTr"],
-                **({"deathAh": n["deathAh"]} if n.get("deathAh") else {}),
-            },
-        }
-        if is_curated_narrator:
-            node["descTr"] = n["bioTr"]
-            node["descEn"] = n["bioEn"]
-            node["aliases"] = n.get("aliases", [])
-            node["isnadMatchForms"] = n.get("isnadMatchForms", [])
-        nodes_out.append(node)
+            "pos": compact_pos(positions[n["id"]]),
+            "narratorRef": {"generation": n["generation"]},
+        })
+
+    # ── Deduplicated note pool + compact edges/chains ───────────────────────
+    notes: list[list[str]] = []
+    note_index: dict[tuple[str, str], int] = {}
+
+    def note_ref(tr: str, en: str) -> int:
+        key = (tr, en)
+        idx = note_index.get(key)
+        if idx is None:
+            idx = len(notes)
+            note_index[key] = idx
+            notes.append([tr, en])
+        return idx
+
+    node_index = {node["id"]: i for i, node in enumerate(nodes_out)}
+
+    def node_ref(node_id: str):
+        return node_index.get(node_id, node_id)
+
+    edges_compact: list[list] = []
+    for e in ctx["node_edges"]:
+        code = COMPACT_EDGE_KIND_CODES[e["kind"]]
+        weight = round(float(e["w"]), 3)
+        row: list = [
+            node_ref(e["s"]),
+            node_ref(e["t"]),
+            code,
+            note_ref(str(e["tr"]), str(e["en"])),
+        ]
+        if weight != COMPACT_EDGE_DEFAULT_WEIGHTS[code]:
+            row.append(weight)
+        status = e.get("verificationStatus")
+        if status is not None:
+            if len(row) == 4:
+                row.append(None)
+            row.append(status)
+        edges_compact.append(row)
+
+    chains_compact: list[list] = []
+    for c in ctx["chains"]:
+        complete = bool(c["complete"])
+        note_idx = (
+            note_ref(str(c.get("noteTr", "")), str(c.get("noteEn", "")))
+            if c.get("noteTr") or c.get("noteEn")
+            else None
+        )
+        chains_compact.append([
+            node_ref(c["hadithId"]),
+            [node_ref(nid) for nid in c["narratorIds"]],
+            1 if complete else 0,
+            None if complete else node_ref(c["gapAfterNarratorId"]),
+            note_idx,
+            1 if c.get("automated") is True else 0,
+        ])
 
     source_name = "Sahih al-Bukhari — Fawaz Ahmed Hadith API (Unlicense)"
     source_commit = manifest["source"]["commit"]
     stats = ctx["stats"]
 
     meta_out = {
+        "schemaVersion": 2,
         "meta": {
             "seedCount": stats["totalHadiths"],
             "totalHadiths": stats["totalHadiths"],
@@ -1088,9 +1141,11 @@ def build(seed: dict, merged: dict, manifest: dict, base: dict, ctx: dict) -> tu
             "sourceName": source_name,
             "sourceCommit": source_commit,
         },
+        "layouts": list(LAYOUTS),
+        "notes": notes,
         "nodes": nodes_out,
-        "edges": ctx["node_edges"],
-        "chains": ctx["chains"],
+        "edges": edges_compact,
+        "chains": chains_compact,
     }
 
     narrators_out = {
@@ -1105,6 +1160,10 @@ def build(seed: dict, merged: dict, manifest: dict, base: dict, ctx: dict) -> tu
                 "bioTr": n["bioTr"],
                 "bioEn": n["bioEn"],
                 **({"deathAh": n["deathAh"]} if n.get("deathAh") else {}),
+                "reliability": n["reliability"],
+                "reliabilityTr": n["reliabilityTr"],
+                **({"aliases": n.get("aliases", [])} if n.get("aliases") else {}),
+                **({"isnadMatchForms": n.get("isnadMatchForms", [])} if n.get("isnadMatchForms") else {}),
             }
             for n in merged["narrators"]
         },

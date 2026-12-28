@@ -193,7 +193,30 @@ export const TEXTS = {
       machine_linked:
         "Otomatik eşleştirme/çıkarımla oluşturulmuş, henüz insan tahkikinden geçmemiş bağlantı.",
     } as Record<VerificationStatus, string>,
-    hadithCoverageNote: "798 Sahih-i Buhârî rivayeti (Wave 1: 5 kitap) • Fawaz Ahmed Hadith API (Unlicense)",
+    hadithCoverageNote: "1.604 Sahih-i Buhârî rivayeti (11 kitap) • Fawaz Ahmed Hadith API (Unlicense)",
+    bookFilterLabel: "Kitap Filtresi",
+    allBooks: "Tüm Kitaplar",
+    bookFilterHint:
+      "Tek kitap seçince 3B'de yalnızca o kitabın hadisleri vurgulanır; diğer yıldızlar yumuşakça sönükleşir.",
+    isolateLinkedVerses: "Bağlantılı Ayetleri İzole Et",
+    isolateLinkedHint:
+      "Seçili kitabın doğrudan bağlı olduğu ayet, şahıs ve kavram düğümlerini 3B'de görünür tutar.",
+    bookIsolationBadge: "3B Kitap İzolasyonu",
+    bookIsolationReset: "Tüm Kitaplara Dön",
+    bookExplorerTitle: "Kitap Gezgini",
+    bookExplorerHint:
+      "Bir kitap seçip rivayetleri hadis numarasına göre sırayla gezinin; metin yalnızca seçilen kitabın parçasından yüklenir.",
+    bookExplorerChooseBook: "Görüntülemek için bir kitap seçin.",
+    bookExplorerBackToBooks: "Kitaplar",
+    bookExplorerLoading: "Kitap parçası yükleniyor…",
+    bookExplorerError: "Kitap parçası yüklenemedi.",
+    bookExplorerEmpty: "Bu kitapta gösterilecek rivayet bulunamadı.",
+    bookExplorerPage: "Sayfa",
+    bookExplorerPrev: "Önceki",
+    bookExplorerNext: "Sonraki",
+    bookExplorerInBook: "Kitap içi",
+    bookExplorerFlyHint:
+      "Bir rivayete tıklayın: kamera hadisin yıldızına uçar ve Inspector açılır.",
     muallaqBadgeHint: "Senedin bir kısmı hazfedilmiş rivayet",
     isnadDetailLink: "Râviyi İncele",
     hadithMatnLabel: "Hadis Metni",
@@ -367,7 +390,30 @@ export const TEXTS = {
       machine_linked:
         "Produced by automated matching; not yet reviewed by a human scholar/editor.",
     } as Record<VerificationStatus, string>,
-    hadithCoverageNote: "798 Sahih al-Bukhari narrations (Wave 1: 5 books) • Fawaz Ahmed Hadith API (Unlicense)",
+    hadithCoverageNote: "1,604 Sahih al-Bukhari narrations (11 books) • Fawaz Ahmed Hadith API (Unlicense)",
+    bookFilterLabel: "Book Filter",
+    allBooks: "All Books",
+    bookFilterHint:
+      "Selecting a single book highlights only its hadiths in 3D and smoothly dims unrelated stars.",
+    isolateLinkedVerses: "Isolate Linked Verses",
+    isolateLinkedHint:
+      "Keeps the ayah, person and concept nodes directly linked to the selected book bright in 3D.",
+    bookIsolationBadge: "3D Book Isolation",
+    bookIsolationReset: "Back to All Books",
+    bookExplorerTitle: "Book Explorer",
+    bookExplorerHint:
+      "Choose a book and browse its narrations in hadithNo order; text is loaded only from that book's chunk.",
+    bookExplorerChooseBook: "Choose a book to browse its narrations.",
+    bookExplorerBackToBooks: "Books",
+    bookExplorerLoading: "Loading book chunk…",
+    bookExplorerError: "Book chunk could not be loaded.",
+    bookExplorerEmpty: "No narrations found in this book.",
+    bookExplorerPage: "Page",
+    bookExplorerPrev: "Previous",
+    bookExplorerNext: "Next",
+    bookExplorerInBook: "In book",
+    bookExplorerFlyHint:
+      "Click a narration: the camera flies to its star and opens the Inspector.",
     muallaqBadgeHint: "Narration with an omitted portion in its isnad",
     isnadDetailLink: "Inspect Narrator",
     hadithMatnLabel: "Hadith Text",

@@ -1,9 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { Layers, Sparkles, Tag, X } from "lucide-react";
 import type {
   AuthenticityFilter,
+  BookIsolation,
+  GraphNode,
+  HadithBookChunk,
+  HadithBooksIndex,
   LayoutMode,
   Locale,
   NarratorGeneration,
@@ -16,9 +20,11 @@ import type {
 import {
   NARRATOR_GENERATION_COLORS,
   NARRATOR_GENERATION_ORDER,
+  formatBookOptionLabel,
 } from "@/lib/hadith";
 import type { NarratorLodResult } from "@/lib/narratorLod";
 import { LAYER_COLORS, NODE_COLORS, TEXTS } from "@/lib/i18n";
+import BookExplorer from "./BookExplorer";
 
 interface FilterPanelProps {
   locale: Locale;
@@ -41,6 +47,18 @@ interface FilterPanelProps {
   onNarratorGenerationChange: (value: NarratorGenerationFilter) => void;
   narratorGenerationCounts: Record<NarratorGeneration, number>;
   narratorLod: NarratorLodResult;
+  booksIndex: HadithBooksIndex | null;
+  bookFilter: number | null;
+  onBookFilterChange: (bookNo: number | null) => void;
+  isolateBookLinks: boolean;
+  onToggleIsolateBookLinks: () => void;
+  bookIsolation: BookIsolation | null;
+  hadithNodes: GraphNode[];
+  bookChunks: Record<number, HadithBookChunk>;
+  bookLoading: Record<number, boolean>;
+  bookErrors: Record<number, string | null>;
+  onRequestBookChunk: (bookNo: number, forceRetry?: boolean) => void;
+  onSelectHadith: (id: string) => void;
   showLabels: boolean;
   onToggleLabels: () => void;
   onClose: () => void;
@@ -93,6 +111,18 @@ export default function FilterPanel({
   onNarratorGenerationChange,
   narratorGenerationCounts,
   narratorLod,
+  booksIndex,
+  bookFilter,
+  onBookFilterChange,
+  isolateBookLinks,
+  onToggleIsolateBookLinks,
+  bookIsolation,
+  hadithNodes,
+  bookChunks,
+  bookLoading,
+  bookErrors,
+  onRequestBookChunk,
+  onSelectHadith,
   showLabels,
   onToggleLabels,
   onClose,
@@ -102,6 +132,10 @@ export default function FilterPanel({
     (sum, gen) => sum + narratorGenerationCounts[gen],
     0
   );
+  const books = useMemo(() => {
+    if (!booksIndex) return [];
+    return Object.values(booksIndex).sort((a, b) => a.bookNo - b.bookNo);
+  }, [booksIndex]);
 
   return (
     <div className="flex max-h-[calc(100vh-7.5rem)] w-72 flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/85 shadow-2xl backdrop-blur-xl sm:w-80">
@@ -230,6 +264,96 @@ export default function FilterPanel({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Phase 16 — Book Filter & 3D Book Isolation */}
+          <div className="space-y-2 rounded-xl border border-emerald-300/20 bg-emerald-500/[0.05] p-2.5">
+            <label
+              htmlFor="hadith-book-filter"
+              className="block text-[11px] font-medium text-emerald-100"
+            >
+              {t.bookFilterLabel}
+            </label>
+            <select
+              id="hadith-book-filter"
+              aria-label={t.bookFilterLabel}
+              value={bookFilter ?? ""}
+              onChange={(e) =>
+                onBookFilterChange(e.target.value ? Number(e.target.value) : null)
+              }
+              className="w-full rounded-xl border border-white/15 bg-slate-900 px-2.5 py-2 text-[11px] text-slate-100 outline-none focus:border-emerald-300/60"
+            >
+              <option value="">{t.allBooks}</option>
+              {books.map((book) => (
+                <option key={book.bookNo} value={book.bookNo}>
+                  {formatBookOptionLabel(book, locale)}
+                </option>
+              ))}
+            </select>
+            <p className="text-[10px] leading-snug text-slate-400">
+              {t.bookFilterHint}
+            </p>
+
+            <button
+              type="button"
+              onClick={onToggleIsolateBookLinks}
+              disabled={bookFilter == null}
+              aria-pressed={isolateBookLinks}
+              className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left text-[10px] font-medium transition ${
+                bookFilter == null
+                  ? "cursor-not-allowed border-white/5 bg-white/[0.02] text-slate-600"
+                  : isolateBookLinks
+                    ? "border-cyan-300/55 bg-cyan-400/15 text-cyan-100"
+                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              <span>{t.isolateLinkedVerses}</span>
+              <span
+                className={`relative h-4 w-7 shrink-0 rounded-full transition ${
+                  isolateBookLinks && bookFilter != null
+                    ? "bg-cyan-400/80"
+                    : "bg-slate-700"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${
+                    isolateBookLinks && bookFilter != null
+                      ? "left-3.5"
+                      : "left-0.5"
+                  }`}
+                />
+              </span>
+            </button>
+            {bookFilter != null && (
+              <p className="text-[10px] leading-snug text-slate-400">
+                {t.isolateLinkedHint}
+              </p>
+            )}
+            {bookFilter != null && bookIsolation && (
+              <div className="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-emerald-300/25 bg-emerald-400/[0.08] px-2 py-1.5 text-[10px]">
+                <span className="font-medium text-emerald-100">
+                  {t.bookIsolationBadge}
+                </span>
+                <span className="font-mono text-[9px] text-emerald-200/80">
+                  {bookIsolation.hadithIds.size} {t.hadithNumberLabel} ·{" "}
+                  {bookIsolation.linkedIds.size}{" "}
+                  {locale === "tr" ? "bağlı düğüm" : "linked"}
+                </span>
+              </div>
+            )}
+
+            <BookExplorer
+              locale={locale}
+              booksIndex={booksIndex}
+              hadithNodes={hadithNodes}
+              bookFilter={bookFilter}
+              onBookFilterChange={onBookFilterChange}
+              bookChunks={bookChunks}
+              bookLoading={bookLoading}
+              bookErrors={bookErrors}
+              onRequestBookChunk={onRequestBookChunk}
+              onSelectHadith={onSelectHadith}
+            />
           </div>
 
           <button
