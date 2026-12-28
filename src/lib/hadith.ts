@@ -568,7 +568,12 @@ const BOOK_SHORT_NAMES: Record<number, { tr: string; en: string }> = {
   60: { tr: "Peygamberler", en: "Prophets" },
   65: { tr: "Tefsir", en: "Tafsir" },
   66: { tr: "Kur'an'ın Faziletleri", en: "Virtues of Qur'an" },
+  78: { tr: "Edep", en: "Good Manners" },
+  80: { tr: "Dualar", en: "Invocations" },
   81: { tr: "Rikâk", en: "Riqaq" },
+  92: { tr: "Fitneler", en: "Afflictions" },
+  96: { tr: "Kur'an ve Sünnet", en: "Qur'an & Sunnah" },
+  97: { tr: "Tevhid", en: "Tawhid" },
 };
 
 export function getBookShortName(

@@ -139,7 +139,7 @@ BOOK_SLUGS: dict[int, str] = {
     75: "patients",
     76: "medicine",
     77: "dress",
-    78: "manners",
+    78: "good-manners",
     79: "permission",
     80: "invocations",
     81: "riqaq",
@@ -157,7 +157,7 @@ BOOK_SLUGS: dict[int, str] = {
     93: "judgments",
     94: "wishes",
     95: "single-reports",
-    96: "holding-fast",
+    96: "holding-fast-to-the-quran-and-sunnah",
     97: "tawhid",
 }
 

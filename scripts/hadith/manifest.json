@@ -80,7 +80,7 @@
     "script": "scripts/ingest_bukhari_books.py",
     "booksDir": "scripts/hadith/books",
     "rawCacheDir": "scripts/raw/hadith",
-    "wave": 2,
+    "wave": 3,
     "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784",
     "waves": [
       {
@@ -92,6 +92,11 @@
         "wave": 2,
         "label": "High-signal books (Zakah, Hajj, Fasting, Prophets, Riqaq)",
         "books": [24, 25, 30, 60, 81]
+      },
+      {
+        "wave": 3,
+        "label": "Theology, ethics and supplication books (Virtues of the Qur'an, Adab, Da'awat, Fitan, I'tisam, Tawhid)",
+        "books": [66, 78, 80, 92, 96, 97]
       }
     ],
     "books": [
@@ -104,7 +109,13 @@
       { "bookNo": 25, "slug": "hajj", "file": "25-hajj.json" },
       { "bookNo": 30, "slug": "fasting", "file": "30-fasting.json" },
       { "bookNo": 60, "slug": "prophets", "file": "60-prophets.json" },
-      { "bookNo": 81, "slug": "riqaq", "file": "81-riqaq.json" }
+      { "bookNo": 81, "slug": "riqaq", "file": "81-riqaq.json" },
+      { "bookNo": 66, "slug": "virtues-of-the-quran", "file": "66-virtues-of-the-quran.json" },
+      { "bookNo": 78, "slug": "good-manners", "file": "78-good-manners.json" },
+      { "bookNo": 80, "slug": "invocations", "file": "80-invocations.json" },
+      { "bookNo": 92, "slug": "afflictions", "file": "92-afflictions.json" },
+      { "bookNo": 96, "slug": "holding-fast-to-the-quran-and-sunnah", "file": "96-holding-fast-to-the-quran-and-sunnah.json" },
+      { "bookNo": 97, "slug": "tawhid", "file": "97-tawhid.json" }
     ],
     "numberingPolicy": "Only integer API hadith numbers in the pinned editions are ingested (suffixed variants such as 402.2 are excluded). bookNo, hadithNo and inBookNo are preserved exactly.",
     "verificationPolicy": {
@@ -118,7 +129,8 @@
       "otherBooks": "confirms"
     },
     "narratorPolicy": "Only explicit Arabic isnad names are extracted. Unparsed or incomplete chains are emitted with complete:false and an explicit, never-filled gap; no narrators are fabricated.",
-    "book60PersonLinking": "Book 60 (Kitab al-Anbiya) hadiths link to existing Quran person nodes only as related_concept edges and only on unambiguous prophet-name matches in the Arabic/Turkish/English text; ambiguous forms and Arabic-only matches without translation corroboration are rejected. No other book emits automated related_concept links.",
+    "book60PersonLinking": "Book 60 (Kitab al-Anbiya) hadiths link to existing Quran person nodes only as related_concept edges and only on unambiguous prophet-name matches in the Arabic/Turkish/English text; ambiguous forms and Arabic-only matches without translation corroboration are rejected.",
+    "book80And97ConceptLinking": "Book 80 (Kitab ad-Da'awat) and Book 97 (Kitab at-Tawhid) hadiths link to existing Quran concept nodes only as related_concept edges and only on unambiguous multilingual lexical matches (for example Tawhid, Rahmah, Dhikr, Maghfirah, Taqwa); a translation hit must be corroborated by the Arabic matn or by both translations. No other book emits automated related_concept links.",
     "mergePolicy": "scripts/hadith/bukhari-seed.json is authoritative: existing curated hadiths, links, chains and positions are preserved untouched when automated book records are merged."
   },
   "verification": {

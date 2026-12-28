@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic, idempotent Sahih al-Bukhari book ingestion (Waves 1 & 2).
+Deterministic, idempotent Sahih al-Bukhari book ingestion (Waves 1, 2 & 3).
 
 Reads the pinned Fawaz Ahmed Hadith API editions (Arabic / Turkish / English)
 at the commit recorded in scripts/hadith/manifest.json and emits normalized,
@@ -22,6 +22,14 @@ Wave 2 books (high-signal):
   60  Kitab al-Anbiya     (60-prophets.json)
   81  Kitab ar-Riqaq      (81-riqaq.json)
 
+Wave 3 books (theology, ethics & supplication):
+  66  Kitab Fada'il al-Qur'an              (66-virtues-of-the-quran.json)
+  78  Kitab al-Adab                         (78-good-manners.json)
+  80  Kitab ad-Da'awat                     (80-invocations.json)
+  92  Kitab al-Fitan                       (92-afflictions.json)
+  96  Kitab al-I'tisam bil-Kitab was-Sunnah (96-holding-fast-to-the-quran-and-sunnah.json)
+  97  Kitab at-Tawhid                      (97-tawhid.json)
+
 Policies:
 - Exact API / Dar-us-Salam numbering (`bookNo`, `hadithNo`, `inBookNo`) is kept.
   Non-integer API rows (e.g. 402.2) are ignored, matching manifest numbering.
@@ -36,6 +44,11 @@ Policies:
   prophet-name matches in the Arabic / Turkish / English text; Arabic-only
   names are not trusted without translation corroboration to avoid isnad and
   lexical ambiguities.
+- For Book 80 (ad-Da'awat) and Book 97 (at-Tawhid), narrations are
+  conservatively linked to existing Quran `concept` nodes (recorded as
+  `related_concept`) only on unambiguous multilingual textual matches; a
+  translation match must be corroborated by the Arabic text or by the other
+  translation.
 - Narrator names are extracted only from explicit formulas in the Arabic isnad
   text and are marked with generic, unassessed metadata. Every automated chain
   is emitted with `complete: false` and an explicit, never-filled gap.
@@ -48,6 +61,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -114,10 +128,41 @@ BOOK_CONFIG: dict[int, dict[str, str]] = {
         "bookNameTr": "Kalpleri Yumuşatan Kitap",
         "bookNameEn": "Book of Heart-Softening (Kitab ar-Riqaq)",
     },
+    66: {
+        "slug": "virtues-of-the-quran",
+        "bookNameTr": "Kur'an'ın Faziletleri",
+        "bookNameEn": "Book of Virtues of the Qur'an",
+    },
+    78: {
+        "slug": "good-manners",
+        "bookNameTr": "Edep Kitabı",
+        "bookNameEn": "Book of Good Manners (Kitab al-Adab)",
+    },
+    80: {
+        "slug": "invocations",
+        "bookNameTr": "Dualar Kitabı",
+        "bookNameEn": "Book of Invocations (Kitab ad-Da'awat)",
+    },
+    92: {
+        "slug": "afflictions",
+        "bookNameTr": "Fitneler Kitabı",
+        "bookNameEn": "Book of Afflictions (Kitab al-Fitan)",
+    },
+    96: {
+        "slug": "holding-fast-to-the-quran-and-sunnah",
+        "bookNameTr": "Kur'an ve Sünnet'e Sarılma Kitabı",
+        "bookNameEn": "Book of Holding Fast to the Qur'an and Sunnah (Kitab al-I'tisam bil-Kitab was-Sunnah)",
+    },
+    97: {
+        "slug": "tawhid",
+        "bookNameTr": "Tevhid Kitabı",
+        "bookNameEn": "Book of Tawhid (Kitab at-Tawhid)",
+    },
 }
 
 WAVE1_BOOKS = {1, 2, 3, 8, 65}
 WAVE2_BOOKS = {24, 25, 30, 60, 81}
+WAVE3_BOOKS = {66, 78, 80, 92, 96, 97}
 
 # Conservative, unambiguous prophet-name forms used only for Book 60
 # (Kitab al-Anbiya) -> existing Quran `person` node `related_concept` links.
@@ -149,6 +194,591 @@ PROPHET_PERSON_FORMS: dict[str, dict[str, list[str]]] = {
     "p:yahya": {"ar": ["يحيى"], "tr": ["Yahya", "Yahyâ"], "en": ["John"]},
     "p:isa": {"ar": ["عيسى"], "tr": ["İsa", "Isa", "Îsâ"], "en": ["Jesus"]},
     "p:muhammed": {"ar": ["محمد"], "tr": ["Muhammed", "Muhammad"], "en": ["Muhammad"]},
+}
+
+# Conservative concept-term forms used only for Books 80 (ad-Da'awat) and 97
+# (at-Tawhid) -> existing Quran `concept` node `related_concept` links.
+# Forms are unambiguous lexical phrases; matching requires at least one
+# translation (Turkish or English) hit corroborated by the Arabic text or by
+# the other translation. Ambiguous single words are deliberately omitted.
+CONCEPT_FORMS: dict[str, dict[str, list[str]]] = {
+    "c:tevhid": {
+        "ar": [
+            "التوحيد",
+            "توحيد",
+            "لا إله إلا الله",
+            "لا إله إلا أنت",
+            "يوحدوا الله",
+            "يوحد الله",
+            "وحدانية",
+        ],
+        "tr": [
+            "tevhid",
+            "Allah'ın birliği",
+            "Allah’ın birliği",
+            "la ilaha illallah",
+            "la ilahe illallah",
+            "Allah'tan başka ilah yoktur",
+            "Allah’tan başka ilah yoktur",
+            "Senden başka ilah yoktur",
+            "Ondan başka ilah yoktur",
+            "Ortağı bulunmayan Allah'tan başka ilah yoktur",
+            "Ortağı olmayan Allah'tan başka ilah yoktur",
+        ],
+        "en": [
+            "tawhid",
+            "tauhid",
+            "oneness of allah",
+            "la ilaha illallah",
+            "la ilaha il-lallah",
+            "la ilaha illal-lahu",
+            "la ilaha illal-lah",
+            "none has the right to be worshipped but allah",
+            "none deserves worship but allah",
+            "there is no god but allah",
+            "no god but allah",
+        ],
+    },
+    "c:rahmet": {
+        "ar": [
+            "الرحمة",
+            "رحمه",
+            "رحمته",
+            "برحمته",
+            "ارحم",
+            "يرحم",
+            "الراحمين",
+            "رحماء",
+            "مرحوم",
+        ],
+        "tr": [
+            "rahmet",
+            "rahmeti",
+            "rahmetinden",
+            "merhamet",
+            "merhameti",
+            "merhametinden",
+            "merhametli",
+            "merhamet et",
+        ],
+        "en": [
+            "mercy",
+            "merciful",
+            "mercifully",
+            "compassion",
+            "bestow mercy",
+            "shows mercy",
+            "have mercy",
+        ],
+    },
+    "c:zikir": {
+        "ar": [
+            "الذكر",
+            "ذكر الله",
+            "ذكر اسم الله",
+            "ذكرت اسم الله",
+            "وذكرت اسم الله",
+            "يذكرون الله",
+            "يذكر الله",
+            "باسم الله",
+            "اذكر",
+            "أذكر",
+            "اذكروا",
+            "فاذكروا",
+            "الذاكرين",
+            "ذاكر",
+            "ذاكره",
+            "أهل الذكر",
+            "ذكرني",
+            "ذكرته",
+            "فذكر",
+        ],
+        "tr": [
+            "zikir",
+            "zikirler",
+            "zikreden",
+            "zikredenler",
+            "zikrederek",
+            "zikrederken",
+            "zikrederse",
+            "zikreder",
+            "zikrediyor",
+            "zikrediyorlar",
+            "zikredip",
+            "zikredin",
+            "zikredilmesi",
+            "anmak",
+            "anar",
+            "anması",
+            "anılması",
+            "anarım",
+            "andığı",
+            "Allah'ı anmak",
+            "Allah'ı anan",
+            "Allah'ı zikreden",
+            "Allah'ın ismini zikreden",
+            "Allah'ın ismini zikredip",
+            "Allah'ın ismini zikrediyorlar",
+        ],
+        "en": [
+            "dhikr",
+            "remembrance",
+            "remembrance of allah",
+            "remember allah",
+            "remembering allah",
+            "mention of allah",
+            "mentioning allah",
+            "mention the name of allah",
+            "mentioning the name of allah",
+            "mentioned the name of allah",
+            "mention allah's name",
+            "mentioning allah's name",
+            "mentioned allah's name",
+            "celebrate the praises of allah",
+            "celebrating the praises of allah",
+            "remembers me",
+            "remember him",
+            "remember me",
+            "remembering me",
+            "remembering him",
+        ],
+    },
+    "c:maghfirah": {
+        "ar": [
+            "المغفرة",
+            "مغفرة",
+            "غفران",
+            "استغفار",
+            "استغفر",
+            "فاغفر",
+            "اغفر",
+            "يغفر",
+            "تغفر",
+            "غفرت",
+            "غفور",
+            "غفار",
+        ],
+        "tr": [
+            "mağfiret",
+            "bağışlanma",
+            "istiğfar",
+            "istiğfarın",
+            "affet",
+            "bağışla",
+            "bağışlaması",
+            "bağışlayacak",
+            "günahları bağışlayan",
+            "günahlarını affet",
+            "beni affet",
+        ],
+        "en": [
+            "forgiveness",
+            "forgive",
+            "forgiving",
+            "forgive me",
+            "asking for forgiveness",
+            "pardon",
+        ],
+    },
+    "c:takva": {
+        "ar": [
+            "التقوى",
+            "تقوى",
+            "متقين",
+            "متقي",
+            "متقون",
+            "اتقوا",
+            "فاتقوا",
+            "اتق",
+            "فاتق",
+            "اتق الله",
+            "فاتق الله",
+            "اتقوا النار",
+            "فاتقوا النار",
+            "يتق",
+        ],
+        "tr": [
+            "takva",
+            "takvaya",
+            "takvalı",
+            "Allah'tan kork",
+            "Allah’tan kork",
+            "Allah'tan korkup",
+            "ateşten korunun",
+            "ateşten korunmak",
+            "Allah korkusu",
+            "korkup sakınan",
+            "sakınıp korkan",
+        ],
+        "en": [
+            "taqwa",
+            "piety",
+            "pious",
+            "god-fearing",
+            "god consciousness",
+            "fear allah",
+            "fear of allah",
+            "afraid of allah",
+            "save yourself from the fire",
+            "save yourself from the hell fire",
+            "guard against evil",
+            "fear him",
+        ],
+    },
+    "c:tovbe": {
+        "ar": [
+            "التوبة",
+            "توبة",
+            "توبوا",
+            "يتوب",
+            "تبت",
+            "تواب",
+            "تائبون",
+            "يتوبون",
+        ],
+        "tr": [
+            "tövbe",
+            "tövbeleri",
+            "tövbe et",
+            "tevbeleri",
+            "tövbe eder",
+            "tövbe edip",
+        ],
+        "en": [
+            "repentance",
+            "repent",
+            "repented",
+            "turns in repentance",
+            "turning in repentance",
+        ],
+    },
+    "c:salat_dua": {
+        "ar": [
+            "الدعاء",
+            "دعاء",
+            "ادعوا",
+            "يدعو",
+            "فدعا",
+            "دعوت",
+            "دعوته",
+            "الصلاة",
+            "صلاة",
+            "الصلوات",
+            "يصلي",
+            "فصلى",
+            "فصلوا",
+        ],
+        "tr": [
+            "dua",
+            "duası",
+            "duasını",
+            "dua et",
+            "dua eder",
+            "dua ederdi",
+            "dua edip",
+            "namaz",
+            "namazı",
+            "namazın",
+            "namaz kılar",
+        ],
+        "en": [
+            "invocation",
+            "invocations",
+            "supplication",
+            "supplicate",
+            "supplicated",
+            "prayer",
+            "prayers",
+            "pray",
+            "prayed",
+            "invoke allah",
+            "invoked allah",
+            "invoking allah",
+        ],
+    },
+    "c:ahiret": {
+        "ar": [
+            "الآخرة",
+            "الاخرة",
+            "القيامة",
+            "يوم القيامة",
+            "الحساب",
+            "المعاد",
+        ],
+        "tr": [
+            "ahiret",
+            "ahirette",
+            "ahiretin",
+            "kıyamet",
+            "kıyamette",
+            "kıyamet günü",
+            "hesap günü",
+        ],
+        "en": [
+            "hereafter",
+            "the afterlife",
+            "day of resurrection",
+            "resurrection",
+            "day of judgment",
+            "day of reckoning",
+            "judgment day",
+        ],
+    },
+    "c:sabir": {
+        "ar": [
+            "الصبر",
+            "صبر",
+            "اصبر",
+            "فاصبر",
+            "الصابرين",
+            "صابر",
+            "صابرين",
+            "الصابرون",
+            "صابرون",
+        ],
+        "tr": [
+            "sabır",
+            "sabırlı",
+            "sabret",
+            "sabreden",
+            "sabır et",
+        ],
+        "en": [
+            "patience",
+            "patient",
+            "perseverance",
+            "persevere",
+            "persevered",
+        ],
+    },
+    "c:sukur": {
+        "ar": [
+            "الشكر",
+            "شكر",
+            "اشكر",
+            "اشكروا",
+            "الشاكرين",
+            "شاكر",
+            "شاكرون",
+            "الحمد",
+            "فالحمد",
+            "حمد",
+        ],
+        "tr": [
+            "şükür",
+            "şükret",
+            "şükreder",
+            "şükreden",
+            "şükredin",
+            "hamd",
+            "hamdolsun",
+            "hamd eder",
+        ],
+        "en": [
+            "gratitude",
+            "grateful",
+            "thankful",
+            "give thanks",
+            "giving thanks",
+            "praise",
+            "praising",
+            "thanks",
+        ],
+    },
+    "c:tevekkul": {
+        "ar": [
+            "التوكل",
+            "توكل",
+            "يتوكل",
+            "المتوكلين",
+            "توكلت",
+            "متوكل",
+            "فليتوكل",
+        ],
+        "tr": [
+            "tevekkül",
+            "tevekkül et",
+            "tevekkül ettim",
+            "tevekkül edip",
+            "Allah'a güven",
+            "Allah'a dayandım",
+            "sana dayandım",
+        ],
+        "en": [
+            "trust in allah",
+            "reliance upon allah",
+            "put trust in allah",
+            "trust in god",
+            "rely on allah",
+            "i trust in allah",
+            "tawakkul",
+        ],
+    },
+    "c:zulm_sirk": {
+        "ar": [
+            "الظلم",
+            "ظلم",
+            "ظالم",
+            "الكبر",
+            "الشرك",
+            "شرك",
+            "مشرك",
+            "المشركين",
+            "كبرياء",
+            "الكبرياء",
+        ],
+        "tr": [
+            "zulüm",
+            "kibir",
+            "şirk",
+            "müşrik",
+            "kibirlenme",
+            "haksızlık",
+            "büyüklük taslama",
+        ],
+        "en": [
+            "oppression",
+            "arrogance",
+            "polytheism",
+            "shirk",
+            "associate partners",
+            "injustice",
+            "tyranny",
+        ],
+    },
+    "c:kardeslik": {
+        "ar": [
+            "الأخوة",
+            "الإخوة",
+            "اخوة",
+            "أخوك",
+            "أخوه",
+            "أخيه",
+            "المسلم أخو المسلم",
+            "إصلاح",
+            "صلح",
+            "إخوانكم",
+            "إخوان",
+        ],
+        "tr": [
+            "kardeşlik",
+            "kardeş",
+            "kardeşin",
+            "kardeşler",
+            "barış",
+            "sulh",
+            "aralarını düzeltme",
+            "kardeşleriniz",
+        ],
+        "en": [
+            "brotherhood",
+            "brother",
+            "brethren",
+            "brothers",
+            "reconcile",
+            "reconciliation",
+            "peacemaking",
+            "make peace",
+        ],
+    },
+    "c:aile_anne_baba": {
+        "ar": [
+            "الوالدين",
+            "الوالد",
+            "الوالدة",
+            "بر الوالدين",
+            "الأرحام",
+            "صلة الرحم",
+            "اقرباء",
+            "الأقرباء",
+            "قريب",
+            "أقرباء",
+        ],
+        "tr": [
+            "anne-baba",
+            "anne baba",
+            "anne-babaya",
+            "anne ve baba",
+            "anne babaya",
+            "anne babayı",
+            "sıla-i rahim",
+            "akrabalık",
+            "akrabalar",
+            "aile",
+            "anne babanın",
+        ],
+        "en": [
+            "parents",
+            "mother",
+            "father",
+            "kinship",
+            "family ties",
+            "relatives",
+            "one's parents",
+            "his parents",
+            "their parents",
+        ],
+    },
+    "c:infak": {
+        "ar": [
+            "الصدقة",
+            "صدقة",
+            "الزكاة",
+            "زكاة",
+            "الإنفاق",
+            "إنفاق",
+            "ينفق",
+            "تصدق",
+            "الصدقات",
+            "يتصدق",
+        ],
+        "tr": [
+            "sadaka",
+            "zekat",
+            "zekât",
+            "infak",
+            "yardım etme",
+            "hayır yapma",
+        ],
+        "en": [
+            "charity",
+            "almsgiving",
+            "spend in the way of allah",
+            "give charity",
+            "gave in charity",
+            "gives in charity",
+        ],
+    },
+    "c:vahiy": {
+        "ar": [
+            "القرآن",
+            "قرآن",
+            "كتاب الله",
+            "السنة",
+            "سنة النبي",
+            "سنتي",
+        ],
+        "tr": [
+            "Kur'an",
+            "Kuran",
+            "Kur’an",
+            "Kur'an'a",
+            "Kur'an'ı",
+            "sünnet",
+            "sünnetim",
+            "sünnetime",
+            "Allah'ın kitabı",
+            "Kitabullah",
+        ],
+        "en": [
+            "quran",
+            "qur'an",
+            "sunnah",
+            "my sunnah",
+            "book of allah",
+            "revelation",
+        ],
+    },
 }
 
 MAX_LINKS_PER_HADITH = 20
@@ -1212,6 +1842,90 @@ def link_book60_person_mentions(
     return related
 
 
+def _match_latin_normalized(text: str, forms: list[str]) -> bool:
+    norm = normalize_latin(text)
+    if not norm:
+        return False
+    for form in forms:
+        nf = normalize_latin(form)
+        if not nf:
+            continue
+        pattern = (
+            LATIN_LETTER_BOUNDARY_BEFORE
+            + re.escape(nf)
+            + LATIN_LETTER_BOUNDARY_AFTER
+        )
+        if re.search(pattern, norm):
+            return True
+    return False
+
+
+def _concept_turkish_matn(turkish_text: str) -> str:
+    t = _turkish_person_matn(turkish_text)
+    return t if t else turkish_text
+
+
+def _concept_english_matn(english_text: str) -> str:
+    t = _english_person_matn(english_text)
+    return t if t else english_text
+
+
+def link_book_concept_mentions(
+    book_no: int,
+    arabic: str,
+    turkish: str,
+    english: str,
+    concept_order: list[str],
+    base_nodes: dict[str, dict],
+) -> list[dict]:
+    """
+    Conservative Book 80 / Book 97 -> Quran `concept` related_concept links.
+
+    Only explicit lexical concept terms are admitted. Arabic matching uses the
+    normalized matn slice (isnad prefix excluded); translation matching is
+    case/diacritic-folded. A translation match must be corroborated by the
+    Arabic matn or by both translations; single-language or Arabic-only hits
+    are rejected to keep the links conservative.
+    """
+    ar_text = _arabic_person_matn(arabic)
+    tr_text = _concept_turkish_matn(turkish)
+    en_text = _concept_english_matn(english)
+    related: list[dict] = []
+    lang_tr = {"ar": "Arapça", "tr": "Türkçe", "en": "İngilizce"}
+    lang_en = {"ar": "Arabic", "tr": "Turkish", "en": "English"}
+    for concept_id in concept_order:
+        forms = CONCEPT_FORMS.get(concept_id)
+        if not forms or concept_id not in base_nodes:
+            continue
+        ar_hit = _match_arabic_name(ar_text, forms["ar"])
+        tr_hit = _match_latin_normalized(tr_text, forms["tr"])
+        en_hit = _match_latin_normalized(en_text, forms["en"])
+        if not (tr_hit or en_hit):
+            continue
+        if not (ar_hit or (tr_hit and en_hit)):
+            continue
+        langs = [
+            lang for lang, hit in (("ar", ar_hit), ("tr", tr_hit), ("en", en_hit)) if hit
+        ]
+        node = base_nodes[concept_id]
+        name_tr = str(node.get("nameTr", concept_id))
+        name_en = str(node.get("nameEn", concept_id))
+        related.append({
+            "target": concept_id,
+            "noteTr": (
+                f"Kitap {book_no} metninde {name_tr} kavramına açıkça işaret edilmesi "
+                f"nedeniyle mevcut Kur'an kavram düğümüne otomatik metin eşleşmesiyle "
+                f"bağlandı ({', '.join(lang_tr[x] for x in langs)})."
+            ),
+            "noteEn": (
+                f"Linked to the existing Qur'an concept node by a conservative automated "
+                f"text match because {name_en} is explicitly indicated in the Book {book_no} "
+                f"text ({', '.join(lang_en[x] for x in langs)})."
+            ),
+        })
+    return related
+
+
 def ingest(args: argparse.Namespace) -> int:
     manifest = load_json(MANIFEST_PATH)
     commit = manifest["source"]["commit"]
@@ -1225,6 +1939,7 @@ def ingest(args: argparse.Namespace) -> int:
     matcher = VerseMatcher(verses, graph)
     base_nodes = {n["id"]: n for n in graph["nodes"]}
     person_order = [n["id"] for n in graph["nodes"] if n.get("type") == "person"]
+    concept_order = [n["id"] for n in graph["nodes"] if n.get("type") == "concept"]
 
     indexed: dict[str, dict[int, dict]] = {}
     for edition_name, rows in editions.items():
@@ -1264,12 +1979,14 @@ def ingest(args: argparse.Namespace) -> int:
         "links": 0,
         "hadiths_with_links": 0,
         "person_links": 0,
+        "concept_links": 0,
         "auto_narrators": 0,
         "parsed_names": 0,
         "unparsed_chains": 0,
         "muallaq": 0,
         "missing_tr": 0,
         "short_en": 0,
+        "skipped_empty_arabic": 0,
         "total_chars": 0,
     }
     all_auto_narrators: dict[str, dict] = {}
@@ -1278,7 +1995,15 @@ def ingest(args: argparse.Namespace) -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     book_results: dict[int, dict] = {}
 
-    for book_no in sorted(BOOK_CONFIG):
+    # Process the already-published Wave 1–2 books first in their original
+    # sorted order, then Wave 3. Narrator definitions for Wave 1–2 are
+    # snapshotted before Wave 3 starts so new books can never mutate the
+    # byte-for-byte output of earlier waves.
+    existing_books = sorted(WAVE1_BOOKS | WAVE2_BOOKS)
+    ordered_books = existing_books + sorted(WAVE3_BOOKS)
+    existing_narrator_snapshot: dict[str, dict] | None = None
+
+    for book_idx, book_no in enumerate(ordered_books):
         cfg = BOOK_CONFIG[book_no]
         nums = sorted(by_book.get(book_no, []))
         book_narrators: dict[str, dict] = {}
@@ -1306,6 +2031,12 @@ def ingest(args: argparse.Namespace) -> int:
                 m_head = re.search(r"(?:^|\s)(باب\s*:?\s*.+)$", arabic)
                 if m_head:
                     chapter_heading = m_head.group(1).strip()
+            if not arabic:
+                # The pinned API has a few placeholder rows with no Arabic
+                # source text (e.g. Bukhari 6075/6175 in Book 78). Never
+                # fabricate Arabic text or emit an empty-text hadith node.
+                stats["skipped_empty_arabic"] += 1
+                continue
             if len(raw_turkish) < 40:
                 stats["missing_tr"] += 1
             if len(raw_english) < 40:
@@ -1323,6 +2054,10 @@ def ingest(args: argparse.Namespace) -> int:
             if book_no == 60:
                 related = link_book60_person_mentions(
                     arabic, raw_turkish, raw_english, person_order, base_nodes
+                )
+            elif book_no in (80, 97):
+                related = link_book_concept_mentions(
+                    book_no, arabic, raw_turkish, raw_english, concept_order, base_nodes
                 )
             else:
                 related = []
@@ -1434,7 +2169,7 @@ def ingest(args: argparse.Namespace) -> int:
                 if len(raw_turkish) < 40
                 else ""
             )
-            wave = 1 if book_no in WAVE1_BOOKS else 2
+            wave = 1 if book_no in WAVE1_BOOKS else 2 if book_no in WAVE2_BOOKS else 3
             source_edits = [
                 f"Automated Wave {wave} ingestion from Fawaz Ahmed Hadith API (The Unlicense), commit "
                 + commit[:7]
@@ -1501,7 +2236,10 @@ def ingest(args: argparse.Namespace) -> int:
                 stats["hadiths_with_links"] += 1
             stats["explicit_links"] += sum(1 for l in links if l["verificationStatus"] == "cross_verified")
             stats["heuristic_links"] += sum(1 for l in links if l["verificationStatus"] == "machine_linked")
-            stats["person_links"] += len(related)
+            if book_no == 60:
+                stats["person_links"] += len(related)
+            elif book_no in (80, 97):
+                stats["concept_links"] += len(related)
             stats["total_chars"] += len(arabic) + len(raw_turkish) + len(raw_english)
 
         used_ids = {nid for h in hadiths_out for ch in h["chains"] for nid in ch["narratorIds"]}
@@ -1510,6 +2248,8 @@ def ingest(args: argparse.Namespace) -> int:
             "hadiths": hadiths_out,
             "used_ids": used_ids,
         }
+        if book_idx + 1 == len(existing_books):
+            existing_narrator_snapshot = copy.deepcopy(all_auto_narrators)
 
     # Write self-contained book files after all books are processed so shared
     # auto-narrator definitions carry every observed Arabic match form.
@@ -1518,10 +2258,15 @@ def ingest(args: argparse.Namespace) -> int:
         cfg = result["cfg"]
         hadiths_out = result["hadiths"]
         used_ids = result["used_ids"]
+        narrator_source = (
+            existing_narrator_snapshot
+            if book_no in existing_books and existing_narrator_snapshot is not None
+            else all_auto_narrators
+        )
         narrator_list = [
-            all_auto_narrators[nid]
+            narrator_source[nid]
             for nid in sorted(used_ids)
-            if nid in all_auto_narrators
+            if nid in narrator_source
         ]
         output = {
             "schemaVersion": 1,
@@ -1554,20 +2299,22 @@ def ingest(args: argparse.Namespace) -> int:
 
     stats["auto_narrators"] = len(all_auto_narrators)
     print("Ingestion summary:")
-    print(f"  rows ingested (integer ids in configured Wave 1+2 books): {stats['rows']}")
+    print(f"  rows ingested (integer ids in configured Wave 1-3 books): {stats['rows']}")
     print(f"  rows with Quran links: {stats['hadiths_with_links']} / {stats['rows']}")
     print(f"  links: {stats['links']} (cross_verified explicit: {stats['explicit_links']}, machine_linked heuristic: {stats['heuristic_links']})")
     print(f"  Book 60 person related_concept links: {stats['person_links']}")
+    print(f"  Book 80/97 concept related_concept links: {stats['concept_links']}")
     print(f"  auto narrators emitted: {stats['auto_narrators']}")
     print(f"  parsed narrator occurrences: {stats['parsed_names']}")
     print(f"  unparsed chains: {stats['unparsed_chains']}")
     print(f"  muallaq (chain explicitly omitted from Bukhari): {stats['muallaq']}")
     print(f"  missing/short Turkish rows: {stats['missing_tr']}, short English rows: {stats['short_en']}")
+    print(f"  integer rows skipped (empty Arabic source text): {stats['skipped_empty_arabic']}")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Ingest Sahih al-Bukhari Wave 1 & Wave 2 books from the pinned API editions.")
+    parser = argparse.ArgumentParser(description="Ingest Sahih al-Bukhari Wave 1-3 books from the pinned API editions.")
     parser.add_argument("--force-download", action="store_true", help="Re-download the pinned editions even if cached.")
     parser.add_argument("--offline", action="store_true", help="Use cached raw editions only; fail if missing.")
     args = parser.parse_args()

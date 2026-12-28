@@ -4,7 +4,7 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
 
 ## Özellikler
 
-- **Tam Kuran Kapsamı (6.519 Kuran düğümü + 1604 hadis + 1373 râvi):**
+- **Tam Kuran Kapsamı (6.519 Kuran düğümü + 2409 hadis + 1682 râvi):**
   - 6.236 ayet (Arapça Uthmani metin, Türkçe Diyanet meali, İngilizce Sahih International meali)
   - 114 Sure (Mekkî / Medenî ayrımı ve Nüzul sırası)
   - Quranic Arabic Corpus morfolojisinden çıkarılan Arapça kökler ve tam geçiş listesi
@@ -21,7 +21,7 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
 - **Omni-Search & TR/EN Çift Dil:**
   - `2:255`, `Ayetel Kürsi`, `Zünnûn`, `رحم`, Türkçe/İngilizce/Arapça tam metin araması
 - **Faz 9 — Sahih al-Bukhari, İsnad & Kuran–Hadis Kanıt Katmanı:**
-  - 15 elle seçilmiş / doğrulanmış (`curated`) Sahih al-Bukhari rivayeti (Kitâbü'l-Îmân, Kitâbü's-Salât, Kitâbü't-Tefsîr ve Âyetü'l-Kürsî rivayeti); biri açık boşluklu **muʿallak** (Buhârî 4786). Faz 13 ve Faz 14 dalgalarıyla bu 15 kayıt korunarak toplam **1604** rivayete ölçeklendi
+  - 15 elle seçilmiş / doğrulanmış (`curated`) Sahih al-Bukhari rivayeti (Kitâbü'l-Îmân, Kitâbü's-Salât, Kitâbü't-Tefsîr ve Âyetü'l-Kürsî rivayeti); biri açık boşluklu **muʿallak** (Buhârî 4786). Faz 13, Faz 14 ve Faz 17 dalgalarıyla bu 15 kayıt korunarak toplam **2409** rivayete ölçeklendi
   - `hadith` kanıt katmanı ve `asbab_nuzul`, `explains`, `confirms`, `transmitted_to`, `related_concept` kenar türleri
   - 3D'de sekiz köşeli zümrüt/kehribar hadis işaretleri, varsayılan gizli râvi halkaları, **İsnad Zincirlerini Göster** anahtarı ve türe özel yay stilleri (`asbab_nuzul` sıcak altın/gül parıltılı)
   - **Tümü / Sahih / Muallak** filtresi; `Bukhari 8`, `Buhari 8`, râvi adı ve AR/TR/EN hadis metni araması
@@ -56,14 +56,22 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
   - **3B izolasyon:** Seçili kitabın yalnızca kendi hadisleri parlak kalır, diğer yıldızlar yumuşak alfa geçişiyle sönükleşir; **Bağlantılı Ayetleri İzole Et** açıkken kitabın doğrudan bağlı olduğu `ayah` / `person` / `concept` düğümleri ve sınırlı sayıda bağlantı yayı görünür kalır; `Tüm Kitaplar` seçimi izolasyonu temiz biçimde sıfırlar
   - **Kitap Gezgini:** Hadis filtre bölümü içinde açılır kitap listesi; bir kitap seçilince yalnızca o kitabın parçası (`/data/hadith/books/…`) tembel istenir ve rivayetler `hadithNo` sırasına göre sayfalı listelenir; bir satıra tıklamak kamerayı hadis yıldızına uçurur, Hadis Inspector'ını açar ve `Alt + ←/→` geçmişini korur
   - **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npm.cmd run typecheck`, `npm.cmd run build`; tarayıcıda Kitap 65 (Tefsir, 497 hadis / 317 bağlı düğüm) ve Kitap 60 (Peygamberler, 154 hadis / 62 bağlı düğüm) seçimi, bağlantılı ayet izolasyonu, gezginden Buhârî 3326–3327 açılışı, `Alt + ←/→` geçmişi, `Tüm Kitaplar` sıfırlaması ve yalnızca `65-tafsir.json` / `60-prophets.json` parçalarının istendiği doğrulandı
+- **Faz 17 — Kitap Bazlı Sahih al-Bukhari İçe Aktarımı (Wave 3 — Teoloji, Ahlâk & Dua):**
+  - **2409 rivayet / 16 kitap:** Wave 3 ile Kitâbü Fedâili'l-Kur'ân (66: 84; mevcut `curated` 5010 kaydı korunarak 83 otomatikle birleştirildi), Kitâbü'l-Edeb (78: 248; API'de Arapça metni boş olan 6075 ve 6175 atlandı), Kitâbü'd-Deavât (80: 106), Kitâbü'l-Fiten (92: 83), Kitâbü'l-İ'tisâm bi'l-Kitâb ve's-Sünne (96: 97) ve Kitâbü't-Tevhîd (97: 188) eklendi; toplam **15 `curated` + 2394 otomatik** rivayet, 15 seed kaydı ve `asbab_nuzul` etiketleri değişmeden korundu
+  - **Kitap dağılımı:** 01=7, 02=51, 03=76, 08=166, 24=112, 25=247, 30=112, 60=154, 65=497, 66=84, 78=248, 80=106, 81=181, 92=83, 96=97, 97=188; Wave 3 katkısı **805 yeni otomatik rivayet**
+  - **Quran bağlantıları:** Açık atıflar `cross_verified`, normalize Arapça iktibaslar `machine_linked`; otomatik `asbab_nuzul` yok. Doğrulama dağılımı: `curated=13`, `cross_verified=530`, `machine_linked=176` (Wave 3 katkısı: +77 `cross_verified`, +25 `machine_linked`, toplam +102 yeni ayet bağlantısı)
+  - **Kitap 80 & 97 kavram bağlantıları:** Yalnızca belirsiz olmayan çok dilli metin eşleşmeleriyle (Arapça metin veya iki çeviriyle doğrulanan) mevcut Kur'an `concept` düğümlerine `related_concept` kenarları eklendi: 138 rivayette **194 bağlantı** (Kitap 80: 53 rivayet, 71 bağlantı, 11 kavram; Kitap 97: 85 rivayet, 123 bağlantı, 15 kavram); `c:tevhid`, `c:rahmet`, `c:zikir`, `c:maghfirah`, `c:takva` ve diğer çekirdek kavramlar dahil
+  - **Râviler & zincirler:** Toplam **1682 râvi** (63 `curated` + 1619 otomatik; Wave 3 katkısı 309 otomatik râvi); yalnızca Arapça isnad metninden açıkça çıkarılan isimler kullanılır, eksik/otomatik zincirler `complete: false` + açık boşlukla işaretlenir (**2395 eksik/muʿallak zincir**: 1 `curated` + 2394 otomatik; **71 muʿallak rivayet**); hiçbir râvi veya metin uydurulmaz
+  - **Parçalar & ölçekleme:** `public/data/hadith/books/` altına `66-virtues-of-the-quran.json`, `78-good-manners.json`, `80-invocations.json`, `92-afflictions.json`, `96-holding-fast-to-the-quran-and-sunnah.json` ve `97-tawhid.json` eklendi; `firmament-graph.json` değişmedi; başlangıçta yalnızca kompakt `bukhari-meta.json` (**1.304.161 bayt** raw / **219.439 bayt** gzip, şema v2) yüklenir
+  - **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npm.cmd run typecheck`, `npm.cmd run build`; tarayıcıda Book Explorer ve 3B kitap izolasyonunda yeni Wave 3 kitaplarının (66, 78, 80, 92, 96, 97) göründüğü, seçilebildiği ve yalnızca ilgili kitap parçasının istendiği doğrulandı
 
 ### Hadis Verisi ve Kaynak
 
 - Kaynak: [Fawaz Ahmed Hadith API](https://github.com/fawazahmed0/hadith-api), **The Unlicense**; manifest `scripts/hadith/manifest.json` içinde commit `df57907be35291c91ad6a6691180e22ca9920784`, edisyonlar ve 1–7563 numaralandırma şeması sabitlenmiştir.
 - Arapça metin kaynaktan aynen alınır. İngilizce metin Dr. Muhammad Muhsin Khan çevirisidir (Buhârî 32'deki 6:83 baskı hatası 6:82 olarak düzeltilmiştir). Türkçe metinlerde Fethu'l-Bari şerhi ve dipnotlar çıkarılmış, bariz OCR hataları düzeltilmiştir; Buhârî 4786'nın bozuk Türkçe metni Arapça ve İngilizceden yeniden çevrilmiştir.
 - Râvi güvenilirlik etiketleri Taqri'bü't-Tehzîb, Tehzîbü'l-Kemâl ve Siyer gibi temel ricâl kaynaklarındaki değerlendirmelerin kısa özetleridir; ayrıntılı bir isnad tahlilinin yerini tutmaz.
-- `public/data/firmament-graph.json` Faz 10 ontoloji kenarlarıyla güncellenmiştir (Faz 13–15'te değiştirilmedi). Çalışma zamanında temel graf ile kompakt `public/data/hadith/bukhari-meta.json` (şema v2) birleştirilir; `src/lib/hadith.ts` içindeki çözücü türetilmiş derece, zincir kimlikleri, referanslar ve `books-index.json` kitap adlarını geri kurar. Hadis metinleri kitap bazlı parçalara (`public/data/hadith/books/01-revelation.json`, `02-belief.json`, `03-knowledge.json`, `08-prayer.json`, `24-zakah.json`, `25-hajj.json`, `30-fasting.json`, `60-prophets.json`, `65-tafsir.json`, `66-virtues-of-the-quran.json`, `81-riqaq.json`) ayrılmıştır; `books-index.json` kitap numarasını parça yoluna ve hadis sayısına eşler. Bir hadis incelendiğinde yalnızca ilgili kitabın parçası bir kez getirilir ve bellekte önbelleğe alınır; râvi biyografileri/güvenilirlik bilgileri `bukhari-narrators.json` dosyasından, arama dizini ise `bukhari-search.json` dosyasından tembel yüklenir.
-- `asbab_nuzul`, `explains` ve `confirms` kenarlarının her biri `verificationStatus` (`curated` | `cross_verified` | `machine_linked`) taşır; Inspector'da klasik tahkik (Fethu'l-Bârî / Tecrid-i Sarih) ile otomatik bağlantıları ayırt eden ince bir rozet gösterilir. Wave 1 ve Wave 2 otomatik bağlantıları yalnızca `cross_verified` (açık atıf) veya `machine_linked` (metin eşleşmesi) olur; `asbab_nuzul` etiketi otomatik olarak üretilmez. Kitap 60 için peygamber adı eşleşmeleri `related_concept` kenarıyla mevcut Kur'an `person` düğümlerine bağlanır.
+- `public/data/firmament-graph.json` Faz 10 ontoloji kenarlarıyla güncellenmiştir (Faz 13–17'de değiştirilmedi). Çalışma zamanında temel graf ile kompakt `public/data/hadith/bukhari-meta.json` (şema v2) birleştirilir; `src/lib/hadith.ts` içindeki çözücü türetilmiş derece, zincir kimlikleri, referanslar ve `books-index.json` kitap adlarını geri kurar. Hadis metinleri kitap bazlı parçalara (`public/data/hadith/books/01-revelation.json`, `02-belief.json`, `03-knowledge.json`, `08-prayer.json`, `24-zakah.json`, `25-hajj.json`, `30-fasting.json`, `60-prophets.json`, `65-tafsir.json`, `66-virtues-of-the-quran.json`, `78-good-manners.json`, `80-invocations.json`, `81-riqaq.json`, `92-afflictions.json`, `96-holding-fast-to-the-quran-and-sunnah.json`, `97-tawhid.json`) ayrılmıştır; `books-index.json` kitap numarasını parça yoluna ve hadis sayısına eşler. Bir hadis incelendiğinde yalnızca ilgili kitabın parçası bir kez getirilir ve bellekte önbelleğe alınır; râvi biyografileri/güvenilirlik bilgileri `bukhari-narrators.json` dosyasından, arama dizini ise `bukhari-search.json` dosyasından tembel yüklenir.
+- `asbab_nuzul`, `explains` ve `confirms` kenarlarının her biri `verificationStatus` (`curated` | `cross_verified` | `machine_linked`) taşır; Inspector'da klasik tahkik (Fethu'l-Bârî / Tecrid-i Sarih) ile otomatik bağlantıları ayırt eden ince bir rozet gösterilir. Wave 1, Wave 2 ve Wave 3 otomatik bağlantıları yalnızca `cross_verified` (açık atıf) veya `machine_linked` (metin eşleşmesi) olur; `asbab_nuzul` etiketi otomatik olarak üretilmez. Kitap 60 için peygamber adı eşleşmeleri `related_concept` kenarıyla mevcut Kur'an `person` düğümlerine bağlanır. Kitap 80 ve Kitap 97 için yalnızca belirsiz olmayan çok dilli metin eşleşmeleriyle (Arapça metin veya iki çeviriyle doğrulanan) mevcut Kur'an `concept` düğümlerine `related_concept` kenarı eklenir.
 - **Yeniden üretim sırası:**
   ```bash
   # 1) Sabitlenmiş API edisyonlarından ham kitap kayıtlarını üret (gerekirse indirir)
@@ -76,7 +84,7 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
   npm run build-hadith        # python scripts/build_hadith_layer.py
   npm run validate:hadith     # python scripts/build_hadith_layer.py --check
   ```
-  Ham API önbelleği `scripts/raw/hadith/` altında tutulur (gitignore); normalize edilmiş ham kitap kayıtları `scripts/hadith/books/` altında sürüm kontrolündedir. İçe aktarım yalnızca tamsayı API hadis numaralarını alır; `bookNo`, `hadithNo` ve `inBookNo` aynen korunur. Aynı komutları tekrar çalıştırmak aynı bayt çıktısını üretir.
+  Ham API önbelleği `scripts/raw/hadith/` altında tutulur (gitignore); normalize edilmiş ham kitap kayıtları `scripts/hadith/books/` altında sürüm kontrolündedir. İçe aktarım yalnızca tamsayı API hadis numaralarını alır; `bookNo`, `hadithNo` ve `inBookNo` aynen korunur. Arapça kaynak metni boş olan API satırları (ör. Kitap 78'de 6075 ve 6175) uydurma metin üretmemek için atlanır. Aynı komutları tekrar çalıştırmak aynı bayt çıktısını üretir; Wave 1–2 ham kitap kayıtları ve parçaları Wave 3 tarafından değiştirilmez.
 
 ## Yerel Geliştirme
 
@@ -87,7 +95,7 @@ npm run dev
 
 Tarayıcıda `http://localhost:3000` adresini açın.
 
-> Not: `public/data/firmament-graph.json`, `public/data/quran-verses.json` ve `public/data/hadith/*.json` dosyaları önceden üretilmiş olarak repoda yer alır. Kuran grafı için `python scripts/build_quran_graph.py`, hadis katmanı için `python scripts/build_hadith_layer.py` çalıştırabilirsiniz. `build_quran_graph.py`, hadis katmanına dokunmaz. Wave 1 ve Wave 2 içe aktarımı için önce `python scripts/ingest_bukhari_books.py`, ardından `python scripts/build_hadith_layer.py` çalıştırın.
+> Not: `public/data/firmament-graph.json`, `public/data/quran-verses.json` ve `public/data/hadith/*.json` dosyaları önceden üretilmiş olarak repoda yer alır. Kuran grafı için `python scripts/build_quran_graph.py`, hadis katmanı için `python scripts/build_hadith_layer.py` çalıştırabilirsiniz. `build_quran_graph.py`, hadis katmanına dokunmaz. Wave 1, Wave 2 ve Wave 3 içe aktarımı için önce `python scripts/ingest_bukhari_books.py`, ardından `python scripts/build_hadith_layer.py` çalıştırın.
 
 ## Vercel ile Tek Tıkla Deploy
 
