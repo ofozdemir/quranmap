@@ -30,7 +30,7 @@ export const TEXTS = {
     appSubtitle: "Quran Firmament • 3D Kavram, Kök & Kıssa Atlası",
     loadingGraph: "Kozmik bilgi ağı hazırlanıyor (114 sure, 6.236 ayet)...",
     loadingVerses: "Ayet metinleri ve mealler yükleniyor...",
-    searchPlaceholder: "Sure:Ayet (2:255), kavram, kök veya hadis (Bukhari 8) ara... ( / )",
+    searchPlaceholder: "2:255, Buhari 8, rahmet, namazı açıklayan hadisler...",
     noResults: "Eşleşen düğüm veya ayet bulunamadı.",
     filters: "Katmanlar & Filtre",
     connect: "Bağ Kur (Connect)",
@@ -43,6 +43,11 @@ export const TEXTS = {
       firmament: "Gök Kubbe Halkaları",
       spiral: "Nüzul Sarmalı",
       sphere: "Takımyıldızı Küre",
+    } as Record<LayoutMode, string>,
+    layoutShort: {
+      firmament: "Halkalar",
+      spiral: "Sarmal",
+      sphere: "Küre",
     } as Record<LayoutMode, string>,
     nodeTypesTitle: "Varlık Türleri",
     nodeTypes: {
@@ -120,6 +125,19 @@ export const TEXTS = {
     welcomeTip: "Keşfe başlamak için bir yıldıza tıklayın veya 'Örnek Yolculuklar'dan birini seçin.",
     meccanRingLabel: "Mekkî Sure Halkası",
     medinanRingLabel: "Medenî Sure Halkası",
+    hadithSahihLegend: "Hadis (Sahih)",
+    hadithMuallaqLegend: "Hadis (Muallak)",
+    narratorLegend: "Ravî (İsnad)",
+    narratorLegendHintDisabled:
+      "İsnad zincirleri kapalıyken râviler yalnızca seçimle görünür.",
+    narratorLegendHintEnabled:
+      "İsnad zincirleri açık — râviler 3B'de görünür.",
+    journeyAsbabMaidah: "Sebeb-i Nüzul: Mâide 5:3",
+    journeyAsbabMaidahHint:
+      "Mâide 5:3 ayetine uçar ve Sebeb-i Nüzul kartını açar.",
+    journeySalatMaghfirah: "Salât → Mağfiret",
+    journeySalatMaghfirahHint:
+      "Salât ile Mağfiret arasındaki yolu kanıt ayetleri ve hadislerle çizer.",
     showAll: "Tümünü Göster",
     hideLabels: "Etiketler",
     diyanetLabel: "Türkçe Meal (Diyanet)",
@@ -241,7 +259,7 @@ export const TEXTS = {
     appSubtitle: "3D Atlas of Quranic Verses, Concepts, Prophets & Roots",
     loadingGraph: "Preparing celestial knowledge graph (114 surahs, 6,236 ayahs)...",
     loadingVerses: "Loading Quran text and translations...",
-    searchPlaceholder: "Search Surah:Ayah (2:255), concept, root, or hadith (Bukhari 8)... ( / )",
+    searchPlaceholder: "2:255, Bukhari 8, mercy, hadiths explaining prayer...",
     noResults: "No matching nodes or verses found.",
     filters: "Layers & Filters",
     connect: "Connect",
@@ -254,6 +272,11 @@ export const TEXTS = {
       firmament: "Firmament Rings",
       spiral: "Revelation Spiral",
       sphere: "Constellation Sphere",
+    } as Record<LayoutMode, string>,
+    layoutShort: {
+      firmament: "Rings",
+      spiral: "Spiral",
+      sphere: "Sphere",
     } as Record<LayoutMode, string>,
     nodeTypesTitle: "Entity Types",
     nodeTypes: {
@@ -332,6 +355,19 @@ export const TEXTS = {
     welcomeTip: "Click any star to inspect its text and connections, or launch a Guided Journey.",
     meccanRingLabel: "Meccan Ring",
     medinanRingLabel: "Medinan Ring",
+    hadithSahihLegend: "Hadith (Sahih)",
+    hadithMuallaqLegend: "Hadith (Muallaq)",
+    narratorLegend: "Narrator (Isnad)",
+    narratorLegendHintDisabled:
+      "With isnad chains off, narrators appear only via selection.",
+    narratorLegendHintEnabled:
+      "Isnad chains are on — narrators are visible in 3D.",
+    journeyAsbabMaidah: "Asbab al-Nuzul: Al-Ma'idah 5:3",
+    journeyAsbabMaidahHint:
+      "Flies to Al-Ma'idah 5:3 and opens its Asbab al-Nuzul card.",
+    journeySalatMaghfirah: "Salah → Maghfirah",
+    journeySalatMaghfirahHint:
+      "Traces the path from Prayer to Forgiveness with evidence verses and hadiths.",
     showAll: "Show All",
     hideLabels: "Labels",
     diyanetLabel: "Turkish (Diyanet)",

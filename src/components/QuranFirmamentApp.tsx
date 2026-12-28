@@ -81,6 +81,30 @@ const ALL_LAYERS: ProvenanceLayer[] = [
 
 const EMPTY_CHAINS: IsnadChain[] = [];
 
+const LAYOUT_MODES: LayoutMode[] = ["firmament", "spiral", "sphere"];
+
+/** Mini 8-pointed hadith marker matching the 3D shader shape. */
+function HadithLegendMarker({ color }: { color: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="h-2.5 w-2.5 shrink-0"
+      style={{ filter: `drop-shadow(0 0 3px ${color}aa)` }}
+    >
+      <rect x="4" y="4" width="8" height="8" fill={color} />
+      <rect
+        x="4"
+        y="4"
+        width="8"
+        height="8"
+        fill={color}
+        transform="rotate(45 8 8)"
+      />
+    </svg>
+  );
+}
+
 export default function QuranFirmamentApp() {
   const [locale, setLocale] = useState<Locale>("tr");
   const [graph, setGraph] = useState<FirmamentGraphData | null>(null);
@@ -134,6 +158,10 @@ export default function QuranFirmamentApp() {
   const [pathSteps, setPathSteps] = useState<PathStep[] | null>(null);
   const [pathMode, setPathMode] = useState<ConnectPathMode>("concise");
   const [pathNotFound, setPathNotFound] = useState(false);
+  const [pendingTrace, setPendingTrace] = useState<{
+    from: string;
+    to: string;
+  } | null>(null);
   const [queryHighlight, setQueryHighlight] = useState<{
     title: string;
     subtitle: string;
@@ -488,6 +516,52 @@ export default function QuranFirmamentApp() {
     ]
   );
 
+  // Guided journey helper: ensures the layers needed by the showcase path are
+  // active, then traces it once state has settled so evidence ayahs and
+  // supplementary hadiths are always included.
+  const handleConnectJourney = useCallback(
+    (from: string, to: string) => {
+      setQueryHighlight(null);
+      setFromId(from);
+      setToId(to);
+      setLeftDrawer("connect");
+      const requiredLayers: ProvenanceLayer[] = [
+        "narrative",
+        "thematic",
+        "hadith",
+      ];
+      const missingLayer = requiredLayers.some(
+        (layer) => !activeLayers.has(layer)
+      );
+      const hadithTypeOff = !visibleTypes.has("hadith");
+      if (!missingLayer && !hadithTypeOff) {
+        handleTracePath(from, to);
+        return;
+      }
+      setActiveLayers((prev) => {
+        const next = new Set(prev);
+        for (const layer of requiredLayers) next.add(layer);
+        return next;
+      });
+      setVisibleTypes((prev) =>
+        prev.has("hadith") ? prev : new Set(prev).add("hadith")
+      );
+      setPendingTrace({ from, to });
+    },
+    [activeLayers, visibleTypes, handleTracePath]
+  );
+
+  const handleOpenAsbabJourney = useCallback(() => {
+    setQueryHighlight(null);
+    setActiveLayers((prev) =>
+      prev.has("hadith") ? prev : new Set(prev).add("hadith")
+    );
+    setVisibleTypes((prev) =>
+      prev.has("hadith") ? prev : new Set(prev).add("hadith")
+    );
+    handleSelectNode("a:5:3");
+  }, [handleSelectNode]);
+
   const handlePathModeChange = useCallback(
     (mode: ConnectPathMode) => {
       setPathMode(mode);
@@ -513,6 +587,20 @@ export default function QuranFirmamentApp() {
     visibleTypes,
     narratorGenerationFilter,
   ]);
+
+  // Run a journey trace that had to wait for its required layers to be enabled.
+  useEffect(() => {
+    if (!pendingTrace) return;
+    const layersReady =
+      activeLayers.has("narrative") &&
+      activeLayers.has("thematic") &&
+      activeLayers.has("hadith") &&
+      visibleTypes.has("hadith");
+    if (!layersReady) return;
+    const { from, to } = pendingTrace;
+    setPendingTrace(null);
+    handleTracePath(from, to);
+  }, [pendingTrace, activeLayers, visibleTypes, handleTracePath]);
 
   const rootVerseIndex = useMemo(() => {
     if (!verses) return null;
@@ -731,7 +819,30 @@ export default function QuranFirmamentApp() {
         </div>
 
         {/* Quick Toolbar */}
-        <div className="pointer-events-auto order-2 flex items-center gap-2 md:order-3">
+        <div className="pointer-events-auto order-2 flex flex-wrap items-center gap-2 md:order-3">
+          <div
+            role="group"
+            aria-label={t.layoutTitle}
+            className="flex items-center rounded-xl border border-white/15 bg-slate-950/75 p-0.5 backdrop-blur-xl"
+          >
+            {LAYOUT_MODES.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setLayoutMode(mode)}
+                aria-pressed={layoutMode === mode}
+                title={t.layouts[mode]}
+                className={`rounded-lg px-2 py-1.5 text-[10px] font-medium transition sm:text-[11px] ${
+                  layoutMode === mode
+                    ? "bg-amber-400/20 text-amber-100 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.3)]"
+                    : "text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {t.layoutShort[mode]}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() =>
@@ -992,12 +1103,9 @@ export default function QuranFirmamentApp() {
             </span>
             <button
               type="button"
-              onClick={() => {
-                setFromId("p:adem");
-                setToId("p:muhammed");
-                setLeftDrawer("connect");
-                handleTracePath("p:adem", "p:muhammed");
-              }}
+              onClick={() =>
+                handleConnectJourney(graph.journeys[0].from, graph.journeys[0].to)
+              }
               className="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 text-[11px] font-medium text-amber-100 transition hover:bg-amber-400/25"
             >
               {locale === "tr" ? graph.journeys[0].titleTr : graph.journeys[0].titleEn}
@@ -1009,10 +1117,26 @@ export default function QuranFirmamentApp() {
             >
               {locale === "tr" ? "Âyetü'l-Kürsî (2:255)" : "Ayat al-Kursi (2:255)"}
             </button>
+            <button
+              type="button"
+              onClick={handleOpenAsbabJourney}
+              title={t.journeyAsbabMaidahHint}
+              className="rounded-full border border-rose-300/40 bg-gradient-to-r from-amber-400/15 to-rose-400/15 px-2.5 py-1 text-[11px] font-medium text-amber-100 transition hover:brightness-110"
+            >
+              {t.journeyAsbabMaidah}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleConnectJourney("c:salat_dua", "c:maghfirah")}
+              title={t.journeySalatMaghfirahHint}
+              className="rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2.5 py-1 text-[11px] font-medium text-emerald-100 transition hover:bg-emerald-400/25"
+            >
+              {t.journeySalatMaghfirah}
+            </button>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-white/10 bg-slate-950/65 px-4 py-1 text-[11px] text-slate-400 backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/10 bg-slate-950/65 px-4 py-1 text-[11px] text-slate-400 backdrop-blur-md sm:rounded-full">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#f0c15a]" />
             {t.meccanRingLabel}
@@ -1020,6 +1144,27 @@ export default function QuranFirmamentApp() {
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#5bc0f8]" />
             {t.medinanRingLabel}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <HadithLegendMarker color="#34d399" />
+            {t.hadithSahihLegend}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <HadithLegendMarker color="#fbbf24" />
+            {t.hadithMuallaqLegend}
+          </span>
+          <span
+            className={`flex items-center gap-1.5 transition-opacity ${
+              showIsnadChains ? "text-violet-200/90" : "opacity-65"
+            }`}
+            title={
+              showIsnadChains
+                ? t.narratorLegendHintEnabled
+                : t.narratorLegendHintDisabled
+            }
+          >
+            <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[#c4b5fd] shadow-[0_0_6px_rgba(196,181,253,0.45)]" />
+            {t.narratorLegend}
           </span>
           <span className="hidden text-slate-500 sm:inline">•</span>
           <span className="hidden sm:inline">{t.guideHint}</span>

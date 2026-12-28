@@ -621,6 +621,12 @@ export default function FirmamentCanvas({
         } else if (hasFocus) {
           targetAlphas[i] =
             isNeighbor || isRevealedNarrator ? 0.96 : 0.12;
+        } else if (n.type === "hadith") {
+          // Phase 20 — Quran-first startup glow: thousands of hadith markers
+          // stay discoverable but recede behind golden/blue ayah rings until
+          // selected, searched, isolated or highlighted by a smart query.
+          targetAlphas[i] = 0.58;
+          sizes[i] *= 0.82;
         } else {
           targetAlphas[i] =
             n.type === "ayah"
@@ -633,7 +639,8 @@ export default function FirmamentCanvas({
         }
 
         pulses[i] = isSel || isPath || isQueryHit ? 1.0 : 0.0;
-        highlights[i] = isQueryHit ? 1.0 : 0.0;
+        highlights[i] =
+          isQueryHit || (isSel && n.type === "hadith") ? 1.0 : 0.0;
       }
 
       starGeo.attributes.aSize.needsUpdate = true;
