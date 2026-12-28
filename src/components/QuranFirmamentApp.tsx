@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Compass,
   GitCompare,
@@ -50,12 +50,18 @@ import {
   mergeHadithMeta,
 } from "@/lib/hadith";
 import type { SmartQueryResult } from "@/lib/smartQuery";
+import {
+  SIRET_JOURNEY,
+  resolveSiretJourney,
+  type JourneyCanvasState,
+} from "@/lib/journeys";
 import { TEXTS } from "@/lib/i18n";
 import FirmamentCanvas from "./FirmamentCanvas";
 import SearchBar from "./SearchBar";
 import FilterPanel from "./FilterPanel";
 import ConnectPanel from "./ConnectPanel";
 import InspectorPanel from "./InspectorPanel";
+import JourneyPlayer from "./JourneyPlayer";
 import NodeMarker from "./NodeMarker";
 
 const ALL_NODE_TYPES: NodeType[] = [
@@ -146,6 +152,11 @@ export default function QuranFirmamentApp() {
     subtitle: string;
     nodeIds: string[];
   } | null>(null);
+
+  // Phase 25 — chronological Sîret guided journey (7 milestones, 610–632).
+  const [journeyActive, setJourneyActive] = useState(false);
+  const [journeyStepIndex, setJourneyStepIndex] = useState(0);
+  const preJourneyLayoutRef = useRef<LayoutMode>("firmament");
 
   const t = TEXTS[locale];
 
@@ -251,6 +262,32 @@ export default function QuranFirmamentApp() {
     [graph]
   );
 
+  // Resolve the 7 chronological Sîret milestones against the merged graph.
+  const siretSteps = useMemo(
+    () => resolveSiretJourney(nodesById, adjacency),
+    [nodesById, adjacency]
+  );
+
+  const journeyCanvasState = useMemo<JourneyCanvasState | null>(() => {
+    if (!journeyActive || siretSteps.length === 0) return null;
+    const idx = Math.max(
+      0,
+      Math.min(journeyStepIndex, siretSteps.length - 1)
+    );
+    const step = siretSteps[idx];
+    return {
+      activeNodeId: step.node.id,
+      supportIds: step.supplementaryHadiths.map((sup) => sup.node.id),
+      milestones: siretSteps.map((s) => ({
+        nodeId: s.node.id,
+        order: s.order,
+        titleTr: s.milestone.titleTr,
+        titleEn: s.milestone.titleEn,
+        era: s.milestone.era,
+      })),
+    };
+  }, [journeyActive, siretSteps, journeyStepIndex]);
+
   const bookIsolation = useMemo<BookIsolation | null>(() => {
     if (bookFilter == null || !graph) return null;
     const hadithIds = new Set<string>();
@@ -326,20 +363,98 @@ export default function QuranFirmamentApp() {
     narratorGenerationFilter,
   ]);
 
-  const handleSelectNode = useCallback((nodeId: string | null) => {
-    setSelectedNodeId(nodeId);
-    if (nodeId) {
-      setNav((prev) => {
-        const base = prev.history.slice(0, prev.index + 1);
-        if (base[base.length - 1] === nodeId) return prev;
-        const nextHistory = [...base, nodeId];
-        return { history: nextHistory, index: nextHistory.length - 1 };
-      });
-      setFocusSeq((s) => s + 1);
-    } else {
-      setNav({ history: [], index: -1 });
-    }
+  const leaveJourneyState = useCallback(() => {
+    setJourneyActive(false);
+    setJourneyStepIndex(0);
+    setLayoutMode(preJourneyLayoutRef.current);
   }, []);
+
+  const closeSiretJourney = useCallback(() => {
+    leaveJourneyState();
+    setResetSeq((s) => s + 1);
+  }, [leaveJourneyState]);
+
+  const openSiretJourney = useCallback(() => {
+    if (siretSteps.length === 0) return;
+    preJourneyLayoutRef.current = layoutMode;
+    setJourneyStepIndex(0);
+    setJourneyActive(true);
+    setSelectedNodeId(null);
+    setNav({ history: [], index: -1 });
+    setPathSteps(null);
+    setPathNotFound(false);
+    setPendingTrace(null);
+    setQueryHighlight(null);
+    setLeftDrawer(null);
+    setBookFilter(null);
+    setIsolateBookLinks(false);
+    setRevelationFilter("all");
+    setSurahFilter(null);
+    setAuthenticityFilter("all");
+    setLayoutMode("firmament");
+    setActiveLayers((prev) =>
+      prev.has("hadith") ? prev : new Set(prev).add("hadith")
+    );
+    setVisibleTypes((prev) => {
+      if (prev.has("hadith") && prev.has("ayah")) return prev;
+      const next = new Set(prev);
+      next.add("hadith");
+      next.add("ayah");
+      return next;
+    });
+  }, [siretSteps.length, layoutMode]);
+
+  const goToJourneyStep = useCallback(
+    (target: number | ((prev: number) => number)) => {
+      setJourneyStepIndex((prev) => {
+        const next = typeof target === "function" ? target(prev) : target;
+        const max = Math.max(0, siretSteps.length - 1);
+        return Math.max(0, Math.min(max, next));
+      });
+    },
+    [siretSteps.length]
+  );
+
+  const goPrevJourneyStep = useCallback(() => {
+    goToJourneyStep((i) => i - 1);
+  }, [goToJourneyStep]);
+
+  const goNextJourneyStep = useCallback(() => {
+    goToJourneyStep((i) => i + 1);
+  }, [goToJourneyStep]);
+
+  const handleSelectNode = useCallback(
+    (nodeId: string | null) => {
+      if (journeyActive) leaveJourneyState();
+      setSelectedNodeId(nodeId);
+      if (nodeId) {
+        setNav((prev) => {
+          const base = prev.history.slice(0, prev.index + 1);
+          if (base[base.length - 1] === nodeId) return prev;
+          const nextHistory = [...base, nodeId];
+          return { history: nextHistory, index: nextHistory.length - 1 };
+        });
+        setFocusSeq((s) => s + 1);
+      } else {
+        setNav({ history: [], index: -1 });
+      }
+    },
+    [journeyActive, leaveJourneyState]
+  );
+
+  const handleResetView = useCallback(() => {
+    if (journeyActive) {
+      setJourneyActive(false);
+      setJourneyStepIndex(0);
+      setLayoutMode(preJourneyLayoutRef.current);
+    }
+    setSelectedNodeId(null);
+    setNav({ history: [], index: -1 });
+    setPathSteps(null);
+    setPathNotFound(false);
+    setQueryHighlight(null);
+    setResetSeq((s) => s + 1);
+  }, [journeyActive]);
 
   const canGoBack = nav.index > 0;
   const canGoForward = nav.index >= 0 && nav.index < nav.history.length - 1;
@@ -500,6 +615,7 @@ export default function QuranFirmamentApp() {
   // supplementary hadiths are always included.
   const handleConnectJourney = useCallback(
     (from: string, to: string) => {
+      if (journeyActive) leaveJourneyState();
       setQueryHighlight(null);
       setFromId(from);
       setToId(to);
@@ -527,7 +643,7 @@ export default function QuranFirmamentApp() {
       );
       setPendingTrace({ from, to });
     },
-    [activeLayers, visibleTypes, handleTracePath]
+    [activeLayers, visibleTypes, handleTracePath, journeyActive, leaveJourneyState]
   );
 
   const handleOpenAsbabJourney = useCallback(() => {
@@ -626,6 +742,7 @@ export default function QuranFirmamentApp() {
 
   const handleRunSmartQuery = useCallback(
     (res: SmartQueryResult) => {
+      if (journeyActive) leaveJourneyState();
       if (res.kind === "connect") {
         setQueryHighlight(null);
         setFromId(res.fromNode.id);
@@ -656,8 +773,31 @@ export default function QuranFirmamentApp() {
         }
       }
     },
-    [handleTracePath, handleSelectNode, nodesById]
+    [handleTracePath, handleSelectNode, nodesById, journeyActive, leaveJourneyState]
   );
+
+  // Guided journey keyboard controls: ←/→ step navigation, Esc closes and
+  // restores the default view. Ignored while typing in search fields.
+  useEffect(() => {
+    if (!journeyActive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeSiretJourney();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrevJourneyStep();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goNextJourneyStep();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [journeyActive, closeSiretJourney, goPrevJourneyStep, goNextJourneyStep]);
 
   const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) || null : null;
   const selectedHadithBookNo =
@@ -750,6 +890,7 @@ export default function QuranFirmamentApp() {
         revelationFilter={revelationFilter}
         surahFilter={surahFilter}
         bookIsolation={bookIsolation}
+        journey={journeyCanvasState}
         selectedNodeId={selectedNodeId}
         highlightedNodeIds={highlightedNodeIds}
         focusSeq={focusSeq}
@@ -808,7 +949,10 @@ export default function QuranFirmamentApp() {
               <button
                 key={mode}
                 type="button"
-                onClick={() => setLayoutMode(mode)}
+                onClick={() => {
+                  if (journeyActive) leaveJourneyState();
+                  setLayoutMode(mode);
+                }}
                 aria-pressed={layoutMode === mode}
                 title={t.layouts[mode]}
                 className={`rounded-lg px-2 py-1.5 text-[10px] font-medium transition sm:text-[11px] ${
@@ -824,9 +968,10 @@ export default function QuranFirmamentApp() {
 
           <button
             type="button"
-            onClick={() =>
-              setLeftDrawer((d) => (d === "filters" ? null : "filters"))
-            }
+            onClick={() => {
+              if (journeyActive) closeSiretJourney();
+              setLeftDrawer((d) => (d === "filters" ? null : "filters"));
+            }}
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-xl transition ${
               leftDrawer === "filters"
                 ? "border-amber-300/60 bg-amber-400/20 text-amber-100"
@@ -839,9 +984,10 @@ export default function QuranFirmamentApp() {
 
           <button
             type="button"
-            onClick={() =>
-              setLeftDrawer((d) => (d === "connect" ? null : "connect"))
-            }
+            onClick={() => {
+              if (journeyActive) closeSiretJourney();
+              setLeftDrawer((d) => (d === "connect" ? null : "connect"));
+            }}
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-xl transition ${
               leftDrawer === "connect" || pathSteps
                 ? "border-cyan-300/60 bg-cyan-400/20 text-cyan-100"
@@ -854,13 +1000,7 @@ export default function QuranFirmamentApp() {
 
           <button
             type="button"
-            onClick={() => {
-              handleSelectNode(null);
-              setPathSteps(null);
-              setPathNotFound(false);
-              setQueryHighlight(null);
-              setResetSeq((s) => s + 1);
-            }}
+            onClick={handleResetView}
             className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/75 px-2.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-xl transition hover:bg-slate-900"
             title={t.resetView}
           >
@@ -992,6 +1132,27 @@ export default function QuranFirmamentApp() {
         </aside>
       )}
 
+      {/* Right Journey Player (Phase 25 chronological Sîret tour) */}
+      {journeyActive && siretSteps.length > 0 && (
+        <aside className="absolute right-3 top-28 z-20 sm:right-4 sm:top-20">
+          <JourneyPlayer
+            steps={siretSteps}
+            stepIndex={journeyStepIndex}
+            locale={locale}
+            verses={verses}
+            bookChunks={bookChunks}
+            bookLoading={bookLoading}
+            bookErrors={bookErrors}
+            onRequestBook={requestHadithBook}
+            onSelectStep={goToJourneyStep}
+            onPrev={goPrevJourneyStep}
+            onNext={goNextJourneyStep}
+            onClose={closeSiretJourney}
+            onInspectNode={handleSelectNode}
+          />
+        </aside>
+      )}
+
       {/* Bottom Legend, Smart Query Results & Quick Guided Journey Pill Bar */}
       <footer className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2 px-3">
         {bookIsolation && (
@@ -1074,12 +1235,25 @@ export default function QuranFirmamentApp() {
           </div>
         )}
 
-        {!selectedNode && !leftDrawer && !queryHighlight && (
+        {!selectedNode && !leftDrawer && !queryHighlight && !journeyActive && (
           <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/12 bg-slate-950/75 px-3.5 py-2 text-xs shadow-xl backdrop-blur-xl">
             <span className="flex items-center gap-1.5 text-slate-300">
               <Compass className="h-3.5 w-3.5 text-amber-300" />
               <span className="hidden md:inline">{t.welcomeTip}</span>
             </span>
+            <button
+              type="button"
+              onClick={openSiretJourney}
+              title={
+                locale === "tr" ? SIRET_JOURNEY.descTr : SIRET_JOURNEY.descEn
+              }
+              className="flex items-center gap-1 rounded-full border border-sky-300/45 bg-gradient-to-r from-amber-400/20 via-emerald-300/15 to-sky-400/20 px-2.5 py-1 text-[11px] font-semibold text-sky-50 shadow-[0_0_14px_rgba(91,192,248,0.18)] transition hover:brightness-125"
+            >
+              <Compass className="h-3 w-3 text-amber-200" />
+              {locale === "tr"
+                ? SIRET_JOURNEY.shortLabelTr
+                : SIRET_JOURNEY.shortLabelEn}
+            </button>
             <button
               type="button"
               onClick={() =>

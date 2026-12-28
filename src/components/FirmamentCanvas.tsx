@@ -26,6 +26,7 @@ import {
   MAX_3D_ISNAD_ARCS,
   type NarratorLodResult,
 } from "@/lib/narratorLod";
+import type { JourneyCanvasState } from "@/lib/journeys";
 
 interface FirmamentCanvasProps {
   nodes: GraphNode[];
@@ -42,6 +43,7 @@ interface FirmamentCanvasProps {
   revelationFilter: RevelationFilter;
   surahFilter: number | null;
   bookIsolation: BookIsolation | null;
+  journey: JourneyCanvasState | null;
   selectedNodeId: string | null;
   highlightedNodeIds?: Set<string> | null;
   focusSeq: number;
@@ -57,7 +59,7 @@ interface FloatingLabel {
   x: number;
   y: number;
   color: string;
-  emphasis: "selected" | "hover" | "path" | "query" | "hub";
+  emphasis: "selected" | "hover" | "path" | "query" | "hub" | "journey";
 }
 
 const STAR_VERTEX_SHADER = `
@@ -153,6 +155,7 @@ export default function FirmamentCanvas({
   revelationFilter,
   surahFilter,
   bookIsolation,
+  journey = null,
   selectedNodeId,
   highlightedNodeIds = null,
   focusSeq,
@@ -180,6 +183,7 @@ export default function FirmamentCanvas({
     revelationFilter,
     surahFilter,
     bookIsolation,
+    journey,
     selectedNodeId,
     highlightedNodeIds,
     pathSteps,
@@ -201,6 +205,7 @@ export default function FirmamentCanvas({
     revelationFilter,
     surahFilter,
     bookIsolation,
+    journey,
     selectedNodeId,
     highlightedNodeIds,
     pathSteps,
@@ -218,11 +223,19 @@ export default function FirmamentCanvas({
     revealNarratorIds,
     bookTargetIds,
     bookActive,
+    journeyMilestoneIds,
+    journeySupportIds,
   } = useMemo(() => {
     const mask = new Uint8Array(nodes.length);
     const nSet = new Set<string>();
     const pSet = new Set<string>();
     const suppSet = new Set<string>();
+    const journeyMilestones = new Set<string>();
+    const journeySupports = new Set<string>();
+    if (journey) {
+      for (const m of journey.milestones) journeyMilestones.add(m.nodeId);
+      for (const id of journey.supportIds) journeySupports.add(id);
+    }
     const hadithLayerOn = activeLayers.has("hadith");
     const narratorTypeOn = visibleTypes.has("narrator");
 
@@ -286,11 +299,14 @@ export default function FirmamentCanvas({
       }
 
       const isBookTarget = bookTargets.has(n.id);
+      const isJourneyNode =
+        journeyMilestones.has(n.id) || journeySupports.has(n.id);
       const isExplicit =
         n.id === selectedNodeId ||
         pSet.has(n.id) ||
         suppSet.has(n.id) ||
         isBookTarget ||
+        isJourneyNode ||
         Boolean(highlightedNodeIds?.has(n.id));
       const isNeighbor = nSet.has(n.id);
       let ok = baseOk || isExplicit || isNeighbor;
@@ -298,7 +314,8 @@ export default function FirmamentCanvas({
       if (n.type === "hadith") {
         // Master layer off hides every hadith-layer node. Selection/path/highlight
         // can override the authenticity/type filter, but ordinary neighbors cannot.
-        ok = hadithLayerOn && (baseOk || isExplicit);
+        // The active journey milestone's supporting hadiths are always surfaced.
+        ok = journeySupports.has(n.id) || (hadithLayerOn && (baseOk || isExplicit));
       } else if (n.type === "narrator") {
         if (!hadithLayerOn) ok = false;
         else if (showIsnadChains) {
@@ -321,6 +338,8 @@ export default function FirmamentCanvas({
       revealNarratorIds: revealNarrators,
       bookTargetIds: bookTargets,
       bookActive,
+      journeyMilestoneIds: journeyMilestones,
+      journeySupportIds: journeySupports,
     };
   }, [
     nodes,
@@ -333,6 +352,7 @@ export default function FirmamentCanvas({
     revelationFilter,
     surahFilter,
     bookIsolation,
+    journey,
     selectedNodeId,
     highlightedNodeIds,
     pathSteps,
@@ -347,6 +367,8 @@ export default function FirmamentCanvas({
     revealNarratorIds,
     bookTargetIds,
     bookActive,
+    journeyMilestoneIds,
+    journeySupportIds,
   });
   filterRef.current = {
     visibleMask,
@@ -356,6 +378,8 @@ export default function FirmamentCanvas({
     revealNarratorIds,
     bookTargetIds,
     bookActive,
+    journeyMilestoneIds,
+    journeySupportIds,
   };
 
   // Camera fly-to target ref
@@ -560,12 +584,17 @@ export default function FirmamentCanvas({
     const edgeGroup = new THREE.Group();
     scene.add(edgeGroup);
 
+    // Phase 25 — dedicated group for the chronological Sîret journey arc.
+    const journeyGroup = new THREE.Group();
+    scene.add(journeyGroup);
+
     const updateAttributes = () => {
       const {
         selectedNodeId: selId,
         hoveredId: hovId,
         pathSteps: pSteps,
         highlightedNodeIds: hSet,
+        journey: jState,
       } = propsRef.current;
       const {
         visibleMask: mask,
@@ -575,7 +604,10 @@ export default function FirmamentCanvas({
         revealNarratorIds: revealedSet,
         bookTargetIds: bookTargets,
         bookActive: isBookActive,
+        journeyMilestoneIds: jMilestones,
+        journeySupportIds: jSupports,
       } = filterRef.current;
+      const hasJourney = Boolean(jState);
       const hasHighlightSet = Boolean(hSet && hSet.size > 0);
       const hasFocus = Boolean(selId || (pSteps && pSteps.length > 0) || hasHighlightSet);
 
@@ -590,6 +622,9 @@ export default function FirmamentCanvas({
         const isNeighbor = nSet.has(n.id);
         const isRevealedNarrator = Boolean(revealedSet && revealedSet.has(n.id));
         const isBookTarget = isBookActive && bookTargets.has(n.id);
+        const isJourneyActive = hasJourney && n.id === jState?.activeNodeId;
+        const isJourneyMilestone = hasJourney && jMilestones.has(n.id);
+        const isJourneySupport = hasJourney && jSupports.has(n.id);
 
         let baseSize = 1.9;
         if (n.type === "surah") baseSize = 4.2;
@@ -621,10 +656,37 @@ export default function FirmamentCanvas({
           }
         }
 
+        // Phase 25 — journey emphasis: active ayah & supporting hadiths glow,
+        // the other milestone ayahs stay crisp, and the rest of the outer
+        // hadith ring remains calm and dimmed.
+        if (hasJourney) {
+          if (isJourneyActive) {
+            baseSize *= n.type === "ayah" ? 2.45 : 2.1;
+          } else if (isJourneySupport) {
+            baseSize *= 2.25;
+          } else if (isJourneyMilestone) {
+            baseSize *= 1.65;
+          } else if (n.type === "hadith") {
+            baseSize *= 0.8;
+          }
+        }
+
         sizes[i] = baseSize;
 
         if (!vis) {
           targetAlphas[i] = 0.0;
+        } else if (hasJourney) {
+          if (isJourneyActive || isJourneySupport) {
+            targetAlphas[i] = 1.0;
+          } else if (isJourneyMilestone) {
+            targetAlphas[i] = 0.92;
+          } else if (n.type === "hadith") {
+            targetAlphas[i] = 0.055;
+          } else if (n.type === "narrator") {
+            targetAlphas[i] = 0.05;
+          } else {
+            targetAlphas[i] = 0.13;
+          }
         } else if (isBookActive) {
           if (isBookTarget) {
             targetAlphas[i] =
@@ -658,9 +720,16 @@ export default function FirmamentCanvas({
                 : 0.94;
         }
 
-        pulses[i] = isSel || isPath || isQueryHit ? 1.0 : 0.0;
+        pulses[i] =
+          isSel || isPath || isQueryHit || isJourneyActive || isJourneySupport
+            ? 1.0
+            : 0.0;
         highlights[i] =
-          isQueryHit || (isSel && n.type === "hadith") ? 1.0 : 0.0;
+          isQueryHit ||
+          (isSel && n.type === "hadith") ||
+          (hasJourney && (isJourneyActive || isJourneySupport))
+            ? 1.0
+            : 0.0;
       }
 
       starGeo.attributes.aSize.needsUpdate = true;
@@ -668,14 +737,24 @@ export default function FirmamentCanvas({
       starGeo.attributes.aHighlight.needsUpdate = true;
     };
 
-    const rebuildEdges = () => {
-      // Dispose old edge geometries/materials
-      while (edgeGroup.children.length > 0) {
-        const child = edgeGroup.children[0] as THREE.Line;
-        edgeGroup.remove(child);
-        child.geometry.dispose();
-        (child.material as THREE.Material).dispose();
+    const clearGroup = (group: THREE.Group) => {
+      while (group.children.length > 0) {
+        const child = group.children[0] as THREE.Mesh;
+        group.remove(child);
+        child.geometry?.dispose();
+        const mat = child.material as
+          | THREE.Material
+          | THREE.Material[]
+          | undefined;
+        if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+        else mat?.dispose();
       }
+    };
+
+    const rebuildEdges = () => {
+      // Dispose old edge & journey geometries/materials
+      clearGroup(edgeGroup);
+      clearGroup(journeyGroup);
 
       const {
         selectedNodeId: selId,
@@ -689,6 +768,7 @@ export default function FirmamentCanvas({
         showIsnadChains: showIsnad,
         authenticityFilter: authFilter,
         bookIsolation: bIso,
+        journey: jState,
       } = propsRef.current;
       const bookActiveNow = filterRef.current.bookActive;
       const bookTargetsNow = filterRef.current.bookTargetIds;
@@ -778,8 +858,9 @@ export default function FirmamentCanvas({
       // Total transmitted_to arcs rendered at once are hard-capped for 60 FPS.
       let isnadArcBudget = MAX_3D_ISNAD_ARCS;
 
-      // Draw active node's provenance-colored edges
-      const inspectId = selId || hovId;
+      // Draw active node's provenance-colored edges (suppressed during the
+      // guided journey so only the journey's own arcs glow).
+      const inspectId = jState ? null : selId || hovId;
       if (inspectId) {
         const list = adj.get(inspectId) || [];
         const srcNode = nMap.get(inspectId);
@@ -812,7 +893,7 @@ export default function FirmamentCanvas({
       // Full isnad chain arcs for a focused hadith or narrator (drawn across the
       // chain, never across an explicit muʿallaq gap). When Show Isnad Chains is
       // on, also connect the visible LOD narrators within the arc budget.
-      if (layers.has("hadith") && (selId || showIsnad)) {
+      if (!jState && layers.has("hadith") && (selId || showIsnad)) {
         const anchorId = selId || inspectId;
         const anchor = anchorId ? nMap.get(anchorId) : null;
         const style = EDGE_KIND_STYLES.transmitted_to;
@@ -886,7 +967,7 @@ export default function FirmamentCanvas({
       // / confirms), evenly sampled so the fan stays clean and readable rather
       // than over-saturating; when linked isolation is enabled also draw the
       // other linked concept/person arcs. Capped for a steady 60 FPS.
-      if (bookActiveNow && bIso && layers.has("hadith")) {
+      if (!jState && bookActiveNow && bIso && layers.has("hadith")) {
         type BookArc = { hid: string; neighbor: string; edge: GraphEdge };
         const ayahArcs: BookArc[] = [];
         const relatedArcs: BookArc[] = [];
@@ -945,7 +1026,7 @@ export default function FirmamentCanvas({
       }
 
       // Draw highlighted Connect path arcs brightly
-      if (pSteps && pSteps.length > 1) {
+      if (!jState && pSteps && pSteps.length > 1) {
         for (let i = 0; i < pSteps.length - 1; i++) {
           const a = pSteps[i].node;
           const b = pSteps[i + 1].node;
@@ -964,7 +1045,7 @@ export default function FirmamentCanvas({
 
       // Subtle secondary arcs from path ayahs to their attached supplementary
       // hadiths (bayan / tatbik). These never replace the Quranic backbone.
-      if (pSteps && layers.has("hadith")) {
+      if (!jState && pSteps && layers.has("hadith")) {
         for (const step of pSteps) {
           const attached = step.supplementaryHadiths;
           if (!attached || attached.length === 0) continue;
@@ -1010,6 +1091,183 @@ export default function FirmamentCanvas({
                 style.arcLift + 0.065
               );
             }
+          }
+        }
+      }
+
+      // ── Phase 25: guided Sîret journey overlays ──────────────────────────
+      if (jState) {
+        // 1) Smooth glowing chronological arc through all milestone ayahs,
+        //    gradient-shifting from Meccan gold to Medinan blue.
+        const milestoneNodes: GraphNode[] = [];
+        for (const m of jState.milestones) {
+          const mn = nMap.get(m.nodeId);
+          if (mn) milestoneNodes.push(mn);
+        }
+        if (milestoneNodes.length >= 2) {
+          const curvePoints = milestoneNodes.map((n) => {
+            const p = n.pos[lMode];
+            return new THREE.Vector3(p[0], p[1], p[2]);
+          });
+          const curve = new THREE.CatmullRomCurve3(
+            curvePoints,
+            false,
+            "centripetal",
+            0.5
+          );
+          const tubularSegments = 240;
+          const radialSegments = 5;
+          const gold = new THREE.Color(0xf0c15a);
+          const warm = new THREE.Color(0xfff0c2);
+          const blue = new THREE.Color(0x5bc0f8);
+          const tmpColor = new THREE.Color();
+
+          const addJourneyTube = (
+            radius: number,
+            opacity: number,
+            renderOrder: number
+          ) => {
+            const geo = new THREE.TubeGeometry(
+              curve,
+              tubularSegments,
+              radius,
+              radialSegments,
+              false
+            );
+            const posAttr = geo.attributes.position;
+            const colorArr = new Float32Array(posAttr.count * 3);
+            for (let vi = 0; vi < posAttr.count; vi++) {
+              const ring = Math.floor(vi / (radialSegments + 1));
+              const t = Math.min(1, Math.max(0, ring / tubularSegments));
+              if (t <= 0.3) {
+                tmpColor.copy(gold).lerp(warm, (t / 0.3) * 0.45);
+              } else {
+                const blend = THREE.MathUtils.smoothstep(t, 0.3, 0.5);
+                tmpColor.copy(gold).lerp(blue, blend);
+              }
+              colorArr[vi * 3] = tmpColor.r;
+              colorArr[vi * 3 + 1] = tmpColor.g;
+              colorArr[vi * 3 + 2] = tmpColor.b;
+            }
+            geo.setAttribute(
+              "color",
+              new THREE.BufferAttribute(colorArr, 3)
+            );
+            const mat = new THREE.MeshBasicMaterial({
+              vertexColors: true,
+              transparent: true,
+              opacity,
+              depthWrite: false,
+              depthTest: false,
+              blending: THREE.AdditiveBlending,
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.renderOrder = renderOrder;
+            journeyGroup.add(mesh);
+          };
+
+          // Soft outer halo, mid bloom and crisp core for a luminous arc.
+          addJourneyTube(2.2, 0.08, 20);
+          addJourneyTube(0.9, 0.17, 21);
+          addJourneyTube(0.5, 0.9, 22);
+        }
+
+        // 2) Light up only the curved arcs from the active milestone ayah to
+        //    its supporting hadiths; everything else stays calm.
+        const activeNode = nMap.get(jState.activeNodeId);
+        if (activeNode) {
+          const activeLinks = adj.get(activeNode.id) || [];
+          const addSupportGlowTube = (
+            a: GraphNode,
+            b: GraphNode,
+            arcLift: number,
+            colorHex: string,
+            kind: GraphEdge["kind"],
+            companionColor?: string
+          ) => {
+            const pa = a.pos[lMode];
+            const pb = b.pos[lMode];
+            const va = new THREE.Vector3(pa[0], pa[1], pa[2]);
+            const vb = new THREE.Vector3(pb[0], pb[1], pb[2]);
+            const mid = new THREE.Vector3()
+              .addVectors(va, vb)
+              .multiplyScalar(0.5);
+            const dist = va.distanceTo(vb);
+            mid.y += Math.min(
+              68,
+              Math.max(16, dist * Math.max(0.26, arcLift))
+            );
+            const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
+            const addTube = (
+              radius: number,
+              opacity: number,
+              color: string
+            ) => {
+              const geo = new THREE.TubeGeometry(curve, 48, radius, 4, false);
+              const mat = new THREE.MeshBasicMaterial({
+                color,
+                transparent: true,
+                opacity,
+                depthWrite: false,
+                depthTest: false,
+                blending: THREE.AdditiveBlending,
+              });
+              const mesh = new THREE.Mesh(geo, mat);
+              mesh.renderOrder = 18;
+              journeyGroup.add(mesh);
+            };
+            addTube(1.6, kind === "confirms" ? 0.05 : 0.13, colorHex);
+            addTube(0.52, kind === "confirms" ? 0.3 : 0.88, colorHex);
+            if (kind === "asbab_nuzul") {
+              addTube(0.95, 0.2, companionColor ?? "#fb7185");
+            }
+          };
+
+          for (const supId of jState.supportIds) {
+            const supNode = nMap.get(supId);
+            if (!supNode) continue;
+            let bestEdge: GraphEdge | undefined;
+            let bestPriority = 99;
+            for (const { neighbor, edge } of activeLinks) {
+              if (neighbor !== supId) continue;
+              if (
+                edge.kind !== "asbab_nuzul" &&
+                edge.kind !== "explains" &&
+                edge.kind !== "confirms"
+              ) {
+                continue;
+              }
+              const priority =
+                edge.kind === "asbab_nuzul"
+                  ? 0
+                  : edge.kind === "explains"
+                    ? 1
+                    : 2;
+              if (priority < bestPriority) {
+                bestPriority = priority;
+                bestEdge = edge;
+              }
+            }
+            if (!bestEdge || !bestEdge.kind) continue;
+            const style = EDGE_KIND_STYLES[bestEdge.kind];
+            // Warm white halo underneath the provenance-colored arc.
+            addArc(
+              activeNode,
+              supNode,
+              "#ffffff",
+              0.22,
+              style.arcLift + 0.07,
+              false
+            );
+            drawEdgeArc(activeNode, supNode, bestEdge, 1.0);
+            addSupportGlowTube(
+              activeNode,
+              supNode,
+              style.arcLift,
+              style.color,
+              bestEdge.kind,
+              style.glowColor
+            );
           }
         }
       }
@@ -1148,6 +1406,13 @@ export default function FirmamentCanvas({
         renderer.domElement.style.cursor = "grabbing";
         return;
       }
+      // Guided journey mode suppresses star hover/selection so the outer
+      // hadith ring stays calm; orbit, zoom and pan remain available.
+      if (propsRef.current.journey) {
+        renderer.domElement.style.cursor = "grab";
+        if (propsRef.current.hoveredId) setHoveredId(null);
+        return;
+      }
       const hit = pickNearestStar(e.clientX, e.clientY);
       renderer.domElement.style.cursor = hit ? "pointer" : "grab";
       if (hit !== propsRef.current.hoveredId) {
@@ -1159,6 +1424,7 @@ export default function FirmamentCanvas({
       const wasLeftClick = e.button === 0 && pointerDownButton === 0;
       pointerDownButton = -1;
       if (!wasLeftClick) return; // Never select stars on right-click pan or middle-click
+      if (propsRef.current.journey) return;
 
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (dist > 5) return; // Was an orbit drag
@@ -1263,6 +1529,7 @@ export default function FirmamentCanvas({
           highlightedNodeIds: hSetLabels,
           showLabels: sLabels,
           locale: loc,
+          journey: jStateLabel,
         } = propsRef.current;
         const { pathNodeIds: pSet } = filterRef.current;
 
@@ -1271,7 +1538,8 @@ export default function FirmamentCanvas({
 
         const tryProject = (
           node: GraphNode,
-          emphasis: FloatingLabel["emphasis"]
+          emphasis: FloatingLabel["emphasis"],
+          textOverride?: string
         ) => {
           const idx = nodeIndexMap.get(node.id);
           if (idx === undefined) return;
@@ -1286,8 +1554,13 @@ export default function FirmamentCanvas({
           const sy = (-projVec.y * 0.5 + 0.5) * h;
           if (sx < 40 || sx > w - 40 || sy < 60 || sy > h - 50) return;
 
-          if (emphasis === "hub" || emphasis === "query") {
-            const minDistance = emphasis === "hub" ? 92 : 54;
+          if (
+            emphasis === "hub" ||
+            emphasis === "query" ||
+            emphasis === "journey"
+          ) {
+            const minDistance =
+              emphasis === "hub" ? 92 : emphasis === "query" ? 54 : 88;
             for (const u of usedCoords) {
               if (Math.hypot(u.x - sx, u.y - sy) < minDistance) return;
             }
@@ -1295,7 +1568,9 @@ export default function FirmamentCanvas({
           usedCoords.push({ x: sx, y: sy });
           nextLabels.push({
             id: node.id,
-            text: loc === "tr" ? node.nameTr : node.nameEn,
+            text:
+              textOverride ??
+              (loc === "tr" ? node.nameTr : node.nameEn),
             x: sx,
             y: sy,
             color: getNodeColorHex(node),
@@ -1303,45 +1578,70 @@ export default function FirmamentCanvas({
           });
         };
 
-        if (selId) {
-          const sn = propsRef.current.nodesById.get(selId);
-          if (sn) tryProject(sn, "selected");
-        }
-        if (hovId && hovId !== selId) {
-          const hn = propsRef.current.nodesById.get(hovId);
-          if (hn) tryProject(hn, "hover");
-        }
-        if (pSteps) {
-          for (const step of pSteps) {
-            if (step.node.id !== selId && step.node.id !== hovId) {
-              tryProject(step.node, "path");
+        if (jStateLabel) {
+          // Journey mode labels every milestone (`1 · İlk Vahiy`, ...) with
+          // the active station rendered in the selected emphasis.
+          const active = jStateLabel.milestones.find(
+            (m) => m.nodeId === jStateLabel.activeNodeId
+          );
+          const ordered = active
+            ? [
+                active,
+                ...jStateLabel.milestones.filter((m) => m !== active),
+              ]
+            : jStateLabel.milestones;
+          for (const m of ordered) {
+            const mn = propsRef.current.nodesById.get(m.nodeId);
+            if (!mn) continue;
+            tryProject(
+              mn,
+              m.nodeId === jStateLabel.activeNodeId ? "selected" : "journey",
+              `${m.order} · ${loc === "tr" ? m.titleTr : m.titleEn}`
+            );
+          }
+        } else {
+          if (selId) {
+            const sn = propsRef.current.nodesById.get(selId);
+            if (sn) tryProject(sn, "selected");
+          }
+          if (hovId && hovId !== selId) {
+            const hn = propsRef.current.nodesById.get(hovId);
+            if (hn) tryProject(hn, "hover");
+          }
+          if (pSteps) {
+            for (const step of pSteps) {
+              if (step.node.id !== selId && step.node.id !== hovId) {
+                tryProject(step.node, "path");
+              }
             }
           }
-        }
-        if (hSetLabels && hSetLabels.size > 0) {
-          let queryLabelCount = 0;
-          for (const id of hSetLabels) {
-            if (queryLabelCount >= 24) break;
-            if (id === selId || id === hovId || pSet.has(id)) continue;
-            const n = propsRef.current.nodesById.get(id);
-            if (!n) continue;
-            const before = nextLabels.length;
-            tryProject(n, "query");
-            if (nextLabels.length > before) queryLabelCount++;
-          }
-        }
-        if (sLabels) {
-          let hubCount = 0;
-          for (const n of nodes) {
-            if (hubCount >= 18) break;
-            if (n.id === selId || n.id === hovId || pSet.has(n.id)) continue;
-            if (
-              (n.type === "person" || n.type === "concept" || n.type === "story") &&
-              n.deg >= 8
-            ) {
+          if (hSetLabels && hSetLabels.size > 0) {
+            let queryLabelCount = 0;
+            for (const id of hSetLabels) {
+              if (queryLabelCount >= 24) break;
+              if (id === selId || id === hovId || pSet.has(id)) continue;
+              const n = propsRef.current.nodesById.get(id);
+              if (!n) continue;
               const before = nextLabels.length;
-              tryProject(n, "hub");
-              if (nextLabels.length > before) hubCount++;
+              tryProject(n, "query");
+              if (nextLabels.length > before) queryLabelCount++;
+            }
+          }
+          if (sLabels) {
+            let hubCount = 0;
+            for (const n of nodes) {
+              if (hubCount >= 18) break;
+              if (n.id === selId || n.id === hovId || pSet.has(n.id)) continue;
+              if (
+                (n.type === "person" ||
+                  n.type === "concept" ||
+                  n.type === "story") &&
+                n.deg >= 8
+              ) {
+                const before = nextLabels.length;
+                tryProject(n, "hub");
+                if (nextLabels.length > before) hubCount++;
+              }
             }
           }
         }
@@ -1363,6 +1663,8 @@ export default function FirmamentCanvas({
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      clearGroup(edgeGroup);
+      clearGroup(journeyGroup);
       bgGeo.dispose();
       bgMat.dispose();
       starGeo.dispose();
@@ -1404,6 +1706,7 @@ export default function FirmamentCanvas({
     showIsnadChains,
     chains,
     bookIsolation,
+    journey,
   ]);
 
   // Gently frame a highlighted constellation (e.g. smart-query hadith cluster)
@@ -1534,6 +1837,71 @@ export default function FirmamentCanvas({
     };
   }, [resetSeq]);
 
+  // Phase 25 — guided journey camera: fly smoothly to the active milestone and
+  // frame its supporting hadiths on the outer ring so the lit arcs are visible.
+  useEffect(() => {
+    const refs = sceneRefs.current;
+    if (!refs || !journey) return;
+    const activeNode = nodesById.get(journey.activeNodeId);
+    if (!activeNode) return;
+    const ap = activeNode.pos[layoutMode];
+    const activeTarget = new THREE.Vector3(ap[0], ap[1], ap[2]);
+    const pts: THREE.Vector3[] = [activeTarget.clone()];
+    for (const sid of journey.supportIds) {
+      const sn = nodesById.get(sid);
+      if (!sn) continue;
+      const sp = sn.pos[layoutMode];
+      pts.push(new THREE.Vector3(sp[0], sp[1], sp[2]));
+    }
+
+    const dir = new THREE.Vector3().subVectors(
+      refs.camera.position,
+      refs.controls.target
+    );
+    if (dir.lengthSq() < 0.01) dir.set(0, 0.45, 0.9);
+    dir.normalize();
+    if (dir.y < 0.22) dir.y = 0.22;
+    dir.normalize();
+
+    let center = activeTarget.clone();
+    let dist = 190;
+    if (pts.length > 1) {
+      const box = new THREE.Box3().setFromPoints(pts);
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      center = sphere.center.clone();
+      const radius = Math.max(sphere.radius, 26);
+      const vFov = THREE.MathUtils.degToRad(refs.camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * refs.camera.aspect);
+      const fitFov = Math.min(vFov, hFov);
+      const fitDist = (radius / Math.sin(fitFov / 2)) * 1.08;
+      dist = THREE.MathUtils.clamp(fitDist, 86, 430);
+    }
+
+    // The journey player floats on the right; shift the look-at point along
+    // the camera's right vector so the active milestone and its lit arcs sit
+    // left of the card. Skip the shift on narrow portrait viewports.
+    const endTarget = center.clone();
+    endTarget.y -= dist * 0.03;
+    if (refs.camera.aspect > 1.15) {
+      const forward = dir.clone().negate();
+      const right = new THREE.Vector3()
+        .crossVectors(forward, new THREE.Vector3(0, 1, 0))
+        .normalize();
+      endTarget.addScaledVector(right, dist * 0.32);
+    }
+    const endPos = endTarget.clone().addScaledVector(dir, dist);
+    endPos.y += 8;
+
+    cameraAnimRef.current = {
+      active: true,
+      startPos: refs.camera.position.clone(),
+      endPos,
+      startTarget: refs.controls.target.clone(),
+      endTarget,
+      progress: 0,
+    };
+  }, [journey, layoutMode, nodesById]);
+
   return (
     <div
       className="relative h-full w-full overflow-hidden bg-[#040711]"
@@ -1554,7 +1922,9 @@ export default function FirmamentCanvas({
                 ? "border border-amber-300/60 bg-slate-950/90 text-amber-100 shadow-[0_0_16px_rgba(246,196,83,0.45)]"
                 : lbl.emphasis === "path"
                   ? "border border-cyan-300/50 bg-slate-950/85 text-cyan-100 shadow-[0_0_12px_rgba(62,242,200,0.35)]"
-                  : lbl.emphasis === "query"
+                  : lbl.emphasis === "journey"
+                    ? "border border-white/20 bg-slate-950/80 text-slate-100 shadow-[0_0_10px_rgba(148,197,255,0.22)]"
+                    : lbl.emphasis === "query"
                     ? "border border-emerald-300/70 bg-slate-950/90 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.55)]"
                     : lbl.emphasis === "hover"
                       ? "border border-white/30 bg-slate-950/85 text-white"
