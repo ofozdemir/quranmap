@@ -76,6 +76,33 @@
     "startupPolicy": "bukhari-meta.json carries only graph metadata (nodes, edges, chains); full Arabic/Turkish/English texts live in per-book chunks fetched on first inspection of a hadith from that book and cached in memory.",
     "narratorsPolicy": "Narrator biographies are emitted separately in bukhari-narrators.json and loaded lazily when a narrator is inspected."
   },
+  "ingestion": {
+    "script": "scripts/ingest_bukhari_books.py",
+    "booksDir": "scripts/hadith/books",
+    "rawCacheDir": "scripts/raw/hadith",
+    "wave": 1,
+    "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784",
+    "books": [
+      { "bookNo": 1, "slug": "revelation", "file": "01-revelation.json" },
+      { "bookNo": 2, "slug": "belief", "file": "02-belief.json" },
+      { "bookNo": 3, "slug": "knowledge", "file": "03-knowledge.json" },
+      { "bookNo": 8, "slug": "prayer", "file": "08-prayer.json" },
+      { "bookNo": 65, "slug": "tafsir", "file": "65-tafsir.json" }
+    ],
+    "numberingPolicy": "Only integer API hadith numbers in the pinned editions are ingested (suffixed variants such as 402.2 are excluded). bookNo, hadithNo and inBookNo are preserved exactly.",
+    "verificationPolicy": {
+      "explicitCitation": "cross_verified",
+      "textualMatch": "machine_linked",
+      "curatedSeed": "curated",
+      "asbabNuzul": "Never inferred automatically; reserved for verified curated occasions of revelation."
+    },
+    "defaultLinkKind": {
+      "book65_tafsir": "explains",
+      "otherBooks": "confirms"
+    },
+    "narratorPolicy": "Only explicit Arabic isnad names are extracted. Unparsed or incomplete chains are emitted with complete:false and an explicit, never-filled gap; no narrators are fabricated.",
+    "mergePolicy": "scripts/hadith/bukhari-seed.json is authoritative: existing curated hadiths, links, chains and positions are preserved untouched when automated book records are merged."
+  },
   "verification": {
     "field": "verificationStatus",
     "values": [

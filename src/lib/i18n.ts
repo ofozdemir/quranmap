@@ -145,6 +145,7 @@ export const TEXTS = {
     hadithSourceLabel: "Kaynak",
     hadithLoading: "Hadis metni yükleniyor…",
     hadithLoadError: "Hadis metni yüklenemedi.",
+    hadithTranslationMissing: "Bu rivayetin seçili dildeki tercümesi sabitlenmiş kaynak edisyonda bulunmuyor.",
     retry: "Tekrar Dene",
     linkedVersesTitle: "Bağlantılı Ayetler",
     explainsTitle: "Açıklar (Tefsir)",
@@ -192,7 +193,7 @@ export const TEXTS = {
       machine_linked:
         "Otomatik eşleştirme/çıkarımla oluşturulmuş, henüz insan tahkikinden geçmemiş bağlantı.",
     } as Record<VerificationStatus, string>,
-    hadithCoverageNote: "15 seçili Sahih-i Buhârî rivayeti • Fawaz Ahmed Hadith API (Unlicense)",
+    hadithCoverageNote: "798 Sahih-i Buhârî rivayeti (Wave 1: 5 kitap) • Fawaz Ahmed Hadith API (Unlicense)",
     muallaqBadgeHint: "Senedin bir kısmı hazfedilmiş rivayet",
     isnadDetailLink: "Râviyi İncele",
     hadithMatnLabel: "Hadis Metni",
@@ -318,6 +319,7 @@ export const TEXTS = {
     hadithSourceLabel: "Source",
     hadithLoading: "Loading hadith text…",
     hadithLoadError: "Hadith text could not be loaded.",
+    hadithTranslationMissing: "This narration's translation in the selected language is not present in the pinned source edition.",
     retry: "Retry",
     linkedVersesTitle: "Linked Verses",
     explainsTitle: "Explains (Tafsir)",
@@ -365,7 +367,7 @@ export const TEXTS = {
       machine_linked:
         "Produced by automated matching; not yet reviewed by a human scholar/editor.",
     } as Record<VerificationStatus, string>,
-    hadithCoverageNote: "15 curated Sahih al-Bukhari narrations • Fawaz Ahmed Hadith API (Unlicense)",
+    hadithCoverageNote: "798 Sahih al-Bukhari narrations (Wave 1: 5 books) • Fawaz Ahmed Hadith API (Unlicense)",
     muallaqBadgeHint: "Narration with an omitted portion in its isnad",
     isnadDetailLink: "Inspect Narrator",
     hadithMatnLabel: "Hadith Text",

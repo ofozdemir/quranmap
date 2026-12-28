@@ -418,12 +418,18 @@ export default function HadithInspector({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300/80">
                 {translationLabel}
               </div>
-              <p
-                lang={locale === "tr" ? "tr" : "en"}
-                className="text-[13px] leading-relaxed text-slate-100"
-              >
-                {activeTranslation}
-              </p>
+              {activeTranslation ? (
+                <p
+                  lang={locale === "tr" ? "tr" : "en"}
+                  className="text-[13px] leading-relaxed text-slate-100"
+                >
+                  {activeTranslation}
+                </p>
+              ) : (
+                <p className="text-[12px] italic leading-relaxed text-slate-400">
+                  {t.hadithTranslationMissing}
+                </p>
+              )}
             </div>
           </>
         )}

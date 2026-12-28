@@ -20,11 +20,12 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,7 +212,163 @@ def load_json(path: Path):
         return json.load(f)
 
 
-def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
+def load_ingested_datasets(manifest: dict, errors: list[str]) -> list[tuple[dict, dict, Path]]:
+    """Load the raw normalized book datasets declared in manifest.ingestion."""
+    ing = manifest.get("ingestion")
+    if not isinstance(ing, dict):
+        errors.append("manifest.ingestion must be an object describing the Wave 1 ingested books")
+        return []
+    books_dir_rel = str(ing.get("booksDir", "")).strip()
+    if books_dir_rel != "scripts/hadith/books":
+        errors.append("manifest.ingestion.booksDir must be scripts/hadith/books")
+        return []
+    entries = ing.get("books")
+    if not isinstance(entries, list) or not entries:
+        errors.append("manifest.ingestion.books must be a non-empty array")
+        return []
+    books_dir = ROOT / books_dir_rel
+    expected_files: set[str] = set()
+    results: list[tuple[dict, dict, Path]] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            errors.append("manifest.ingestion.books entries must be objects")
+            continue
+        file_name = str(entry.get("file", "")).strip()
+        if not file_name or "/" in file_name or "\\" in file_name:
+            errors.append(f"manifest.ingestion.books entry has invalid file name: {entry!r}")
+            continue
+        expected_files.add(file_name)
+        path = books_dir / file_name
+        if not path.exists():
+            errors.append(f"missing ingested book dataset: {path.relative_to(ROOT)}")
+            continue
+        try:
+            data = load_json(path)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"could not read ingested book dataset {path.relative_to(ROOT)}: {exc}")
+            continue
+        results.append((entry, data, path))
+    if books_dir.exists():
+        extra = sorted(p.name for p in books_dir.glob("*.json") if p.name not in expected_files)
+        if extra:
+            errors.append(f"unlisted/stale ingested book files present: {extra}")
+    return results
+
+
+def merge_datasets(
+    seed: dict,
+    ingested: list[tuple[dict, dict, Path]],
+    manifest: dict,
+    errors: list[str],
+) -> tuple[dict, dict]:
+    """Merge authoritative curated seed + ingested book records without overwriting seed."""
+    commit = manifest.get("source", {}).get("commit", "")
+    seed_hadiths = seed.get("hadiths", [])
+    seed_nums = {h.get("hadithNo") for h in seed_hadiths}
+    seed_narrators = seed.get("narrators", [])
+    seed_narrator_ids = {n.get("id") for n in seed_narrators}
+
+    narrator_by_id: dict[str, dict] = {}
+    merged_narrators: list[dict] = []
+    for n in seed_narrators:
+        nid = n.get("id", "?")
+        narrator_by_id[nid] = n
+        merged_narrators.append(n)
+
+    merged_hadiths: list[dict] = list(seed_hadiths)
+    added_nums: set[int] = set()
+    skipped_curated_overrides = 0
+    ingested_auto_count = 0
+
+    for entry, data, path in ingested:
+        rel = path.relative_to(ROOT)
+        if data.get("schemaVersion") != 1:
+            errors.append(f"{rel}: schemaVersion must be 1")
+        src = data.get("source", {})
+        if src.get("sourceCommit") != commit:
+            errors.append(f"{rel}: source.sourceCommit must equal manifest.source.commit ({commit})")
+        if str(src.get("collection", "")) != "Sahih al-Bukhari":
+            errors.append(f"{rel}: source.collection must be Sahih al-Bukhari")
+        book = data.get("book", {})
+        if book.get("bookNo") != entry.get("bookNo"):
+            errors.append(f"{rel}: book.bookNo must match manifest.ingestion entry ({entry.get('bookNo')})")
+        if book.get("slug") != entry.get("slug"):
+            errors.append(f"{rel}: book.slug must match manifest.ingestion entry ({entry.get('slug')})")
+        if not str(book.get("bookNameTr", "")).strip() or not str(book.get("bookNameEn", "")).strip():
+            errors.append(f"{rel}: book names are required")
+        hadiths = data.get("hadiths")
+        if not isinstance(hadiths, list):
+            errors.append(f"{rel}: hadiths must be an array")
+            continue
+        if book.get("hadithCount") != len(hadiths):
+            errors.append(f"{rel}: book.hadithCount ({book.get('hadithCount')}) does not match hadiths length ({len(hadiths)})")
+        narrators = data.get("narrators", [])
+        if not isinstance(narrators, list):
+            errors.append(f"{rel}: narrators must be an array")
+            narrators = []
+        for n in narrators:
+            nid = n.get("id", "?")
+            if nid in narrator_by_id:
+                if narrator_by_id[nid] != n:
+                    errors.append(f"{rel}: conflicting narrator definition for {nid}")
+                continue
+            narrator_by_id[nid] = n
+            merged_narrators.append(n)
+        for h in hadiths:
+            hid = h.get("id", "?")
+            num = h.get("hadithNo")
+            if h.get("origin") != "automated":
+                errors.append(f"{rel}: {hid} must be marked origin='automated'")
+            if h.get("bookNo") != entry.get("bookNo"):
+                errors.append(f"{rel}: {hid} bookNo {h.get('bookNo')!r} does not match dataset bookNo {entry.get('bookNo')!r}")
+            if not isinstance(num, int) or isinstance(num, bool):
+                errors.append(f"{rel}: {hid} hadithNo must be an integer")
+                continue
+            if num in seed_nums:
+                # Authoritative curated seed entry is preserved verbatim.
+                skipped_curated_overrides += 1
+                continue
+            if num in added_nums:
+                errors.append(f"{rel}: duplicate ingested hadith number {num}")
+                continue
+            added_nums.add(num)
+            ingested_auto_count += 1
+            merged_hadiths.append(h)
+
+    # Drop auto-narrator definitions that ended up referenced by no merged hadith
+    # (for example narrators only used by an ingested record overridden by seed).
+    used_narrator_ids: set[str] = set()
+    for h in merged_hadiths:
+        for ch in h.get("chains", []):
+            for nid in ch.get("narratorIds", []):
+                used_narrator_ids.add(nid)
+    final_narrators = [
+        n for n in merged_narrators
+        if n.get("id") in used_narrator_ids or n.get("id") in seed_narrator_ids
+    ]
+
+    merged = {
+        "narrators": final_narrators,
+        "hadiths": merged_hadiths,
+    }
+    merge_info = {
+        "curatedCount": len(seed_hadiths),
+        "curatedNarratorCount": len(seed_narrators),
+        "automatedCount": ingested_auto_count,
+        "skippedCuratedOverrides": skipped_curated_overrides,
+        "seedNarratorIds": seed_narrator_ids,
+    }
+    return merged, merge_info
+
+
+def validate(
+    seed: dict,
+    merged: dict,
+    manifest: dict,
+    base: dict,
+    errors: list[str],
+    merge_info: dict,
+) -> dict:
     def err(msg: str) -> None:
         errors.append(msg)
 
@@ -235,6 +392,12 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     require(manifest.get("outputs", {}).get("booksDir") == "public/data/hadith/books", "manifest.outputs.booksDir mismatch")
     require(manifest.get("outputs", {}).get("narrators") == "public/data/hadith/bukhari-narrators.json", "manifest.outputs.narrators mismatch")
     require(manifest.get("outputs", {}).get("search") == "public/data/hadith/bukhari-search.json", "manifest.outputs.search mismatch")
+    ingestion_cfg = manifest.get("ingestion", {})
+    require(isinstance(ingestion_cfg, dict), "manifest.ingestion must be an object")
+    if isinstance(ingestion_cfg, dict):
+        require(ingestion_cfg.get("booksDir") == "scripts/hadith/books", "manifest.ingestion.booksDir mismatch")
+        require(isinstance(ingestion_cfg.get("books"), list) and bool(ingestion_cfg.get("books")), "manifest.ingestion.books required")
+        require(ingestion_cfg.get("sourceCommit", commit) == commit, "manifest.ingestion.sourceCommit mismatch")
 
     # ── Verification manifest ──────────────────────────────────────────────
     verification_cfg = manifest.get("verification", {})
@@ -259,7 +422,7 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     base_edges = base["edges"]
 
     # ── Narrators ──────────────────────────────────────────────────────────
-    narrators = seed.get("narrators", [])
+    narrators = merged.get("narrators", [])
     narrator_by_id: dict[str, dict] = {}
     for n in narrators:
         nid = n.get("id", "?")
@@ -277,8 +440,8 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     require(len(narrators) >= 10, "expected a meaningful narrator set")
 
     # ── Hadiths ────────────────────────────────────────────────────────────
-    hadiths = seed.get("hadiths", [])
-    require(1 <= len(hadiths) <= 7563, f"seed must contain 1-7563 hadiths, found {len(hadiths)}")
+    hadiths = merged.get("hadiths", [])
+    require(1 <= len(hadiths) <= 7563, f"merged corpus must contain 1-7563 hadiths, found {len(hadiths)}")
     hadith_by_id: dict[str, dict] = {}
     seen_numbers: set[int] = set()
     books_seen: set[int] = set()
@@ -294,6 +457,24 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     link_edge_keys_seen: set[str] = set()
 
     edge_dedupe: set[tuple[str, str, str]] = set()
+    verification_counts = {status: 0 for status in VERIFICATION_STATUSES}
+    automated_chain_count = 0
+    skipped_automated_transmission_edges = 0
+
+    def narrator_reaches(src: str, target: str) -> bool:
+        if src == target:
+            return True
+        stack = [src]
+        seen = {src}
+        while stack:
+            cur = stack.pop()
+            for nxt in transmitted_adj.get(cur, ()):
+                if nxt == target:
+                    return True
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        return False
 
     def add_edge(
         s: str,
@@ -315,6 +496,7 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
         node_edges.append(edge)
 
     for h in hadiths:
+        automated = h.get("origin") == "automated"
         hid = h.get("id", "?")
         require(bool(re.fullmatch(r"h:bukhari:\d+", hid)), f"hadith id must match h:bukhari:<n>: {hid}")
         require(hid not in hadith_by_id, f"duplicate hadith id: {hid}")
@@ -343,9 +525,16 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
         ar = str(h.get("arabicText", "")).strip()
         tr = str(h.get("turkishText", "")).strip()
         en = str(h.get("englishText", "")).strip()
-        require(len(ar) >= 80 and bool(ARABIC_PROBE.search(ar)), f"hadith {hid}: Arabic text is missing or too short")
-        require(len(tr) >= 40, f"hadith {hid}: Turkish text is missing or too short")
-        require(len(en) >= 40, f"hadith {hid}: English text is missing or too short")
+        if automated:
+            # The pinned API occasionally omits a translation (or supplies a
+            # short cross-reference like "See hadith"); preserve it verbatim
+            # instead of inventing text. Arabic is always present.
+            require(len(ar) >= 40 and bool(ARABIC_PROBE.search(ar)), f"hadith {hid}: Arabic text is missing or too short")
+            require(isinstance(h.get("turkishText"), str) and isinstance(h.get("englishText"), str), f"hadith {hid}: translation fields must be strings")
+        else:
+            require(len(ar) >= 80 and bool(ARABIC_PROBE.search(ar)), f"hadith {hid}: Arabic text is missing or too short")
+            require(len(tr) >= 40, f"hadith {hid}: Turkish text is missing or too short")
+            require(len(en) >= 40, f"hadith {hid}: English text is missing or too short")
         for marker in FORBIDDEN_TR_MARKERS:
             require(marker not in tr, f"hadith {hid}: Turkish text still contains commentary/footnote marker {marker!r}")
         require(bool(str(h.get("summaryTr", "")).strip()) and bool(str(h.get("summaryEn", "")).strip()), f"hadith {hid}: summaries required")
@@ -358,13 +547,17 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
 
         # ── Links (asbab_nuzul / explains / confirms) ──────────────────────
         links = h.get("links", [])
-        require(isinstance(links, list) and len(links) >= 1, f"hadith {hid}: at least one asbab_nuzul/explains/confirms link is required")
+        require(isinstance(links, list), f"hadith {hid}: links must be an array")
+        if not automated:
+            require(isinstance(links, list) and len(links) >= 1, f"hadith {hid}: at least one asbab_nuzul/explains/confirms link is required")
         link_targets: set[str] = set()
         raw_hadith_links[hid] = []
         for link in links:
             kind = link.get("kind")
             target = link.get("target", "")
             require(kind in AYAH_LINK_KINDS, f"hadith {hid}: invalid link kind {kind!r}")
+            if automated:
+                require(kind != "asbab_nuzul", f"hadith {hid}: automated ingestion must not infer asbab_nuzul links")
             if kind in AYAH_LINK_KINDS:
                 link_kinds_seen.add(kind)
             require(target in base_nodes, f"hadith {hid}: dangling link target {target}")
@@ -386,13 +579,19 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
                 require(seed_status == manifest_status, f"hadith {hid}: link {target} verificationStatus disagrees between seed ({seed_status!r}) and manifest ({manifest_status!r})")
             status = seed_status or manifest_status or default_status
             require(status in VERIFICATION_STATUSES, f"hadith {hid}: link {target} has no valid verificationStatus")
+            if automated:
+                require(status in ("cross_verified", "machine_linked"), f"hadith {hid}: automated link may not be curated")
+            if status in verification_counts:
+                verification_counts[status] += 1
             kind_weight = {"asbab_nuzul": 1.08, "explains": 1.05, "confirms": 1.0}.get(kind, 1.0)
             add_edge(hid, target, kind, link.get("noteTr", ""), link.get("noteEn", ""), link.get("w", kind_weight), verification_status=status)
 
         # ── Related ontology nodes ─────────────────────────────────────────
         related = h.get("related", [])
         rel_targets: set[str] = set()
-        require(isinstance(related, list) and len(related) >= 1, f"hadith {hid}: at least one related_concept link is required")
+        require(isinstance(related, list), f"hadith {hid}: related must be an array")
+        if not automated:
+            require(isinstance(related, list) and len(related) >= 1, f"hadith {hid}: at least one related_concept link is required")
         for rel in related:
             target = rel.get("target", "")
             require(target in base_nodes, f"hadith {hid}: dangling related target {target}")
@@ -437,6 +636,9 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
                     require(0 <= gi < len(ids) - 1, f"chain {cid}: gapAfterNarratorId cannot be the final narrator")
                 require(bool(str(ch.get("noteTr", "")).strip()) and bool(str(ch.get("noteEn", "")).strip()), f"chain {cid}: muʿallaq chain must explain the gap in both languages")
 
+            if ch.get("automated") is True:
+                automated_chain_count += 1
+
             # Ordered isnad match: Arabic text lists the latest transmitter first.
             evidence_ids = [x for x in ids if x != "n:bukhari"]
             cleaned_ar = strip_arabic(ar)
@@ -444,6 +646,10 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
             for nid in reversed(evidence_ids):
                 narr = narrator_by_id.get(nid)
                 if not narr:
+                    continue
+                if narr.get("unparsed"):
+                    # Explicit placeholder for an unparsed automated chain; never
+                    # presented as a named historical narrator.
                     continue
                 forms = [strip_arabic(str(f)) for f in narr.get("isnadMatchForms", []) if strip_arabic(str(f))]
                 require(bool(forms), f"chain {cid}: narrator {nid} has no Arabic isnad match form")
@@ -457,11 +663,19 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
                     cursor = best
 
             gap_idx = ids.index(gap_after) if gap_after in ids else -1
+            is_automated_chain = ch.get("automated") is True
             for i in range(len(ids) - 1):
                 if complete is False and i == gap_idx:
                     # Explicit muʿallaq gap: never draw a transmission edge across it.
                     continue
                 s, t = ids[i], ids[i + 1]
+                if is_automated_chain and narrator_reaches(t, s):
+                    # Heuristic name extraction can place the same pair in
+                    # conflicting textual orders across narrations. Keep the
+                    # transmission graph a strict DAG; the chain timeline still
+                    # shows the extracted order in the inspector.
+                    skipped_automated_transmission_edges += 1
+                    continue
                 transmitted_adj[s].add(t)
                 add_edge(s, t, "transmitted_to", "İsnad zincirinde rivayet aktarır", "Transmits the narration along the isnad chain", 1.15)
             last = ids[-1]
@@ -476,6 +690,7 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
                 **({"gapAfterNarratorId": gap_after} if complete is False else {}),
                 **({"noteTr": ch.get("noteTr", ""), "noteEn": ch.get("noteEn", "")} if complete is False else {}),
                 **({"noteTr": ch["noteTr"], "noteEn": ch["noteEn"]} if complete is True and ch.get("noteTr") else {}),
+                **({"automated": True} if ch.get("automated") is True else {}),
             })
 
         hadith_by_id[hid] = h
@@ -518,6 +733,33 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
             err(f"base graph unexpectedly references hadith id: {e.get('s')} -> {e.get('t')}")
     require(not errors, "validation aborted before emitting outputs") if errors else None
 
+    curated_ids = {h["id"] for h in seed.get("hadiths", [])}
+    incomplete_chains = [c for c in chains_out if c.get("complete") is False]
+    incomplete_curated = sum(1 for c in incomplete_chains if c["hadithId"] in curated_ids)
+    incomplete_automated = sum(1 for c in incomplete_chains if c["hadithId"] not in curated_ids)
+    muallaq_count = sum(1 for h in hadiths if h.get("authenticity") == "muallak")
+    per_book_counts = Counter(int(h["bookNo"]) for h in hadiths if isinstance(h.get("bookNo"), int))
+    stats = {
+        "totalHadiths": len(hadiths),
+        "curatedCount": len(curated_ids),
+        "automatedCount": len(hadiths) - len(curated_ids),
+        "skippedCuratedOverrides": merge_info.get("skippedCuratedOverrides", 0),
+        "narratorCount": len(narrators),
+        "curatedNarratorCount": merge_info.get("curatedNarratorCount", 0),
+        "automatedNarratorCount": len(narrators) - merge_info.get("curatedNarratorCount", 0),
+        "bookCount": len(per_book_counts),
+        "perBookCounts": dict(sorted(per_book_counts.items())),
+        "edgeCount": len(node_edges),
+        "verificationCounts": verification_counts,
+        "chainCount": len(chains_out),
+        "incompleteChainCount": len(incomplete_chains),
+        "incompleteCuratedChains": incomplete_curated,
+        "incompleteAutomatedChains": incomplete_automated,
+        "automatedChainCount": automated_chain_count,
+        "skippedAutomatedTransmissionEdges": skipped_automated_transmission_edges,
+        "muallaqCount": muallaq_count,
+    }
+
     return {
         "base_nodes": base_nodes,
         "narrator_by_id": narrator_by_id,
@@ -525,6 +767,10 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
         "node_edges": node_edges,
         "chains": chains_out,
         "raw_hadith_links": raw_hadith_links,
+        "seed": seed,
+        "merged": merged,
+        "stats": stats,
+        "curatedIds": curated_ids,
     }
 
 
@@ -544,25 +790,98 @@ def _cross(a: tuple[float, float, float], b: tuple[float, float, float]) -> tupl
     )
 
 
-def compute_positions(seed: dict, ctx: dict) -> dict[str, dict]:
-    """Deterministic extra positions for hadith + narrator nodes in all three layouts."""
+class SpatialOccupancy:
+    """Spatial hash for deterministic non-overlapping placement of generated nodes."""
+
+    def __init__(self, min_distance: float = 2.5, bound: float = 319.0):
+        self.min_distance = min_distance
+        self.bound = bound
+        self.cell_size = min_distance
+        self.cells: dict[tuple[int, int, int], list[tuple[str, tuple[float, float, float]]]] = defaultdict(list)
+
+    def _cell(self, p: tuple[float, float, float]) -> tuple[int, int, int]:
+        return (
+            math.floor(p[0] / self.cell_size),
+            math.floor(p[1] / self.cell_size),
+            math.floor(p[2] / self.cell_size),
+        )
+
+    def _is_free(self, p: tuple[float, float, float]) -> bool:
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in p):
+            return False
+        if max(abs(v) for v in p) > self.bound:
+            return False
+        cx, cy, cz = self._cell(p)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for _other_id, other in self.cells.get((cx + dx, cy + dy, cz + dz), ()):
+                        if math.dist(p, other) < self.min_distance:
+                            return False
+        return True
+
+    def insert_existing(self, node_id: str, p: tuple[float, float, float], layout: str) -> None:
+        rp = (round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2))
+        if not self._is_free(rp):
+            raise ValidationError(f"overlapping generated positions for {node_id} in {layout}: {rp}")
+        self.cells[self._cell(rp)].append((node_id, rp))
+
+    def place(self, node_id: str, candidate: tuple[float, float, float], layout: str) -> list[float]:
+        rp = (round(float(candidate[0]), 2), round(float(candidate[1]), 2), round(float(candidate[2]), 2))
+        if self._is_free(rp):
+            self.cells[self._cell(rp)].append((node_id, rp))
+            return [rp[0], rp[1], rp[2]]
+        h = int(hashlib.sha1(f"{node_id}|{layout}".encode("utf-8")).hexdigest()[:8], 16)
+        base_theta = (h % 628) / 100.0
+        for attempt in range(1, 5000):
+            frac = ((h % 977) / 977.0 + attempt * 0.6180339887498949) % 1.0
+            z = 2.0 * frac - 1.0
+            theta = GOLDEN_ANGLE * attempt + base_theta
+            r_xy = math.sqrt(max(0.0, 1.0 - z * z))
+            radius = 2.6 * math.sqrt(attempt)
+            p = (
+                round(float(candidate[0]) + radius * r_xy * math.cos(theta), 2),
+                round(float(candidate[1]) + radius * z, 2),
+                round(float(candidate[2]) + radius * r_xy * math.sin(theta), 2),
+            )
+            if self._is_free(p):
+                self.cells[self._cell(p)].append((node_id, p))
+                return [p[0], p[1], p[2]]
+        raise ValidationError(f"could not place generated node {node_id} in layout {layout} without overlap")
+
+
+def compute_positions(ctx: dict) -> dict[str, dict]:
+    """
+    Deterministic positions for curated + automated hadith and narrator nodes.
+
+    Curated seed positions are computed first with the exact original formula so
+    they never shift when automated records are merged. Automated nodes are then
+    placed with overlap avoidance against every already-placed node.
+    """
     base_nodes = ctx["base_nodes"]
-    hadiths = seed["hadiths"]
-    narrator_ids = [n["id"] for n in seed["narrators"]]
+    seed = ctx["seed"]
+    merged = ctx["merged"]
+    curated_hadiths = seed["hadiths"]
+    curated_narrator_ids = [n["id"] for n in seed["narrators"]]
+    curated_narrator_set = set(curated_narrator_ids)
+    auto_hadiths = [h for h in merged["hadiths"] if h.get("origin") == "automated"]
+    auto_narrator_ids = [n["id"] for n in merged["narrators"] if n["id"] not in curated_narrator_set]
     links = ctx["raw_hadith_links"]
+
     positions: dict[str, dict] = {hid: {} for hid in ctx["hadith_by_id"]}
-    positions.update({nid: {} for nid in narrator_ids})
+    positions.update({nid: {} for nid in ctx["narrator_by_id"]})
 
     for layout in LAYOUTS:
-        anchors: dict[str, tuple[float, float, float]] = {}
-        for hi, h in enumerate(hadiths):
+        occupied = SpatialOccupancy(min_distance=2.5, bound=319.0)
+
+        # ── 1. Curated seed hadiths: exact legacy formula (positions preserved) ──
+        for hi, h in enumerate(curated_hadiths):
             hid = h["id"]
             targets = links.get(hid) or [r["target"] for r in h["related"]]
             pts = [base_nodes[t]["pos"][layout] for t in targets if t in base_nodes]
             ax = sum(p[0] for p in pts) / len(pts)
             ay = sum(p[1] for p in pts) / len(pts)
             az = sum(p[2] for p in pts) / len(pts)
-            anchors[hid] = (ax, ay, az)
             direction = _normalize((ax, ay if abs(ay) > 4 else 0.0, az))
             up = (0.0, 1.0, 0.0)
             tangent = _normalize(_cross(direction, up))
@@ -573,16 +892,18 @@ def compute_positions(seed: dict, ctx: dict) -> dict[str, dict]:
             px = ax + direction[0] * lift + (tangent[0] * math.cos(angle) + bitangent[0] * math.sin(angle)) * radius
             py = ay + direction[1] * lift + (tangent[1] * math.cos(angle) + bitangent[1] * math.sin(angle)) * radius + 3.5
             pz = az + direction[2] * lift + (tangent[2] * math.cos(angle) + bitangent[2] * math.sin(angle)) * radius
-            positions[hid][layout] = [round(px, 2), round(py, 2), round(pz, 2)]
+            p = [round(px, 2), round(py, 2), round(pz, 2)]
+            positions[hid][layout] = p
+            occupied.insert_existing(hid, tuple(p), layout)
 
-        # Narrator anchors: centroid of the hadiths in whose chains they appear.
-        narrator_hadiths: dict[str, list[str]] = defaultdict(list)
-        for h in hadiths:
+        # ── 2. Curated seed narrators: exact legacy formula (positions preserved) ──
+        curated_narrator_hadiths: dict[str, list[str]] = defaultdict(list)
+        for h in curated_hadiths:
             for ch in h["chains"]:
                 for nid in ch["narratorIds"]:
-                    narrator_hadiths[nid].append(h["id"])
-        for ni, nid in enumerate(narrator_ids):
-            hids = narrator_hadiths.get(nid, [])
+                    curated_narrator_hadiths[nid].append(h["id"])
+        for ni, nid in enumerate(curated_narrator_ids):
+            hids = curated_narrator_hadiths.get(nid, [])
             if hids:
                 pts = [positions[hid][layout] for hid in hids]
                 cx = sum(p[0] for p in pts) / len(pts)
@@ -596,52 +917,102 @@ def compute_positions(seed: dict, ctx: dict) -> dict[str, dict]:
             bitangent = _normalize(_cross(direction, tangent))
             angle = ni * GOLDEN_ANGLE + 0.25
             ring = 19.0 + (ni % 5) * 4.0
-            # Spread narrators on a slightly tilted ring around their hadith cluster.
             px = cx + tangent[0] * math.cos(angle) * ring + bitangent[0] * math.sin(angle) * ring * 0.72 + direction[0] * 5.0
             py = cy + tangent[1] * math.cos(angle) * ring + bitangent[1] * math.sin(angle) * ring * 0.72 + direction[1] * 5.0 + ((ni % 3) - 1) * 4.0
             pz = cz + tangent[2] * math.cos(angle) * ring + bitangent[2] * math.sin(angle) * ring * 0.72 + direction[2] * 5.0
-            positions[nid][layout] = [round(px, 2), round(py, 2), round(pz, 2)]
+            p = [round(px, 2), round(py, 2), round(pz, 2)]
+            positions[nid][layout] = p
+            occupied.insert_existing(nid, tuple(p), layout)
 
-        # Structural sanity checks on the generated coordinates. A spatial hash
-        # keeps the minimum-distance check linear instead of O(n^2) when the
-        # corpus scales from the seed to all ~7,563 narrations.
-        new_ids = list(ctx["hadith_by_id"]) + narrator_ids
-        min_distance = 2.5
-        cell_size = min_distance
-        occupied: dict[tuple[int, int, int], list[tuple[str, tuple[float, float, float]]]] = defaultdict(list)
-        for nid in new_ids:
-            p = positions[nid][layout]
-            if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in p):
-                raise ValidationError(f"non-finite position for {nid} in layout {layout}")
-            if max(abs(v) for v in p) > 320:
-                raise ValidationError(f"position out of bounds for {nid} in layout {layout}: {p}")
-            cell = (
-                math.floor(p[0] / cell_size),
-                math.floor(p[1] / cell_size),
-                math.floor(p[2] / cell_size),
-            )
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
-                    for dz in (-1, 0, 1):
-                        for other_id, other in occupied.get((cell[0] + dx, cell[1] + dy, cell[2] + dz), ()):
-                            if math.dist(p, other) < min_distance:
-                                raise ValidationError(
-                                    f"overlapping generated positions for {nid} and {other_id} in {layout}"
-                                )
-            occupied[cell].append((nid, tuple(p)))
+        # ── 3. Automated hadiths ────────────────────────────────────────────
+        anchorless: list[dict] = []
+        anchored: list[tuple[int, dict, tuple[float, float, float]]] = []
+        for ai, h in enumerate(auto_hadiths):
+            hid = h["id"]
+            targets = links.get(hid) or [r["target"] for r in h.get("related", [])]
+            pts = [base_nodes[t]["pos"][layout] for t in targets if t in base_nodes]
+            if pts:
+                ax = sum(p[0] for p in pts) / len(pts)
+                ay = sum(p[1] for p in pts) / len(pts)
+                az = sum(p[2] for p in pts) / len(pts)
+                anchored.append((ai, h, (ax, ay, az)))
+            else:
+                anchorless.append(h)
+
+        total_curated = len(curated_hadiths)
+        for ai, h, (ax, ay, az) in anchored:
+            hid = h["id"]
+            idx = total_curated + ai
+            direction = _normalize((ax, ay if abs(ay) > 4 else 0.0, az))
+            up = (0.0, 1.0, 0.0)
+            tangent = _normalize(_cross(direction, up))
+            bitangent = _normalize(_cross(direction, tangent))
+            angle = idx * GOLDEN_ANGLE + 0.65
+            radius = 13.0 + (idx % 4) * 3.0
+            lift = 9.0 + (idx % 3) * 3.0
+            px = ax + direction[0] * lift + (tangent[0] * math.cos(angle) + bitangent[0] * math.sin(angle)) * radius
+            py = ay + direction[1] * lift + (tangent[1] * math.cos(angle) + bitangent[1] * math.sin(angle)) * radius + 3.5
+            pz = az + direction[2] * lift + (tangent[2] * math.cos(angle) + bitangent[2] * math.sin(angle)) * radius
+            positions[hid][layout] = occupied.place(hid, (px, py, pz), layout)
+
+        n_anchorless = max(1, len(anchorless))
+        for ui, h in enumerate(anchorless):
+            hid = h["id"]
+            radius = 106.0 + (ui % 5) * 5.0
+            y = 1.0 - 2.0 * (ui + 0.5) / n_anchorless
+            r_xy = math.sqrt(max(0.0, 1.0 - y * y))
+            theta = GOLDEN_ANGLE * (ui + 0.5)
+            px = radius * r_xy * math.cos(theta)
+            py = radius * y
+            pz = radius * r_xy * math.sin(theta)
+            positions[hid][layout] = occupied.place(hid, (px, py, pz), layout)
+
+        # ── 4. Automated narrators ──────────────────────────────────────────
+        auto_narrator_hadiths: dict[str, list[str]] = defaultdict(list)
+        for h in auto_hadiths:
+            for ch in h["chains"]:
+                for nid in ch["narratorIds"]:
+                    auto_narrator_hadiths[nid].append(h["id"])
+        for ni, nid in enumerate(auto_narrator_ids):
+            hids = auto_narrator_hadiths.get(nid, [])
+            if hids:
+                pts = [positions[hid][layout] for hid in hids]
+                cx = sum(p[0] for p in pts) / len(pts)
+                cy = sum(p[1] for p in pts) / len(pts)
+                cz = sum(p[2] for p in pts) / len(pts)
+            else:
+                cx, cy, cz = 0.0, 0.0, 0.0
+            direction = _normalize((cx, cy, cz))
+            up = (0.0, 1.0, 0.0)
+            tangent = _normalize(_cross(direction, up))
+            bitangent = _normalize(_cross(direction, tangent))
+            angle = ni * GOLDEN_ANGLE + 0.25
+            ring = 19.0 + (ni % 5) * 4.0
+            px = cx + tangent[0] * math.cos(angle) * ring + bitangent[0] * math.sin(angle) * ring * 0.72 + direction[0] * 5.0
+            py = cy + tangent[1] * math.cos(angle) * ring + bitangent[1] * math.sin(angle) * ring * 0.72 + direction[1] * 5.0 + ((ni % 3) - 1) * 4.0
+            pz = cz + tangent[2] * math.cos(angle) * ring + bitangent[2] * math.sin(angle) * ring * 0.72 + direction[2] * 5.0
+            positions[nid][layout] = occupied.place(nid, (px, py, pz), layout)
+
+        missing = [
+            nid for nid, layouts in positions.items()
+            if layout not in layouts
+        ]
+        if missing:
+            raise ValidationError(f"missing generated positions in {layout}: {missing[:5]}")
     return positions
 
 
-def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict, dict, dict, dict]:
+def build(seed: dict, merged: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict, dict, dict, dict]:
     # ── Aggregate degree and position data ─────────────────────────────────
     deg: dict[str, int] = defaultdict(int)
     for e in ctx["node_edges"]:
         deg[e["s"]] += 1
         deg[e["t"]] += 1
-    positions = compute_positions(seed, ctx)
+    positions = compute_positions(ctx)
+    curated_narrator_ids = {n["id"] for n in seed.get("narrators", [])}
 
     nodes_out: list[dict] = []
-    for h in seed["hadiths"]:
+    for h in merged["hadiths"]:
         hid = h["id"]
         num = h["hadithNo"]
         ref = f"Sahih al-Bukhari {num}"
@@ -674,17 +1045,15 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
             },
         })
 
-    for n in seed["narrators"]:
+    for n in merged["narrators"]:
         nid = n["id"]
-        nodes_out.append({
+        is_curated_narrator = nid in curated_narrator_ids
+        node = {
             "id": nid,
             "type": "narrator",
             "nameTr": n["nameTr"],
             "nameEn": n["nameEn"],
             "nameAr": n["nameAr"],
-            "descTr": n["bioTr"],
-            "descEn": n["bioEn"],
-            "aliases": n.get("aliases", []),
             "deg": deg[nid],
             "pos": positions[nid],
             "narratorRef": {
@@ -693,18 +1062,29 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
                 "reliabilityTr": n["reliabilityTr"],
                 **({"deathAh": n["deathAh"]} if n.get("deathAh") else {}),
             },
-            "isnadMatchForms": n.get("isnadMatchForms", []),
-        })
+        }
+        if is_curated_narrator:
+            node["descTr"] = n["bioTr"]
+            node["descEn"] = n["bioEn"]
+            node["aliases"] = n.get("aliases", [])
+            node["isnadMatchForms"] = n.get("isnadMatchForms", [])
+        nodes_out.append(node)
 
     source_name = "Sahih al-Bukhari — Fawaz Ahmed Hadith API (Unlicense)"
     source_commit = manifest["source"]["commit"]
+    stats = ctx["stats"]
 
     meta_out = {
         "meta": {
-            "seedCount": len(seed["hadiths"]),
-            "narratorCount": len(seed["narrators"]),
-            "bookCount": len({h["bookNo"] for h in seed["hadiths"]}),
-            "edgeCount": len(ctx["node_edges"]),
+            "seedCount": stats["totalHadiths"],
+            "totalHadiths": stats["totalHadiths"],
+            "curatedCount": stats["curatedCount"],
+            "automatedCount": stats["automatedCount"],
+            "narratorCount": stats["narratorCount"],
+            "bookCount": stats["bookCount"],
+            "edgeCount": stats["edgeCount"],
+            "chainCount": stats["chainCount"],
+            "incompleteChainCount": stats["incompleteChainCount"],
             "sourceName": source_name,
             "sourceCommit": source_commit,
         },
@@ -715,7 +1095,7 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
 
     narrators_out = {
         "meta": {
-            "narratorCount": len(seed["narrators"]),
+            "narratorCount": stats["narratorCount"],
             "sourceName": source_name,
             "sourceCommit": source_commit,
         },
@@ -726,14 +1106,14 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
                 "bioEn": n["bioEn"],
                 **({"deathAh": n["deathAh"]} if n.get("deathAh") else {}),
             }
-            for n in seed["narrators"]
+            for n in merged["narrators"]
         },
     }
 
     # Per-book text chunks + a lightweight book index. The startup meta file
     # never carries the full Arabic/Turkish/English texts.
     books: dict[int, list[dict]] = defaultdict(list)
-    for h in seed["hadiths"]:
+    for h in merged["hadiths"]:
         books[h["bookNo"]].append(h)
 
     books_index_out: dict[str, dict] = {}
@@ -766,7 +1146,11 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
                     "arabicText": h["arabicText"],
                     "turkishText": h["turkishText"],
                     "englishText": h["englishText"],
-                    "translationTr": "Türkçe tercüme (editoryal düzenleme)",
+                    "translationTr": (
+                        "Türkçe tercüme (otomatik içe aktarım)"
+                        if h.get("origin") == "automated"
+                        else "Türkçe tercüme (editoryal düzenleme)"
+                    ),
                     "translationEn": "Dr. Muhammad Muhsin Khan",
                 }
                 for h in book_hadiths
@@ -775,7 +1159,7 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
 
     entries = []
     alias_map: dict[str, str] = {}
-    for h in seed["hadiths"]:
+    for h in merged["hadiths"]:
         hid = h["id"]
         num = h["hadithNo"]
         name_tr = f"Buhârî {num}"
@@ -810,6 +1194,35 @@ def dump(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
+def print_summary(label: str, meta_out: dict, ctx: dict) -> None:
+    stats = ctx["stats"]
+    vc = stats["verificationCounts"]
+    print(
+        f"{label}: {stats['totalHadiths']} hadiths "
+        f"({stats['curatedCount']} curated + {stats['automatedCount']} automated; "
+        f"{stats['skippedCuratedOverrides']} ingested rows skipped because the curated seed wins)"
+    )
+    per_book = ", ".join(f"book {book:02d}={count}" for book, count in stats["perBookCounts"].items())
+    print(f"  per-book hadith counts: {per_book}")
+    print(
+        f"  narrators: {stats['narratorCount']} "
+        f"(curated {stats['curatedNarratorCount']}, automated {stats['automatedNarratorCount']})"
+    )
+    print(
+        f"  hadith-layer edges: {stats['edgeCount']}; ayah-link verification: "
+        f"curated={vc['curated']}, cross_verified={vc['cross_verified']}, machine_linked={vc['machine_linked']}"
+    )
+    print(
+        f"  chains: {stats['chainCount']} total; incomplete/muallaq chains: {stats['incompleteChainCount']} "
+        f"(curated muallaq {stats['incompleteCuratedChains']}, automated incomplete {stats['incompleteAutomatedChains']}); "
+        f"muallaq-authenticity narrations: {stats['muallaqCount']}"
+    )
+    print(
+        f"  startup meta payload: {meta_out['meta']['totalHadiths']} hadith nodes, "
+        f"{stats['narratorCount']} narrator nodes, {len(meta_out['chains'])} chains"
+    )
+
+
 def main() -> int:
     check_only = "--check" in sys.argv[1:]
     errors: list[str] = []
@@ -821,7 +1234,21 @@ def main() -> int:
         print(f"FATAL: could not read inputs: {exc}")
         return 1
 
-    ctx = validate(seed, manifest, base, errors)
+    ingested = load_ingested_datasets(manifest, errors)
+    if errors:
+        print(f"Hadith layer validation FAILED with {len(errors)} error(s):")
+        for e in errors:
+            print(f"  - {e}")
+        return 1
+
+    merged, merge_info = merge_datasets(seed, ingested, manifest, errors)
+    if errors:
+        print(f"Hadith layer validation FAILED with {len(errors)} error(s):")
+        for e in errors:
+            print(f"  - {e}")
+        return 1
+
+    ctx = validate(seed, merged, manifest, base, errors, merge_info)
     if errors:
         print(f"Hadith layer validation FAILED with {len(errors)} error(s):")
         for e in errors:
@@ -829,7 +1256,9 @@ def main() -> int:
         return 1
 
     try:
-        meta_out, narrators_out, books_index_out, book_chunks_out, search_out = build(seed, manifest, base, ctx)
+        meta_out, narrators_out, books_index_out, book_chunks_out, search_out = build(
+            seed, merged, manifest, base, ctx
+        )
     except ValidationError as exc:
         print(f"Hadith layer build FAILED: {exc}")
         return 1
@@ -861,6 +1290,7 @@ def main() -> int:
             f"{meta_out['meta']['narratorCount']} narrators, {meta_out['meta']['edgeCount']} hadith-layer edges, "
             f"{len(meta_out['chains'])} chains."
         )
+        print_summary("Summary", meta_out, ctx)
         return 0
 
     for path, data in expected_files:
@@ -879,10 +1309,7 @@ def main() -> int:
         f"{len(book_chunks_out)} book chunks under {BOOKS_DIR.relative_to(ROOT)}, "
         f"{SEARCH_PATH.relative_to(ROOT)} ({SEARCH_PATH.stat().st_size:,} bytes)."
     )
-    print(
-        f"Validated {meta_out['meta']['seedCount']} hadiths, {meta_out['meta']['narratorCount']} narrators, "
-        f"{meta_out['meta']['edgeCount']} hadith-layer edges, {len(meta_out['chains'])} chains."
-    )
+    print_summary("Validated", meta_out, ctx)
     return 0
 
 

@@ -198,6 +198,8 @@ export interface IsnadChain {
   gapAfterNarratorId?: string;
   noteTr?: string;
   noteEn?: string;
+  /** True for chains produced by the automated Wave 1 ingestion pipeline. */
+  automated?: boolean;
 }
 
 export interface HadithTextEntry {
@@ -220,9 +222,14 @@ export interface NarratorBio {
 export interface HadithMetaData {
   meta: {
     seedCount: number;
+    totalHadiths?: number;
+    curatedCount?: number;
+    automatedCount?: number;
     narratorCount: number;
     bookCount?: number;
     edgeCount: number;
+    chainCount?: number;
+    incompleteChainCount?: number;
     sourceName: string;
     sourceCommit: string;
   };

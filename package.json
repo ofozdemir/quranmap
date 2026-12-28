@@ -9,6 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "build-data": "python scripts/build_quran_graph.py",
+    "ingest:hadith": "python scripts/ingest_bukhari_books.py",
     "build-hadith": "python scripts/build_hadith_layer.py",
     "validate:hadith": "python scripts/build_hadith_layer.py --check"
   },
