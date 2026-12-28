@@ -16,15 +16,17 @@ import type {
   VersesMap,
 } from "@/types/firmament";
 import {
-  SIRET_JOURNEY,
   formatJourneyBadge,
+  getJourneyTimelineLabel,
   type ResolvedJourneyStep,
+  type SiretJourneyDef,
 } from "@/lib/journeys";
 import { getEdgeColor } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
 import VerificationBadge from "./VerificationBadge";
 
 interface JourneyPlayerProps {
+  journey: SiretJourneyDef;
   steps: ResolvedJourneyStep[];
   stepIndex: number;
   locale: Locale;
@@ -44,6 +46,7 @@ const MECCAN_COLOR = "#f0c15a";
 const MEDINAN_COLOR = "#5bc0f8";
 
 export default function JourneyPlayer({
+  journey,
   steps,
   stepIndex,
   locale,
@@ -116,9 +119,7 @@ export default function JourneyPlayer({
     <div
       className="pointer-events-auto flex max-h-[calc(100vh-9rem)] w-[min(88vw,380px)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/92 shadow-2xl backdrop-blur-xl sm:w-[380px]"
       role="region"
-      aria-label={
-        locale === "tr" ? SIRET_JOURNEY.titleTr : SIRET_JOURNEY.titleEn
-      }
+      aria-label={locale === "tr" ? journey.titleTr : journey.titleEn}
     >
       {/* Meccan gold → Medinan blue accent line */}
       <div className="h-[3px] w-full shrink-0 bg-gradient-to-r from-amber-300 via-emerald-300/70 to-sky-400" />
@@ -131,7 +132,7 @@ export default function JourneyPlayer({
           </span>
           <div className="min-w-0">
             <div className="line-clamp-2 text-xs font-semibold leading-snug text-slate-50">
-              {locale === "tr" ? SIRET_JOURNEY.titleTr : SIRET_JOURNEY.titleEn}
+              {locale === "tr" ? journey.titleTr : journey.titleEn}
             </div>
             <div className="truncate text-[10px] text-slate-500">
               {t.journeyKeysHint}
@@ -150,7 +151,7 @@ export default function JourneyPlayer({
         </button>
       </div>
 
-      {/* Clickable 7-step chronological timeline */}
+      {/* Clickable curated journey timeline */}
       <div className="relative mt-2 flex shrink-0 items-start justify-between gap-1 px-3.5 pb-1">
         <div className="pointer-events-none absolute left-8 right-8 top-3 h-px bg-gradient-to-r from-amber-300/60 via-emerald-200/20 to-sky-400/65" />
         {steps.map((s, i) => {
@@ -188,13 +189,13 @@ export default function JourneyPlayer({
                 {i + 1}
               </span>
               <span
-                className={`font-mono text-[9px] transition ${
+                className={`max-w-full truncate font-mono text-[9px] transition ${
                   active
                     ? "text-amber-100"
                     : "text-slate-500 group-hover:text-slate-300"
                 }`}
               >
-                {m.year}
+                {getJourneyTimelineLabel(m, locale)}
               </span>
             </button>
           );
@@ -378,11 +379,11 @@ export default function JourneyPlayer({
           <ChevronLeft className="h-3.5 w-3.5" />
           <span>{t.journeyPrev}</span>
         </button>
-        <div className="text-center text-[10px] text-slate-500">
-          {locale === "tr" ? "Mekke 610" : "Mecca 610"}
+        <div className="min-w-0 truncate text-center text-[10px] text-slate-500">
+          {locale === "tr" ? journey.startLabelTr : journey.startLabelEn}
           <span className="mx-1 text-amber-300/70">→</span>
           <span className="text-sky-300/80">
-            {locale === "tr" ? "Medine 632" : "Madinah 632"}
+            {locale === "tr" ? journey.endLabelTr : journey.endLabelEn}
           </span>
         </div>
         <button
