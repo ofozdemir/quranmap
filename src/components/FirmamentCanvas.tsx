@@ -167,6 +167,8 @@ export default function FirmamentCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [labels, setLabels] = useState<FloatingLabel[]>([]);
+  const labelsRef = useRef<FloatingLabel[]>(labels);
+  labelsRef.current = labels;
 
   // Refs synced with React state for zero-allocation animation loop
   const propsRef = useRef({
@@ -294,8 +296,14 @@ export default function FirmamentCanvas({
       if (baseOk && revelationFilter !== "all" && (n.type === "ayah" || n.type === "surah")) {
         baseOk = n.rev === revelationFilter;
       }
-      if (baseOk && surahFilter !== null && (n.type === "ayah" || n.type === "surah")) {
-        baseOk = n.surah === surahFilter;
+      // Focus Surah always surfaces the chosen surah's own ayah arc, while
+      // every other ayah node stays mounted and is visibly dimmed below.
+      if (
+        surahFilter !== null &&
+        (n.type === "ayah" || n.type === "surah") &&
+        n.surah === surahFilter
+      ) {
+        baseOk = true;
       }
 
       const isBookTarget = bookTargets.has(n.id);
@@ -391,6 +399,12 @@ export default function FirmamentCanvas({
     endTarget: THREE.Vector3;
     progress: number;
   } | null>(null);
+
+  // Brief luminous pulse when the user activates Focus Surah.
+  const surahFlashRef = useRef<{ surah: number | null; until: number }>({
+    surah: null,
+    until: 0,
+  });
 
   const sceneRefs = useRef<{
     camera: THREE.PerspectiveCamera;
@@ -604,6 +618,11 @@ export default function FirmamentCanvas({
       const hasJourney = Boolean(jState);
       const hasHighlightSet = Boolean(hSet && hSet.size > 0);
       const hasFocus = Boolean(selId || (pSteps && pSteps.length > 0) || hasHighlightSet);
+      const sFilter = propsRef.current.surahFilter;
+      const surahFlashActive =
+        sFilter !== null &&
+        surahFlashRef.current.surah === sFilter &&
+        performance.now() < surahFlashRef.current.until;
 
       for (let i = 0; i < count; i++) {
         const n = nodes[i];
@@ -724,6 +743,36 @@ export default function FirmamentCanvas({
           (hasJourney && (isJourneyActive || isJourneySupport))
             ? 1.0
             : 0.0;
+
+        // Phase 28 — Focus Surah: matching surah/ayah arc beams brightly (with a
+        // short highlight pulse on activation), while every non-matching ayah and
+        // background node is clearly dimmed so the chosen surah reads instantly.
+        if (sFilter !== null) {
+          const isAyahOrSurah = n.type === "ayah" || n.type === "surah";
+          const matchesSurah = isAyahOrSurah && n.surah === sFilter;
+          const keepExplicit =
+            isSel ||
+            isPath ||
+            isSupplement ||
+            isQueryHit ||
+            isJourneyActive ||
+            isJourneyMilestone ||
+            isJourneySupport ||
+            (isBookActive && isBookTarget);
+          if (matchesSurah) {
+            targetAlphas[i] = 1.0;
+            sizes[i] *= surahFlashActive ? 1.46 : 1.16;
+            pulses[i] = surahFlashActive ? 1.0 : isSel || isPath || isQueryHit ? 1.0 : 0.0;
+            highlights[i] = surahFlashActive ? 1.0 : 0.0;
+          } else if (keepExplicit) {
+            targetAlphas[i] = 1.0;
+          } else {
+            targetAlphas[i] = isAyahOrSurah ? 0.045 : 0.06;
+            sizes[i] *= 0.86;
+            pulses[i] = 0.0;
+            highlights[i] = 0.0;
+          }
+        }
       }
 
       starGeo.attributes.aSize.needsUpdate = true;
@@ -1335,6 +1384,36 @@ export default function FirmamentCanvas({
         bookTargetIds: pickBookTargets,
       } = filterRef.current;
 
+      // Phase 28 — explicit floating labels get an expanded hit preference so
+      // clicking a label always resolves to that exact node even when a nearby
+      // root/dot sits slightly closer to the cursor.
+      let labelHitId: string | null = null;
+      let labelHitPriority = -1;
+      for (const lbl of labelsRef.current) {
+        const labelWidth = Math.max(46, lbl.text.length * 6.6 + 34);
+        const labelHeight = 24;
+        const left = lbl.x - labelWidth / 2 - 5;
+        const right = lbl.x + labelWidth / 2 + 5;
+        const top = lbl.y - 14 - labelHeight - 5;
+        const bottom = lbl.y - 14 + 5;
+        if (px < left || px > right || py < top || py > bottom) continue;
+        const priority =
+          lbl.emphasis === "selected"
+            ? 5
+            : lbl.emphasis === "hover"
+              ? 4
+              : lbl.emphasis === "query" || lbl.emphasis === "path"
+                ? 3
+                : lbl.emphasis === "journey"
+                  ? 2
+                  : 1;
+        if (priority > labelHitPriority) {
+          labelHitPriority = priority;
+          labelHitId = lbl.id;
+        }
+      }
+      if (labelHitId) return labelHitId;
+
       // Phase 24 — two-tier hit testing: inner Quranic nodes always win over
       // the outer hadith/narrator bands so those rings can never steal hover or
       // click hits from ayahs, concepts, persons or stories.
@@ -1547,6 +1626,7 @@ export default function FirmamentCanvas({
           showLabels: sLabels,
           locale: loc,
           journey: jStateLabel,
+          surahFilter: sFilterLabels,
         } = propsRef.current;
         const { pathNodeIds: pSet } = filterRef.current;
 
@@ -1644,7 +1724,21 @@ export default function FirmamentCanvas({
               if (nextLabels.length > before) queryLabelCount++;
             }
           }
-          if (sLabels) {
+          if (sFilterLabels !== null) {
+            // Focus Surah: label the focused surah node itself instead of
+            // unrelated background hubs.
+            const surahNode = propsRef.current.nodesById.get(
+              `s:${sFilterLabels}`
+            );
+            if (
+              surahNode &&
+              surahNode.id !== selId &&
+              surahNode.id !== hovId &&
+              !nextLabels.some((l) => l.id === surahNode.id)
+            ) {
+              tryProject(surahNode, "selected");
+            }
+          } else if (sLabels) {
             let hubCount = 0;
             for (const n of nodes) {
               if (hubCount >= 18) break;
@@ -1711,6 +1805,7 @@ export default function FirmamentCanvas({
     chains,
     bookIsolation,
     journey,
+    surahFilter,
   ]);
 
   // Gently frame a highlighted constellation (e.g. smart-query hadith cluster)
@@ -1753,6 +1848,69 @@ export default function FirmamentCanvas({
       progress: 0,
     };
   }, [highlightedNodeIds, nodesById]);
+
+  // Phase 28 — Focus Surah: pulse the matching surah arc briefly, then smoothly
+  // frame the camera around the selected surah's ayahs + surah hub.
+  useEffect(() => {
+    const refs = sceneRefs.current;
+    if (!refs) return;
+    if (surahFilter === null) {
+      surahFlashRef.current = { surah: null, until: 0 };
+      refs.updateAttributes();
+      return;
+    }
+    surahFlashRef.current = {
+      surah: surahFilter,
+      until: performance.now() + 2400,
+    };
+    refs.updateAttributes();
+    const timer = window.setTimeout(() => {
+      if (surahFlashRef.current.surah === surahFilter) {
+        surahFlashRef.current = { surah: null, until: 0 };
+        sceneRefs.current?.updateAttributes();
+      }
+    }, 2450);
+
+    const pts: THREE.Vector3[] = [];
+    for (const n of nodes) {
+      if (
+        (n.type === "ayah" || n.type === "surah") &&
+        n.surah === surahFilter
+      ) {
+        const p = n.pos;
+        pts.push(new THREE.Vector3(p[0], p[1], p[2]));
+      }
+    }
+    if (pts.length === 0) return () => window.clearTimeout(timer);
+    const box = new THREE.Box3().setFromPoints(pts);
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const center = sphere.center.clone();
+    const radius = Math.max(sphere.radius, 15);
+    const vFov = THREE.MathUtils.degToRad(refs.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * refs.camera.aspect);
+    const fitFov = Math.min(vFov, hFov);
+    const fitDist = (radius / Math.sin(fitFov / 2)) * 1.16;
+    const dist = THREE.MathUtils.clamp(fitDist, 42, 240);
+    const dir = new THREE.Vector3().subVectors(
+      refs.camera.position,
+      refs.controls.target
+    );
+    if (dir.lengthSq() < 0.01) dir.set(0, 0.45, 0.9);
+    dir.normalize();
+    if (dir.y < 0.2) dir.y = 0.2;
+    dir.normalize();
+    const endPos = center.clone().addScaledVector(dir, dist);
+    endPos.y += 4;
+    cameraAnimRef.current = {
+      active: true,
+      startPos: refs.camera.position.clone(),
+      endPos,
+      startTarget: refs.controls.target.clone(),
+      endTarget: center,
+      progress: 0,
+    };
+    return () => window.clearTimeout(timer);
+  }, [surahFilter, nodes]);
 
   // Fly camera to focused node. For ayah/hadith selections, frame the outer
   // hadith ring together with its linked Quranic ayah(s) so the inward

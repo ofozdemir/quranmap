@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Compass,
   GitCompare,
+  Link2,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -43,6 +44,8 @@ interface ConnectPanelProps {
   onChangeTo: (id: string | null) => void;
   onChangePathMode: (mode: ConnectPathMode) => void;
   onTracePath: (fromId: string, toId: string) => void;
+  onRunJourney: (fromId: string, toId: string) => void;
+  onCopyLink: () => void;
   onClearPath: () => void;
   onSelectNode: (id: string) => void;
   onClose: () => void;
@@ -273,6 +276,14 @@ function NodePicker({
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
 
+  // Whenever the parent overwrites the selected endpoint (sample journey,
+  // swapped nodes, deep link), drop any half-typed picker state so the new
+  // route's start/end node is what the user sees.
+  useEffect(() => {
+    setText("");
+    setFocused(false);
+  }, [selectedId]);
+
   const hits = useMemo(() => {
     if (!text.trim()) return [];
     return searchFirmament(text, nodes, verses, locale, 8);
@@ -365,6 +376,8 @@ export default function ConnectPanel({
   onChangeTo,
   onChangePathMode,
   onTracePath,
+  onRunJourney,
+  onCopyLink,
   onClearPath,
   onSelectNode,
   onClose,
@@ -378,13 +391,24 @@ export default function ConnectPanel({
           <GitCompare className="h-4 w-4 text-cyan-300" />
           <span>{t.connectTitle}</span>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={onCopyLink}
+            title={t.copyLink}
+            aria-label={t.copyLink}
+            className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-cyan-200"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="space-y-4 overflow-y-auto p-4 text-xs">
@@ -620,7 +644,7 @@ export default function ConnectPanel({
                 onClick={() => {
                   onChangeFrom(j.from);
                   onChangeTo(j.to);
-                  onTracePath(j.from, j.to);
+                  onRunJourney(j.from, j.to);
                 }}
                 className="group flex w-full items-start justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2.5 text-left transition hover:border-amber-300/40 hover:bg-amber-400/10"
               >

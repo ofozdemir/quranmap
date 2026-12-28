@@ -257,6 +257,9 @@ export const TEXTS = {
     reportIssue: "Hata Bildir / Geri Bildirim",
     wikiDocs: "Wiki / Teknik Dokümantasyon",
     externalLinkHint: "Yeni sekmede açılır",
+    copyLink: "Bağlantıyı Kopyala",
+    linkCopied: "Bağlantı kopyalandı",
+    copyFailed: "Bağlantı kopyalanamadı",
   },
   en: {
     appTitle: "Quran Firmament",
@@ -491,5 +494,8 @@ export const TEXTS = {
     reportIssue: "Report Issue / Feedback",
     wikiDocs: "Wiki / Technical Docs",
     externalLinkHint: "Opens in a new tab",
+    copyLink: "Copy Link",
+    linkCopied: "Link copied",
+    copyFailed: "Could not copy link",
   },
 } as const;

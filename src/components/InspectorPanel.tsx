@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Crosshair,
   GitCompare,
+  Link2,
   Sparkles,
   X,
 } from "lucide-react";
@@ -55,6 +56,7 @@ interface InspectorPanelProps {
   onExploreRoot: (rootAr: string) => void;
   onFocusNode: (id: string) => void;
   onConnectFrom: (id: string) => void;
+  onCopyLink: () => void;
   onClose: () => void;
 }
 
@@ -92,6 +94,7 @@ export default function InspectorPanel({
   onExploreRoot,
   onFocusNode,
   onConnectFrom,
+  onCopyLink,
   onClose,
 }: InspectorPanelProps) {
   const t = TEXTS[locale];
@@ -236,14 +239,25 @@ export default function InspectorPanel({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-          aria-label="Close inspector"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            onClick={onCopyLink}
+            title={t.copyLink}
+            aria-label={t.copyLink}
+            className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-amber-200"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            aria-label="Close inspector"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {/* Action bar */}

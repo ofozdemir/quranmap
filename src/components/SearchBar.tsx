@@ -23,6 +23,7 @@ interface SearchBarProps {
   locale: Locale;
   onSelect: (nodeId: string) => void;
   onRunSmartQuery: (result: SmartQueryResult) => void;
+  onClearHighlight: () => void;
 }
 
 const SMART_EXAMPLES_TR = [
@@ -53,6 +54,7 @@ export default function SearchBar({
   locale,
   onSelect,
   onRunSmartQuery,
+  onClearHighlight,
 }: SearchBarProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -151,7 +153,9 @@ export default function SearchBar({
             onRequestHadithSearch();
           }}
           onChange={(e) => {
-            setQuery(e.target.value);
+            const next = e.target.value;
+            setQuery(next);
+            if (next === "") onClearHighlight();
             setOpen(true);
             onRequestHadithSearch();
           }}
@@ -163,6 +167,7 @@ export default function SearchBar({
             type="button"
             onClick={() => {
               setQuery("");
+              onClearHighlight();
               inputRef.current?.focus();
             }}
             className="rounded-md p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"

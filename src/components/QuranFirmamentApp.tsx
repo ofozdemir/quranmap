@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  Check,
   CircleHelp,
   Compass,
   ExternalLink,
@@ -75,6 +76,54 @@ import NodeMarker from "./NodeMarker";
 import GuideModal from "./GuideModal";
 
 const HELP_SEEN_STORAGE_KEY = "quran_firmament_help_seen";
+
+function encodeQueryValue(value: string): string {
+  // Keep node ids readable in the address bar (`?node=a:2:255`).
+  return encodeURIComponent(value).replace(/%3A/gi, ":");
+}
+
+function buildQueryString(entries: [string, string][]): string {
+  if (entries.length === 0) return "";
+  return `?${entries
+    .map(([key, value]) => `${key}=${encodeQueryValue(value)}`)
+    .join("&")}`;
+}
+
+function parsePathModeParam(raw: string | null): ConnectPathMode {
+  if (!raw) return "concise";
+  const normalized = raw.trim().toLowerCase();
+  return normalized === "rich" ||
+    normalized === "verse-rich" ||
+    normalized === "verserich"
+    ? "verse-rich"
+    : "concise";
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the legacy execCommand path.
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const ALL_NODE_TYPES: NodeType[] = [
   "ayah",
@@ -155,6 +204,7 @@ export default function QuranFirmamentApp() {
   const [pendingTrace, setPendingTrace] = useState<{
     from: string;
     to: string;
+    mode?: ConnectPathMode;
   } | null>(null);
   const [queryHighlight, setQueryHighlight] = useState<{
     title: string;
@@ -171,6 +221,11 @@ export default function QuranFirmamentApp() {
   // Phase 26 — in-app Guide & Methodology modal + first-visit pulse hint.
   const [guideOpen, setGuideOpen] = useState(false);
   const [helpSeen, setHelpSeen] = useState(true);
+
+  // Phase 28 — shareable URL sync + clipboard toast.
+  const [urlReady, setUrlReady] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const t = TEXTS[locale];
   const guideUi = GUIDE_CONTENT[locale].ui;
@@ -635,12 +690,17 @@ export default function QuranFirmamentApp() {
   // active, then traces it once state has settled so evidence ayahs and
   // supplementary hadiths are always included.
   const handleConnectJourney = useCallback(
-    (from: string, to: string) => {
+    (from: string, to: string, modeOverride?: ConnectPathMode) => {
       if (journeyActive) leaveJourneyState();
       setQueryHighlight(null);
+      // Always overwrite both endpoints with the route's exact nodes so a
+      // previously picked target can never linger next to a sample route.
       setFromId(from);
       setToId(to);
+      if (modeOverride) setPathMode(modeOverride);
       setLeftDrawer("connect");
+      setPathSteps(null);
+      setPathNotFound(false);
       const requiredLayers: ProvenanceLayer[] = [
         "narrative",
         "thematic",
@@ -651,7 +711,7 @@ export default function QuranFirmamentApp() {
       );
       const hadithTypeOff = !visibleTypes.has("hadith");
       if (!missingLayer && !hadithTypeOff) {
-        handleTracePath(from, to);
+        handleTracePath(from, to, modeOverride);
         return;
       }
       setActiveLayers((prev) => {
@@ -662,7 +722,7 @@ export default function QuranFirmamentApp() {
       setVisibleTypes((prev) =>
         prev.has("hadith") ? prev : new Set(prev).add("hadith")
       );
-      setPendingTrace({ from, to });
+      setPendingTrace({ from, to, mode: modeOverride });
     },
     [activeLayers, visibleTypes, handleTracePath, journeyActive, leaveJourneyState]
   );
@@ -727,10 +787,161 @@ export default function QuranFirmamentApp() {
       activeLayers.has("hadith") &&
       visibleTypes.has("hadith");
     if (!layersReady) return;
-    const { from, to } = pendingTrace;
+    const { from, to, mode } = pendingTrace;
     setPendingTrace(null);
-    handleTracePath(from, to);
+    handleTracePath(from, to, mode);
   }, [pendingTrace, activeLayers, visibleTypes, handleTracePath]);
+
+  // Phase 28 — hydrate deep links (?node=, ?from=&to=&mode=, ?journey=) once
+  // the merged graph is ready. URL syncing stays paused until this completes.
+  useEffect(() => {
+    if (!graph || urlReady) return;
+    const params = new URLSearchParams(window.location.search);
+    const nodeParam = params.get("node");
+    const fromParam = params.get("from");
+    const toParam = params.get("to");
+    const modeParam = parsePathModeParam(params.get("mode"));
+    const journeyParam = params.get("journey")?.trim() ?? "";
+
+    if (journeyParam) {
+      const journeyKey = journeyParam.toLowerCase();
+      const isSiret =
+        journeyKey === "siret" ||
+        journeyKey === "siret_yolu" ||
+        journeyParam === SIRET_JOURNEY.id;
+      if (isSiret) {
+        if (siretSteps.length === 0) return;
+        openSiretJourney();
+        setUrlReady(true);
+        return;
+      }
+      const sampleJourney =
+        graph.journeys.find((j) => j.id === journeyParam) ?? null;
+      if (
+        sampleJourney &&
+        nodesById.has(sampleJourney.from) &&
+        nodesById.has(sampleJourney.to)
+      ) {
+        handleConnectJourney(sampleJourney.from, sampleJourney.to, modeParam);
+        setUrlReady(true);
+        return;
+      }
+    }
+
+    if (
+      fromParam &&
+      toParam &&
+      nodesById.has(fromParam) &&
+      nodesById.has(toParam)
+    ) {
+      handleConnectJourney(fromParam, toParam, modeParam);
+      setUrlReady(true);
+      return;
+    }
+
+    if (nodeParam && nodesById.has(nodeParam)) {
+      handleSelectNode(nodeParam);
+      setUrlReady(true);
+      return;
+    }
+
+    setUrlReady(true);
+  }, [
+    graph,
+    nodesById,
+    siretSteps.length,
+    urlReady,
+    openSiretJourney,
+    handleConnectJourney,
+    handleSelectNode,
+  ]);
+
+  // Phase 28 — keep the address bar in sync without adding history entries or
+  // reloading: ?node=, ?from=&to=&mode=, or ?journey=siret.
+  useEffect(() => {
+    if (!urlReady) return;
+    const entries: [string, string][] = [];
+    if (journeyActive) {
+      entries.push(["journey", "siret"]);
+    } else if (pathSteps && fromId && toId) {
+      entries.push(["from", fromId], ["to", toId]);
+      entries.push(["mode", pathMode === "verse-rich" ? "rich" : "concise"]);
+    } else if (selectedNodeId) {
+      entries.push(["node", selectedNodeId]);
+    }
+    const nextSearch = buildQueryString(entries);
+    const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [
+    urlReady,
+    journeyActive,
+    pathSteps,
+    fromId,
+    toId,
+    pathMode,
+    selectedNodeId,
+  ]);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    },
+    []
+  );
+
+  const buildShareUrl = useCallback((entries: [string, string][]) => {
+    const qs = buildQueryString(entries);
+    return `${window.location.origin}${window.location.pathname}${qs}${window.location.hash}`;
+  }, []);
+
+  const handleClearSearchHighlight = useCallback(() => {
+    setQueryHighlight(null);
+  }, []);
+
+  const handleCopyNodeLink = useCallback(async () => {
+    if (!selectedNodeId) return;
+    const ok = await copyToClipboard(
+      buildShareUrl([["node", selectedNodeId]])
+    );
+    showToast(ok ? t.linkCopied : t.copyFailed);
+  }, [selectedNodeId, buildShareUrl, showToast, t.linkCopied, t.copyFailed]);
+
+  const handleCopyConnectLink = useCallback(async () => {
+    const entries: [string, string][] = [];
+    if (fromId && toId) {
+      entries.push(["from", fromId], ["to", toId]);
+      entries.push(["mode", pathMode === "verse-rich" ? "rich" : "concise"]);
+    } else if (selectedNodeId) {
+      entries.push(["node", selectedNodeId]);
+    }
+    const ok = await copyToClipboard(buildShareUrl(entries));
+    showToast(ok ? t.linkCopied : t.copyFailed);
+  }, [
+    fromId,
+    toId,
+    pathMode,
+    selectedNodeId,
+    buildShareUrl,
+    showToast,
+    t.linkCopied,
+    t.copyFailed,
+  ]);
 
   const rootVerseIndex = useMemo(() => {
     if (!verses) return null;
@@ -982,6 +1193,16 @@ export default function QuranFirmamentApp() {
         onSelectNode={handleSelectNode}
       />
 
+      {/* Phase 28 — copy-link confirmation toast */}
+      {toast && (
+        <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-emerald-300/45 bg-slate-950/92 px-3.5 py-1.5 text-xs font-medium text-emerald-100 shadow-[0_0_20px_rgba(52,211,153,0.2)] backdrop-blur-xl">
+          <span className="flex items-center gap-1.5">
+            <Check className="h-3.5 w-3.5 text-emerald-300" />
+            <span>{toast}</span>
+          </span>
+        </div>
+      )}
+
       {/* Top Navigation & Omni-Search HUD */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
         {/* Brand & Stats */}
@@ -1017,6 +1238,7 @@ export default function QuranFirmamentApp() {
             locale={locale}
             onSelect={(id) => handleSelectNode(id)}
             onRunSmartQuery={handleRunSmartQuery}
+            onClearHighlight={handleClearSearchHighlight}
           />
         </div>
 
@@ -1155,6 +1377,8 @@ export default function QuranFirmamentApp() {
             onChangeTo={setToId}
             onChangePathMode={handlePathModeChange}
             onTracePath={handleTracePath}
+            onRunJourney={handleConnectJourney}
+            onCopyLink={handleCopyConnectLink}
             onClearPath={() => {
               setPathSteps(null);
               setPathNotFound(false);
@@ -1203,6 +1427,7 @@ export default function QuranFirmamentApp() {
               setFromId(id);
               setLeftDrawer("connect");
             }}
+            onCopyLink={handleCopyNodeLink}
             onClose={() => handleSelectNode(null)}
           />
         </aside>
