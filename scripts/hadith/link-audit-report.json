@@ -11,17 +11,17 @@
       "sha256": "d4e9ade357a65baf80b08e44cd3f50e795fd882191d6aa33ec7face6c578d378",
       "note": "Book 65 (Kitab al-Tafsir) chapter (bab) headings only; Arabic and English headings are retained verbatim for deterministic contextual link audits. Heading text is attributed to the source dataset and ultimately sunnah.com."
     },
-    "hadithCount": 2409,
+    "hadithCount": 3661,
     "curatedSeedCount": 15,
-    "automatedCount": 2394,
-    "automatedAyahEdgeCount": 902,
+    "automatedCount": 3646,
+    "automatedAyahEdgeCount": 1008,
     "automatedAsbabNuzulCount": 0
   },
   "summary": {
     "verificationCounts": {
       "curated": 13,
-      "cross_verified": 794,
-      "machine_linked": 108
+      "cross_verified": 885,
+      "machine_linked": 123
     },
     "byBook": {
       "1": {
@@ -38,6 +38,11 @@
         "curated": 0,
         "cross_verified": 7,
         "machine_linked": 9
+      },
+      "4": {
+        "curated": 0,
+        "cross_verified": 4,
+        "machine_linked": 0
       },
       "8": {
         "curated": 4,
@@ -59,10 +64,20 @@
         "cross_verified": 2,
         "machine_linked": 1
       },
+      "56": {
+        "curated": 0,
+        "cross_verified": 5,
+        "machine_linked": 5
+      },
       "60": {
         "curated": 0,
         "cross_verified": 39,
         "machine_linked": 13
+      },
+      "64": {
+        "curated": 0,
+        "cross_verified": 55,
+        "machine_linked": 8
       },
       "65": {
         "curated": 7,
@@ -73,6 +88,16 @@
         "curated": 0,
         "cross_verified": 18,
         "machine_linked": 6
+      },
+      "67": {
+        "curated": 0,
+        "cross_verified": 20,
+        "machine_linked": 0
+      },
+      "76": {
+        "curated": 0,
+        "cross_verified": 0,
+        "machine_linked": 1
       },
       "78": {
         "curated": 0,
@@ -94,6 +119,11 @@
         "cross_verified": 3,
         "machine_linked": 1
       },
+      "93": {
+        "curated": 0,
+        "cross_verified": 7,
+        "machine_linked": 1
+      },
       "96": {
         "curated": 0,
         "cross_verified": 10,
@@ -113,8 +143,8 @@
       },
       "confirms": {
         "curated": 0,
-        "cross_verified": 176,
-        "machine_linked": 56
+        "cross_verified": 267,
+        "machine_linked": 71
       },
       "explains": {
         "curated": 0,
@@ -370,15 +400,15 @@
     ]
   },
   "crossVerification": {
-    "checked": 794,
-    "passed": 794,
+    "checked": 885,
+    "passed": 885,
     "failed": 0,
-    "explicitOrHeadingMatches": 789,
+    "explicitOrHeadingMatches": 880,
     "semanticFallbackMatches": 5,
     "matchedEditionCounts": {
       "ar": 182,
-      "en": 677,
-      "tr": 265
+      "en": 750,
+      "tr": 314
     },
     "legacyOrSemanticMatches": [
       {

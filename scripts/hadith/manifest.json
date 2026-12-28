@@ -80,7 +80,7 @@
     "script": "scripts/ingest_bukhari_books.py",
     "booksDir": "scripts/hadith/books",
     "rawCacheDir": "scripts/raw/hadith",
-    "wave": 3,
+    "wave": 4,
     "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784",
     "waves": [
       {
@@ -97,6 +97,11 @@
         "wave": 3,
         "label": "Theology, ethics and supplication books (Virtues of the Qur'an, Adab, Da'awat, Fitan, I'tisam, Tawhid)",
         "books": [66, 78, 80, 92, 96, 97]
+      },
+      {
+        "wave": 4,
+        "label": "Ethics, family, charity and history books (Ablutions, Jihad, Maghazi, Marriage, Medicine, Judgments)",
+        "books": [4, 56, 64, 67, 76, 93]
       }
     ],
     "books": [
@@ -115,7 +120,13 @@
       { "bookNo": 80, "slug": "invocations", "file": "80-invocations.json" },
       { "bookNo": 92, "slug": "afflictions", "file": "92-afflictions.json" },
       { "bookNo": 96, "slug": "holding-fast-to-the-quran-and-sunnah", "file": "96-holding-fast-to-the-quran-and-sunnah.json" },
-      { "bookNo": 97, "slug": "tawhid", "file": "97-tawhid.json" }
+      { "bookNo": 97, "slug": "tawhid", "file": "97-tawhid.json" },
+      { "bookNo": 4, "slug": "ablutions", "file": "04-ablutions.json" },
+      { "bookNo": 56, "slug": "jihad", "file": "56-jihad.json" },
+      { "bookNo": 64, "slug": "maghazi", "file": "64-maghazi.json" },
+      { "bookNo": 67, "slug": "marriage", "file": "67-marriage.json" },
+      { "bookNo": 76, "slug": "medicine", "file": "76-medicine.json" },
+      { "bookNo": 93, "slug": "judgments", "file": "93-judgments.json" }
     ],
     "numberingPolicy": "Only integer API hadith numbers in the pinned editions are ingested (suffixed variants such as 402.2 are excluded). bookNo, hadithNo and inBookNo are preserved exactly.",
     "verificationPolicy": {

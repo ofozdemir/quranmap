@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic, idempotent Sahih al-Bukhari book ingestion (Waves 1, 2 & 3).
+Deterministic, idempotent Sahih al-Bukhari book ingestion (Waves 1, 2, 3 & 4).
 
 Reads the pinned Fawaz Ahmed Hadith API editions (Arabic / Turkish / English)
 at the commit recorded in scripts/hadith/manifest.json and emits normalized,
@@ -29,6 +29,14 @@ Wave 3 books (theology, ethics & supplication):
   92  Kitab al-Fitan                       (92-afflictions.json)
   96  Kitab al-I'tisam bil-Kitab was-Sunnah (96-holding-fast-to-the-quran-and-sunnah.json)
   97  Kitab at-Tawhid                      (97-tawhid.json)
+
+Wave 4 books (ethics, family, charity & history):
+   4  Kitab al-Wudu                       (04-ablutions.json)
+  56  Kitab al-Jihad was-Siyar            (56-jihad.json)
+  64  Kitab al-Maghazi                    (64-maghazi.json)
+  67  Kitab an-Nikah                      (67-marriage.json)
+  76  Kitab at-Tibb                       (76-medicine.json)
+  93  Kitab al-Ahkam                      (93-judgments.json)
 
 Policies:
 - Exact API / Dar-us-Salam numbering (`bookNo`, `hadithNo`, `inBookNo`) is kept.
@@ -179,11 +187,42 @@ BOOK_CONFIG: dict[int, dict[str, str]] = {
         "bookNameTr": "Tevhid Kitabı",
         "bookNameEn": "Book of Tawhid (Kitab at-Tawhid)",
     },
+    4: {
+        "slug": "ablutions",
+        "bookNameTr": "Abdest Kitabı",
+        "bookNameEn": "Book of Ablutions (Kitab al-Wudu)",
+    },
+    56: {
+        "slug": "jihad",
+        "bookNameTr": "Cihat ve Siyer Kitabı",
+        "bookNameEn": "Book of Jihad and Siyar (Kitab al-Jihad was-Siyar)",
+    },
+    64: {
+        "slug": "maghazi",
+        "bookNameTr": "Meğâzî Kitabı",
+        "bookNameEn": "Book of Military Expeditions (Kitab al-Maghazi)",
+    },
+    67: {
+        "slug": "marriage",
+        "bookNameTr": "Nikâh Kitabı",
+        "bookNameEn": "Book of Marriage (Kitab an-Nikah)",
+    },
+    76: {
+        "slug": "medicine",
+        "bookNameTr": "Tıp Kitabı",
+        "bookNameEn": "Book of Medicine (Kitab at-Tibb)",
+    },
+    93: {
+        "slug": "judgments",
+        "bookNameTr": "Ahkâm Kitabı",
+        "bookNameEn": "Book of Judgments (Kitab al-Ahkam)",
+    },
 }
 
 WAVE1_BOOKS = {1, 2, 3, 8, 65}
 WAVE2_BOOKS = {24, 25, 30, 60, 81}
 WAVE3_BOOKS = {66, 78, 80, 92, 96, 97}
+WAVE4_BOOKS = {4, 56, 64, 67, 76, 93}
 
 # Conservative, unambiguous prophet-name forms used only for Book 60
 # (Kitab al-Anbiya) -> existing Quran `person` node `related_concept` links.
@@ -2530,12 +2569,16 @@ def ingest(args: argparse.Namespace) -> int:
     book_results: dict[int, dict] = {}
 
     # Process the already-published Wave 1–2 books first in their original
-    # sorted order, then Wave 3. Narrator definitions for Wave 1–2 are
-    # snapshotted before Wave 3 starts so new books can never mutate the
+    # sorted order, then Wave 3, then Wave 4. Narrator definitions are
+    # snapshotted after each earlier wave so later books can never mutate the
     # byte-for-byte output of earlier waves.
-    existing_books = sorted(WAVE1_BOOKS | WAVE2_BOOKS)
-    ordered_books = existing_books + sorted(WAVE3_BOOKS)
+    wave12_books = sorted(WAVE1_BOOKS | WAVE2_BOOKS)
+    wave3_books = sorted(WAVE3_BOOKS)
+    wave4_books = sorted(WAVE4_BOOKS)
+    existing_books = wave12_books
+    ordered_books = wave12_books + wave3_books + wave4_books
     existing_narrator_snapshot: dict[str, dict] | None = None
+    wave3_narrator_snapshot: dict[str, dict] | None = None
 
     for book_idx, book_no in enumerate(ordered_books):
         cfg = BOOK_CONFIG[book_no]
@@ -2727,7 +2770,15 @@ def ingest(args: argparse.Namespace) -> int:
                 if len(raw_turkish) < 40
                 else ""
             )
-            wave = 1 if book_no in WAVE1_BOOKS else 2 if book_no in WAVE2_BOOKS else 3
+            wave = (
+                1
+                if book_no in WAVE1_BOOKS
+                else 2
+                if book_no in WAVE2_BOOKS
+                else 3
+                if book_no in WAVE3_BOOKS
+                else 4
+            )
             source_edits = [
                 f"Automated Wave {wave} ingestion from Fawaz Ahmed Hadith API (The Unlicense), commit "
                 + commit[:7]
@@ -2806,8 +2857,10 @@ def ingest(args: argparse.Namespace) -> int:
             "hadiths": hadiths_out,
             "used_ids": used_ids,
         }
-        if book_idx + 1 == len(existing_books):
+        if book_idx + 1 == len(wave12_books):
             existing_narrator_snapshot = copy.deepcopy(all_auto_narrators)
+        if book_idx + 1 == len(wave12_books) + len(wave3_books):
+            wave3_narrator_snapshot = copy.deepcopy(all_auto_narrators)
 
     # Write self-contained book files after all books are processed so shared
     # auto-narrator definitions carry every observed Arabic match form.
@@ -2816,11 +2869,12 @@ def ingest(args: argparse.Namespace) -> int:
         cfg = result["cfg"]
         hadiths_out = result["hadiths"]
         used_ids = result["used_ids"]
-        narrator_source = (
-            existing_narrator_snapshot
-            if book_no in existing_books and existing_narrator_snapshot is not None
-            else all_auto_narrators
-        )
+        if book_no in wave12_books and existing_narrator_snapshot is not None:
+            narrator_source = existing_narrator_snapshot
+        elif book_no in wave3_books and wave3_narrator_snapshot is not None:
+            narrator_source = wave3_narrator_snapshot
+        else:
+            narrator_source = all_auto_narrators
         narrator_list = [
             narrator_source[nid]
             for nid in sorted(used_ids)
@@ -2857,7 +2911,7 @@ def ingest(args: argparse.Namespace) -> int:
 
     stats["auto_narrators"] = len(all_auto_narrators)
     print("Ingestion summary:")
-    print(f"  rows ingested (integer ids in configured Wave 1-3 books): {stats['rows']}")
+    print(f"  rows ingested (integer ids in configured Wave 1-4 books): {stats['rows']}")
     print(f"  rows with Quran links: {stats['hadiths_with_links']} / {stats['rows']}")
     print(f"  links: {stats['links']} (cross_verified: {stats['explicit_links']}, machine_linked: {stats['heuristic_links']})")
     print(
@@ -2882,7 +2936,7 @@ def ingest(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Ingest Sahih al-Bukhari Wave 1-3 books from the pinned API editions.")
+    parser = argparse.ArgumentParser(description="Ingest Sahih al-Bukhari Wave 1-4 books from the pinned API editions.")
     parser.add_argument("--force-download", action="store_true", help="Re-download the pinned editions even if cached.")
     parser.add_argument("--offline", action="store_true", help="Use cached raw editions only; fail if missing.")
     args = parser.parse_args()
