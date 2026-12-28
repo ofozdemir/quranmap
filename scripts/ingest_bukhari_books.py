@@ -72,10 +72,31 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "scripts" / "hadith" / "manifest.json"
+CHAPTERS_PATH = ROOT / "scripts" / "hadith" / "chapters.json"
 OUT_DIR = ROOT / "scripts" / "hadith" / "books"
 RAW_DIR = ROOT / "scripts" / "raw" / "hadith"
 VERSES_PATH = ROOT / "public" / "data" / "quran-verses.json"
 BASE_GRAPH_PATH = ROOT / "public" / "data" / "firmament-graph.json"
+
+# Phase 18 safe refinement thresholds/constants.
+SAFE_MIN_QUOTE_TOKENS = 4
+SHINGLE_SIZE = 6
+EN_CORROB_STOP = set(
+    "a an the and or but if then so of to in on at by for from with as into upon about against "
+    "is are was were be been being am do does did have has had will would shall should may might can could "
+    "this that these those it its he she they them their his her him we us our you your i me my "
+    "not no nor all any some every each other another such than too very only just also there here "
+    "when what which who whom whose why how where while until till because though although "
+    "said say says saying narrated messenger prophet allah lord god o"
+    .split()
+)
+TR_CORROB_STOP = set(
+    "ve bir bu da de ki için ile olan olarak allah resulullah resulü resulü neb i nebi nebi peygamber "
+    "dedi dedi ki şöyle buyurdu rivayet edilmiştir nakledilmiştir hadis hadisi ne de mi mı mu mü ise ancak "
+    "daha çok en gibi kadar sonra önce ona onu onun ben sen biz siz onlar var yok olur oldu olduğu ey ya "
+    "diye ise hem ama fakat veya ya da karşı göre üzere"
+    .split()
+)
 
 BOOK_CONFIG: dict[int, dict[str, str]] = {
     1: {
@@ -1488,6 +1509,404 @@ class VerseMatcher:
         return found
 
 
+def load_chapters() -> dict:
+    """Load pinned Book 65 chapter (bab) headings used by the Phase 18 audit."""
+    if not CHAPTERS_PATH.exists():
+        raise IngestError(f"missing chapter heading dataset: {CHAPTERS_PATH}")
+    data = load_json(CHAPTERS_PATH)
+    headings = data.get("headings")
+    if not isinstance(headings, dict):
+        raise IngestError("chapters.json must contain a headings object")
+    return data
+
+
+def extract_heading_refs_en(text: str, matcher: VerseMatcher) -> set[str]:
+    """
+    Extract explicit surah:ayah references from an English chapter heading/text.
+
+    Handles "(V.2:31)", "(V. 2:31)", "V.93:1-3", "(V.54:1,2)" and "(63:7)" forms.
+    """
+    refs: set[str] = set()
+    if not text:
+        return refs
+    pattern = re.compile(
+        r"(?<![\d:])(?:V\s*\.?\s*)?(\d{1,3})\s*[:.]\s*(\d{1,3})"
+    )
+    for m in pattern.finditer(text):
+        surah = int(m.group(1))
+        ayah = int(m.group(2))
+        if not (1 <= surah <= 114):
+            continue
+        targets = [ayah]
+        last_ayah = ayah
+        pos = m.end()
+        while pos < len(text):
+            piece = re.match(
+                r"\s*([-–,])\s*(\d{1,3})(?!\s*[:.])", text[pos : pos + 32]
+            )
+            if not piece:
+                break
+            sep = piece.group(1)
+            num = int(piece.group(2))
+            if sep == ",":
+                targets.append(num)
+                last_ayah = num
+            else:
+                if num >= last_ayah and num - last_ayah <= MAX_RANGE_EXPANSION:
+                    targets.extend(range(last_ayah + 1, num + 1))
+                    last_ayah = num
+            pos += piece.end()
+        for target_ayah in targets:
+            if matcher.valid_ayah(surah, target_ayah):
+                refs.add(f"{surah}:{target_ayah}")
+    return refs
+
+
+def extract_heading_quotes_ar(
+    ar_text: str, matcher: VerseMatcher, base_nodes: dict[str, dict]
+) -> set[str]:
+    """Resolve Arabic Qur'anic quotations in a chapter (bab) heading to verse keys."""
+    refs: set[str] = set()
+    if not ar_text:
+        return refs
+    for m in re.finditer(r"\{([^{}]+)\}", ar_text):
+        for part in re.split(r"\s*\*\s*", m.group(1)):
+            for key in matcher.match_quote(part):
+                if f"a:{key}" in base_nodes:
+                    refs.add(key)
+    return refs
+
+
+def resolve_heading_context(
+    ar_text: str,
+    en_text: str,
+    matcher: VerseMatcher,
+    base_nodes: dict[str, dict],
+) -> dict:
+    """
+    Resolve a chapter heading to an unambiguous verse context.
+
+    Rules:
+    - Explicit English surah:ayah references are authoritative.
+    - Arabic quotation matches are corroborating evidence.
+    - If both are present, use their intersection; an empty intersection is
+      reported as a conflict and yields no automatic recovery context.
+    - If only one source resolves, use it (only when non-empty).
+    """
+    en_refs = extract_heading_refs_en(en_text, matcher)
+    ar_quotes = extract_heading_quotes_ar(ar_text, matcher, base_nodes)
+    if en_refs and ar_quotes:
+        inter = en_refs & ar_quotes
+        if inter:
+            targets = inter
+            mode = "intersection"
+        else:
+            targets = set()
+            mode = "conflict"
+    elif en_refs:
+        targets = en_refs
+        mode = "en_only"
+    elif ar_quotes:
+        targets = ar_quotes
+        mode = "ar_only"
+    else:
+        targets = set()
+        mode = "none"
+    return {
+        "enRefs": sorted(en_refs),
+        "arQuotes": sorted(ar_quotes),
+        "targets": sorted(targets),
+        "mode": mode,
+    }
+
+
+def _corrob_tokens_en(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z]+", (text or "").lower()) if len(t) >= 2} - EN_CORROB_STOP
+
+
+def _corrob_tokens_tr(text: str) -> set[str]:
+    s = (text or "").lower().replace("\u0307", "")
+    s = s.translate(LATIN_FOLD)
+    return {t for t in re.findall(r"[a-z]+", s) if len(t) >= 2} - TR_CORROB_STOP
+
+
+def translation_corroboration(
+    hadith: dict,
+    target_key: str,
+    verses: dict[str, dict],
+) -> dict:
+    """Measure whether TR/EN translations contain meaningful words from the target verse."""
+    verse = verses.get(target_key, {})
+    ven = _corrob_tokens_en(verse.get("en", ""))
+    vtr = _corrob_tokens_tr(verse.get("tr", ""))
+    hen = _corrob_tokens_en(hadith.get("englishText", ""))
+    htr = _corrob_tokens_tr(hadith.get("turkishText", ""))
+    ov_en = sorted(ven & hen)
+    ov_tr = sorted(vtr & htr)
+    return {
+        "corroborated": bool(ov_en or ov_tr),
+        "enOverlap": ov_en,
+        "trOverlap": ov_tr,
+        "enScore": len(ov_en),
+        "trScore": len(ov_tr),
+    }
+
+
+def machine_link_match_info(
+    arabic_text: str,
+    chapter_heading: str,
+    target_key: str,
+    matcher: VerseMatcher,
+) -> list[dict]:
+    """
+    Reproduce the heuristic Arabic match and return the exact spans for a target.
+
+    This mirrors VerseMatcher.extract_heuristic (brace quotations + unique
+    6-word shingles) so the audit and refinement pass can measure match length
+    and duplicate-rule provenance deterministically.
+    """
+    matches: dict[tuple[str, str, str], dict] = {}
+    verse_norm = matcher.normalized.get(target_key, "")
+    sources = [("arabic", arabic_text or "")]
+    if chapter_heading:
+        sources.append(("chapterHeading", chapter_heading))
+    for source_name, text in sources:
+        if not text:
+            continue
+        quotes: list[str] = []
+        for m in re.finditer(r"\{([^{}]+)\}", text):
+            quotes.append(m.group(1))
+        for m in re.finditer(r"﴿([^﴿﴾]+)﴾", text):
+            quotes.append(m.group(1))
+        for quote in quotes:
+            for part in re.split(r"\s*\*\s*", quote):
+                if target_key not in matcher.match_quote(part):
+                    continue
+                qnorm = normalize_ar_for_match(part)
+                qtokens = qnorm.split()
+                vtokens = verse_norm.split()
+                if qnorm == verse_norm:
+                    kind = "quote_exact"
+                    span = qtokens
+                elif qnorm and qnorm in verse_norm:
+                    kind = "quote_in_verse"
+                    span = qtokens
+                elif verse_norm and verse_norm in qnorm:
+                    kind = "verse_in_quote"
+                    span = vtokens
+                else:
+                    kind = "quote_match"
+                    span = qtokens
+                key = ("quote", kind, " ".join(span))
+                matches.setdefault(key, {
+                    "source": "quote",
+                    "matchKind": kind,
+                    "span": list(span),
+                    "spanText": " ".join(span),
+                    "tokenCount": len(span),
+                    "textSource": source_name,
+                })
+        norm_tokens = normalize_ar_for_match(text).split()
+        if len(norm_tokens) >= SHINGLE_SIZE:
+            for i in range(len(norm_tokens) - SHINGLE_SIZE + 1):
+                shingle = tuple(norm_tokens[i : i + SHINGLE_SIZE])
+                if matcher.shingle_to_verse.get(shingle) != target_key:
+                    continue
+                key = ("shingle", "shingle6", " ".join(shingle))
+                matches.setdefault(key, {
+                    "source": "shingle",
+                    "matchKind": "shingle6",
+                    "span": list(shingle),
+                    "spanText": " ".join(shingle),
+                    "tokenCount": SHINGLE_SIZE,
+                    "textSource": source_name,
+                })
+    return sorted(matches.values(), key=lambda m: (m["source"], m["tokenCount"], m["spanText"]))
+
+
+def _link_sort_key(link: dict) -> tuple[int, int]:
+    target = str(link.get("target", ""))
+    parts = target.split(":")
+    if target.startswith("a:") and len(parts) == 3:
+        try:
+            return (int(parts[1]), int(parts[2]))
+        except ValueError:
+            pass
+    return (999, 999)
+
+
+def refine_automated_links(
+    hadith: dict,
+    links: list[dict],
+    heading_info: dict | None,
+    matcher: VerseMatcher,
+    base_nodes: dict[str, dict],
+    verses: dict[str, dict],
+) -> tuple[list[dict], dict]:
+    """
+    Phase 18 safe refinement for one automated hadith:
+
+    1. Upgrade existing machine_linked links confirmed by an explicit
+       surah:ayah reference in the TR/EN text or chapter heading.
+    2. Prune short/generic Arabic quote matches (< SAFE_MIN_QUOTE_TOKENS) that
+       lack TR/EN translation corroboration.
+    3. For Book 65 (Tafsir), recover missed links solely from an unambiguous
+       chapter-heading (bab) verse context, always as cross_verified.
+
+    Curated seed records never pass through this function.
+    """
+    result = [dict(link) for link in links]
+    upgrades: list[dict] = []
+    pruned: list[dict] = []
+    recovered: list[dict] = []
+
+    arabic = str(hadith.get("arabicText", ""))
+    turkish = str(hadith.get("turkishText", ""))
+    english = str(hadith.get("englishText", ""))
+    chapter_heading = str(hadith.get("chapterHeading", ""))
+
+    # Explicit TR/EN text citations (and existing embedded chapter headings).
+    confirm_sources: dict[str, set[str]] = defaultdict(set)
+    for key in matcher.extract_explicit(english):
+        confirm_sources[key].add("en_text")
+    for key in extract_heading_refs_en(english, matcher):
+        confirm_sources[key].add("en_text")
+    for key in matcher.extract_explicit(turkish, is_turkish=True):
+        confirm_sources[key].add("tr_text")
+    for key in extract_heading_refs_en(turkish, matcher):
+        confirm_sources[key].add("tr_text")
+    if chapter_heading:
+        for key in matcher.extract_explicit(chapter_heading):
+            confirm_sources[key].add("chapter_heading")
+        for key in matcher.extract_explicit(chapter_heading, is_turkish=True):
+            confirm_sources[key].add("chapter_heading")
+        for key in extract_heading_refs_en(chapter_heading, matcher):
+            confirm_sources[key].add("chapter_heading")
+
+    heading_ctx = None
+    if heading_info and int(hadith.get("bookNo", 0)) == 65:
+        heading_ctx = resolve_heading_context(
+            str(heading_info.get("ar", "")),
+            str(heading_info.get("en", "")),
+            matcher,
+            base_nodes,
+        )
+        for key in heading_ctx["enRefs"]:
+            confirm_sources[key].add("en_chapter_heading")
+
+    # ── 1. Upgrade verified machine links ──────────────────────────────────
+    for link in result:
+        if link.get("verificationStatus") != "machine_linked":
+            continue
+        target = str(link.get("target", ""))
+        if not target.startswith("a:"):
+            continue
+        key = target[2:]
+        sources = sorted(confirm_sources.get(key, ()))
+        if not sources:
+            continue
+        link["verificationStatus"] = "cross_verified"
+        if "en_chapter_heading" in sources:
+            note_tr = (
+                f"Otomatik Arapça eşleşme, İngilizce bâb (chapter) başlığındaki açık "
+                f"Kur'an atfıyla ({key}) doğrulandığı için çapraz doğrulandı."
+            )
+            note_en = (
+                f"Automated Arabic match promoted to cross-verified because the English "
+                f"chapter (bab) heading explicitly cites {key}."
+            )
+        else:
+            src_tr = "Türkçe/İngilizce kaynak metnindeki"
+            src_en = "the Turkish/English source text's"
+            note_tr = (
+                f"Otomatik Arapça eşleşme, {src_tr} açık Kur'an atfıyla ({key}) "
+                f"doğrulandığı için çapraz doğrulandı."
+            )
+            note_en = (
+                f"Automated Arabic match promoted to cross-verified because {src_en} "
+                f"explicit citation names {key}."
+            )
+        link["noteTr"] = note_tr
+        link["noteEn"] = note_en
+        upgrades.append({"target": target, "sources": sources})
+
+    # ── 2. Prune short / generic false positives ───────────────────────────
+    kept: list[dict] = []
+    for link in result:
+        if link.get("verificationStatus") != "machine_linked":
+            kept.append(link)
+            continue
+        target = str(link.get("target", ""))
+        if not target.startswith("a:"):
+            kept.append(link)
+            continue
+        key = target[2:]
+        details = machine_link_match_info(arabic, chapter_heading, key, matcher)
+        min_tokens = min((d["tokenCount"] for d in details), default=0)
+        corroboration = translation_corroboration(hadith, key, verses)
+        short_and_uncorroborated = (
+            min_tokens < SAFE_MIN_QUOTE_TOKENS
+            and not corroboration["corroborated"]
+        )
+        if short_and_uncorroborated:
+            pruned.append({
+                "target": target,
+                "reason": "short_generic_uncorroborated_quote",
+                "matchedTokens": min_tokens,
+                "matches": details,
+                "corroboration": corroboration,
+            })
+            continue
+        kept.append(link)
+    result = kept
+
+    # ── 3. Recover missed Book 65 links from chapter-heading context ───────
+    if int(hadith.get("bookNo", 0)) == 65 and not result and heading_ctx:
+        targets = heading_ctx["targets"]
+        if targets and len(targets) <= 3:
+            existing = {str(l.get("target", "")) for l in result}
+            for key in sorted(targets, key=lambda k: (int(k.split(":")[0]), int(k.split(":")[1]))):
+                target = f"a:{key}"
+                if target in existing or target not in base_nodes:
+                    continue
+                if base_nodes[target].get("type") != "ayah":
+                    continue
+                using_ar_only = heading_ctx["mode"] == "ar_only"
+                context_tr = (
+                    "Arapça bâb başlığındaki Kur'an iktibasından"
+                    if using_ar_only
+                    else "bâb (chapter) başlığındaki açık Kur'an atfından"
+                )
+                context_en = (
+                    "the Qur'anic quotation in the Arabic chapter (bab) heading"
+                    if using_ar_only
+                    else "the explicit Qur'an citation in the chapter (bab) heading"
+                )
+                result.append({
+                    "target": target,
+                    "kind": "explains",
+                    "noteTr": (
+                        f"Kitâbü't-Tefsîr {context_tr} ({key}) geri kazanılan çapraz "
+                        f"doğrulanmış bağlantı; bâb bağlamı belirsiz olmadığı için eklendi."
+                    ),
+                    "noteEn": (
+                        f"Cross-verified link recovered from {context_en} ({key}) for "
+                        f"Kitab al-Tafsir; added only because the bab context is unambiguous."
+                    ),
+                    "verificationStatus": "cross_verified",
+                    "recoveredFrom": "book65_chapter_heading",
+                })
+                existing.add(target)
+                recovered.append({"target": target, "context": heading_ctx})
+            result.sort(key=_link_sort_key)
+
+    return result, {
+        "upgrades": upgrades,
+        "pruned": pruned,
+        "recovered": recovered,
+    }
+
+
 def clean_turkish_text(raw: str) -> tuple[str, str]:
     text = clean_common(raw)
     if not text:
@@ -1937,6 +2356,8 @@ def ingest(args: argparse.Namespace) -> int:
     verses = load_json(VERSES_PATH)
     graph = load_json(BASE_GRAPH_PATH)
     matcher = VerseMatcher(verses, graph)
+    chapters = load_chapters()
+    book65_headings = chapters.get("headings", {})
     base_nodes = {n["id"]: n for n in graph["nodes"]}
     person_order = [n["id"] for n in graph["nodes"] if n.get("type") == "person"]
     concept_order = [n["id"] for n in graph["nodes"] if n.get("type") == "concept"]
@@ -1976,6 +2397,9 @@ def ingest(args: argparse.Namespace) -> int:
         "rows": 0,
         "explicit_links": 0,
         "heuristic_links": 0,
+        "upgraded_links": 0,
+        "pruned_links": 0,
+        "recovered_links": 0,
         "links": 0,
         "hadiths_with_links": 0,
         "person_links": 0,
@@ -2051,6 +2475,26 @@ def ingest(args: argparse.Namespace) -> int:
                 explicit.update(matcher.extract_explicit(chapter_heading, is_turkish=True))
             heuristic = matcher.extract_heuristic(arabic, chapter_heading)
             links = make_links(num, book_no, explicit, heuristic)
+            heading_info = book65_headings.get(str(num)) if book_no == 65 else None
+            links, refinement = refine_automated_links(
+                {
+                    "id": f"h:bukhari:{num}",
+                    "bookNo": book_no,
+                    "hadithNo": num,
+                    "arabicText": arabic,
+                    "turkishText": raw_turkish,
+                    "englishText": raw_english,
+                    "chapterHeading": chapter_heading,
+                },
+                links,
+                heading_info,
+                matcher,
+                base_nodes,
+                verses,
+            )
+            stats["upgraded_links"] += len(refinement["upgrades"])
+            stats["pruned_links"] += len(refinement["pruned"])
+            stats["recovered_links"] += len(refinement["recovered"])
             if book_no == 60:
                 related = link_book60_person_mentions(
                     arabic, raw_turkish, raw_english, person_order, base_nodes
@@ -2301,7 +2745,11 @@ def ingest(args: argparse.Namespace) -> int:
     print("Ingestion summary:")
     print(f"  rows ingested (integer ids in configured Wave 1-3 books): {stats['rows']}")
     print(f"  rows with Quran links: {stats['hadiths_with_links']} / {stats['rows']}")
-    print(f"  links: {stats['links']} (cross_verified explicit: {stats['explicit_links']}, machine_linked heuristic: {stats['heuristic_links']})")
+    print(f"  links: {stats['links']} (cross_verified: {stats['explicit_links']}, machine_linked: {stats['heuristic_links']})")
+    print(
+        f"  Phase 18 link audit refinement: upgraded={stats['upgraded_links']}, "
+        f"pruned={stats['pruned_links']}, recovered={stats['recovered_links']}"
+    )
     print(f"  Book 60 person related_concept links: {stats['person_links']}")
     print(f"  Book 80/97 concept related_concept links: {stats['concept_links']}")
     print(f"  auto narrators emitted: {stats['auto_narrators']}")

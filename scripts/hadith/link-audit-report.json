@@ -1,0 +1,1508 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/audit_hadith_links.py",
+  "scope": {
+    "collection": "Sahih al-Bukhari",
+    "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784",
+    "chapterHeadingsSource": {
+      "dataset": "ghazaliDev/Sahih_Al-Bukhari (Hugging Face)",
+      "revision": "de52e0448314558a619a383c54e8f34dc3d2d65e",
+      "url": "https://huggingface.co/datasets/ghazaliDev/Sahih_Al-Bukhari/resolve/de52e0448314558a619a383c54e8f34dc3d2d65e/data/train-00000-of-00001.parquet",
+      "sha256": "d4e9ade357a65baf80b08e44cd3f50e795fd882191d6aa33ec7face6c578d378",
+      "note": "Book 65 (Kitab al-Tafsir) chapter (bab) headings only; Arabic and English headings are retained verbatim for deterministic contextual link audits. Heading text is attributed to the source dataset and ultimately sunnah.com."
+    },
+    "hadithCount": 2409,
+    "curatedSeedCount": 15,
+    "automatedCount": 2394,
+    "automatedAyahEdgeCount": 904,
+    "automatedAsbabNuzulCount": 0
+  },
+  "summary": {
+    "verificationCounts": {
+      "curated": 13,
+      "cross_verified": 794,
+      "machine_linked": 110
+    },
+    "byBook": {
+      "1": {
+        "curated": 0,
+        "cross_verified": 13,
+        "machine_linked": 0
+      },
+      "2": {
+        "curated": 2,
+        "cross_verified": 6,
+        "machine_linked": 1
+      },
+      "3": {
+        "curated": 0,
+        "cross_verified": 7,
+        "machine_linked": 9
+      },
+      "8": {
+        "curated": 4,
+        "cross_verified": 1,
+        "machine_linked": 1
+      },
+      "24": {
+        "curated": 0,
+        "cross_verified": 5,
+        "machine_linked": 0
+      },
+      "25": {
+        "curated": 0,
+        "cross_verified": 14,
+        "machine_linked": 3
+      },
+      "30": {
+        "curated": 0,
+        "cross_verified": 2,
+        "machine_linked": 1
+      },
+      "60": {
+        "curated": 0,
+        "cross_verified": 39,
+        "machine_linked": 13
+      },
+      "65": {
+        "curated": 7,
+        "cross_verified": 618,
+        "machine_linked": 54
+      },
+      "66": {
+        "curated": 0,
+        "cross_verified": 18,
+        "machine_linked": 6
+      },
+      "78": {
+        "curated": 0,
+        "cross_verified": 7,
+        "machine_linked": 2
+      },
+      "80": {
+        "curated": 0,
+        "cross_verified": 2,
+        "machine_linked": 2
+      },
+      "81": {
+        "curated": 0,
+        "cross_verified": 11,
+        "machine_linked": 3
+      },
+      "92": {
+        "curated": 0,
+        "cross_verified": 3,
+        "machine_linked": 1
+      },
+      "96": {
+        "curated": 0,
+        "cross_verified": 10,
+        "machine_linked": 5
+      },
+      "97": {
+        "curated": 0,
+        "cross_verified": 38,
+        "machine_linked": 9
+      }
+    },
+    "byKind": {
+      "asbab_nuzul": {
+        "curated": 13,
+        "cross_verified": 0,
+        "machine_linked": 0
+      },
+      "confirms": {
+        "curated": 0,
+        "cross_verified": 176,
+        "machine_linked": 56
+      },
+      "explains": {
+        "curated": 0,
+        "cross_verified": 618,
+        "machine_linked": 54
+      }
+    },
+    "refinementPolicy": {
+      "safeMinQuoteTokens": 4,
+      "pruneRule": "Prune a machine_linked edge when its Arabic match span has fewer than 4 tokens and neither TR nor EN translation corroborates it.",
+      "upgradeRule": "Promote machine_linked to cross_verified when a TR/EN text citation or a TR/EN chapter (bab) heading explicitly cites the same surah:ayah.",
+      "recoveryRule": "Recover Book 65 (Tafsir) links with zero ayah links strictly from an unambiguous chapter-heading verse context, always as cross_verified with explains kind; never infer asbab_nuzul automatically."
+    }
+  },
+  "shortGenericQuotes": {
+    "safeTokenThreshold": 4,
+    "rule": "A machine_linked Arabic match is flagged as an obvious short/generic false positive when its matched span is shorter than the safe token threshold AND neither the Turkish nor English translation shares a significant vocabulary item with the target verse.",
+    "falsePositiveCandidates": [],
+    "shortMatches": [
+      {
+        "hadithId": "h:bukhari:4955",
+        "hadithNo": 4955,
+        "bookNo": 65,
+        "target": "a:96:3",
+        "kind": "explains",
+        "matchedTokens": 3,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "اقرا",
+              "وربك",
+              "الاكرم"
+            ],
+            "spanText": "اقرا وربك الاكرم",
+            "tokenCount": 3,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": true,
+        "translationOverlap": {
+          "en": [
+            "generous",
+            "most"
+          ],
+          "tr": [
+            "kerem",
+            "oku",
+            "rabbin",
+            "sahibidir"
+          ]
+        }
+      },
+      {
+        "hadithId": "h:bukhari:4956",
+        "hadithNo": 4956,
+        "bookNo": 65,
+        "target": "a:96:4",
+        "kind": "explains",
+        "matchedTokens": 3,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "الذي",
+              "علم",
+              "بالقلم"
+            ],
+            "spanText": "الذي علم بالقلم",
+            "tokenCount": 3,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": true,
+        "translationOverlap": {
+          "en": [
+            "pen",
+            "taught"
+          ],
+          "tr": [
+            "kalemle",
+            "kerem",
+            "oku",
+            "rabbin",
+            "sahibidir"
+          ]
+        }
+      },
+      {
+        "hadithId": "h:bukhari:4965",
+        "hadithNo": 4965,
+        "bookNo": 65,
+        "target": "a:108:1",
+        "kind": "explains",
+        "matchedTokens": 3,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "انا",
+              "اعطيناك",
+              "الكوثر"
+            ],
+            "spanText": "انا اعطيناك الكوثر",
+            "tokenCount": 3,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": true,
+        "translationOverlap": {
+          "en": [
+            "granted"
+          ],
+          "tr": []
+        }
+      },
+      {
+        "hadithId": "h:bukhari:7546",
+        "hadithNo": 7546,
+        "bookNo": 97,
+        "target": "a:95:1",
+        "kind": "confirms",
+        "matchedTokens": 2,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "والتين",
+              "والزيتون"
+            ],
+            "spanText": "والتين والزيتون",
+            "tokenCount": 2,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": true,
+        "translationOverlap": {
+          "en": [
+            "fig",
+            "olive"
+          ],
+          "tr": []
+        }
+      }
+    ],
+    "uncorroboratedNonShortMatches": [
+      {
+        "hadithId": "h:bukhari:4703",
+        "hadithNo": 4703,
+        "bookNo": 65,
+        "target": "a:1:2",
+        "kind": "explains",
+        "matchedTokens": 4,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "الحمد",
+              "لله",
+              "رب",
+              "العالمين"
+            ],
+            "spanText": "الحمد لله رب العالمين",
+            "tokenCount": 4,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": false,
+        "translationOverlap": {
+          "en": [],
+          "tr": []
+        }
+      },
+      {
+        "hadithId": "h:bukhari:4941",
+        "hadithNo": 4941,
+        "bookNo": 65,
+        "target": "a:87:1",
+        "kind": "explains",
+        "matchedTokens": 4,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "سبح",
+              "اسم",
+              "ربك",
+              "الاعلي"
+            ],
+            "spanText": "سبح اسم ربك الاعلي",
+            "tokenCount": 4,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": false,
+        "translationOverlap": {
+          "en": [],
+          "tr": []
+        }
+      },
+      {
+        "hadithId": "h:bukhari:5017",
+        "hadithNo": 5017,
+        "bookNo": 66,
+        "target": "a:114:1",
+        "kind": "confirms",
+        "matchedTokens": 4,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "قل",
+              "اعوذ",
+              "برب",
+              "الناس"
+            ],
+            "spanText": "قل اعوذ برب الناس",
+            "tokenCount": 4,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": false,
+        "translationOverlap": {
+          "en": [],
+          "tr": []
+        }
+      },
+      {
+        "hadithId": "h:bukhari:6106",
+        "hadithNo": 6106,
+        "bookNo": 78,
+        "target": "a:87:1",
+        "kind": "confirms",
+        "matchedTokens": 4,
+        "matches": [
+          {
+            "source": "quote",
+            "matchKind": "quote_exact",
+            "span": [
+              "سبح",
+              "اسم",
+              "ربك",
+              "الاعلي"
+            ],
+            "spanText": "سبح اسم ربك الاعلي",
+            "tokenCount": 4,
+            "textSource": "arabic"
+          }
+        ],
+        "translationCorroborated": false,
+        "translationOverlap": {
+          "en": [],
+          "tr": []
+        }
+      }
+    ]
+  },
+  "duplicateOrConflictingLinks": {
+    "duplicateRuleGroups": [
+      {
+        "target": "a:18:63",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "اذ اوينا الي الصخره فاني نسيت",
+        "matchedTokens": 6,
+        "hadiths": [
+          74,
+          78,
+          122,
+          3400,
+          3401
+        ]
+      },
+      {
+        "target": "a:63:8",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "الي المدينه ليخرجن الاعز منها الاذل",
+        "matchedTokens": 6,
+        "hadiths": [
+          4903,
+          4904,
+          4905,
+          4907
+        ]
+      },
+      {
+        "target": "a:96:1",
+        "ruleSource": "quote",
+        "matchKind": "quote_exact",
+        "matchedArabicSpan": "اقرا باسم ربك الذي خلق",
+        "matchedTokens": 5,
+        "hadiths": [
+          4922,
+          4924,
+          4955,
+          4956
+        ]
+      },
+      {
+        "target": "a:18:67",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "قال انك لن تستطيع معي صبرا",
+        "matchedTokens": 6,
+        "hadiths": [
+          122,
+          3401,
+          4725
+        ]
+      },
+      {
+        "target": "a:19:77",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "الذي كفر باياتنا وقال لاوتين مالا",
+        "matchedTokens": 6,
+        "hadiths": [
+          4732,
+          4733,
+          4734
+        ]
+      },
+      {
+        "target": "a:1:2",
+        "ruleSource": "quote",
+        "matchKind": "quote_exact",
+        "matchedArabicSpan": "الحمد لله رب العالمين",
+        "matchedTokens": 4,
+        "hadiths": [
+          4647,
+          4703,
+          5006
+        ]
+      },
+      {
+        "target": "a:34:46",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "نذير لكم بين يدي عذاب شديد",
+        "matchedTokens": 6,
+        "hadiths": [
+          4770,
+          4971,
+          4972
+        ]
+      },
+      {
+        "target": "a:18:62",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "اتنا غدا نا لقد لقينا من",
+        "matchedTokens": 6,
+        "hadiths": [
+          122,
+          3401
+        ]
+      },
+      {
+        "target": "a:18:69",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "الله صابرا ولا اعصي لك امرا",
+        "matchedTokens": 6,
+        "hadiths": [
+          122,
+          4725
+        ]
+      },
+      {
+        "target": "a:18:72",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "اقل انك لن تستطيع معي صبرا",
+        "matchedTokens": 6,
+        "hadiths": [
+          122,
+          3401
+        ]
+      },
+      {
+        "target": "a:18:75",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "اقل لك انك لن تستطيع معي",
+        "matchedTokens": 6,
+        "hadiths": [
+          122,
+          3401
+        ]
+      },
+      {
+        "target": "a:18:77",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "اتيا اهل قريه استطعما اهلها فابوا",
+        "matchedTokens": 6,
+        "hadiths": [
+          122,
+          3401
+        ]
+      },
+      {
+        "target": "a:33:21",
+        "ruleSource": "quote",
+        "matchKind": "quote_in_verse",
+        "matchedArabicSpan": "لقد كان لكم في رسول الله اسوه حسنه",
+        "matchedTokens": 8,
+        "hadiths": [
+          1624,
+          1646
+        ]
+      },
+      {
+        "target": "a:48:2",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "ما تقدم من ذنبك وما تاخر",
+        "matchedTokens": 6,
+        "hadiths": [
+          20,
+          4712
+        ]
+      },
+      {
+        "target": "a:5:101",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "عن اشيا ان تبد لكم تسوكم",
+        "matchedTokens": 6,
+        "hadiths": [
+          6362,
+          7089
+        ]
+      },
+      {
+        "target": "a:6:151",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "ما ظهر منها وما بطن ولا",
+        "matchedTokens": 6,
+        "hadiths": [
+          4637,
+          7416
+        ]
+      },
+      {
+        "target": "a:75:19",
+        "ruleSource": "quote",
+        "matchKind": "quote_exact",
+        "matchedArabicSpan": "ثم ان علينا بيانه",
+        "matchedTokens": 4,
+        "hadiths": [
+          4928,
+          4929
+        ]
+      },
+      {
+        "target": "a:87:1",
+        "ruleSource": "quote",
+        "matchKind": "quote_exact",
+        "matchedArabicSpan": "سبح اسم ربك الاعلي",
+        "matchedTokens": 4,
+        "hadiths": [
+          4941,
+          6106
+        ]
+      },
+      {
+        "target": "a:8:34",
+        "ruleSource": "shingle",
+        "matchKind": "shingle6",
+        "matchedArabicSpan": "الله وهم يصدون عن المسجد الحرام",
+        "matchedTokens": 6,
+        "hadiths": [
+          4648,
+          4649
+        ]
+      },
+      {
+        "target": "a:99:8",
+        "ruleSource": "quote",
+        "matchKind": "quote_exact",
+        "matchedArabicSpan": "ومن يعمل مثقال ذره شرا يره",
+        "matchedTokens": 6,
+        "hadiths": [
+          4962,
+          7356
+        ]
+      }
+    ],
+    "chapterContextConflicts": [
+      {
+        "hadithNo": 4546,
+        "target": "a:2:284",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:2:285"
+        ],
+        "babHeadingEn": "\"The Messenger (Muhammad ﷺ) believes in what has been sent down to him from his Lord...\" (V.2:285)"
+      },
+      {
+        "hadithNo": 4626,
+        "target": "a:5:117",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:5:118"
+        ],
+        "babHeadingEn": "Allah's Statement: \"If You punish them, they are Your slaves.\"(V.5:118)"
+      },
+      {
+        "hadithNo": 4635,
+        "target": "a:6:158",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:6:150"
+        ],
+        "babHeadingEn": "The Statement of Allah: \"Say: 'Bring forward your witnesses...\" (V.6:150)"
+      },
+      {
+        "hadithNo": 4637,
+        "target": "a:6:151",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:7:33"
+        ],
+        "babHeadingEn": "The Statement of Allah: \"Say (O Muhammad ﷺ): '(But) the things that my Lord has indeed forbidden are Al-Fawãhish (great evil sins, every kind of unlawful sexual intercourse) whether committed openly or secretly.\"' (V.7:33)"
+      },
+      {
+        "hadithNo": 4641,
+        "target": "a:2:58",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:7:161"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:7:161"
+        ],
+        "babHeadingEn": "Allah's Saying: \"And say ... Hittatun...\" [i.e., (O Allah) forgive our sins] (V.7:161)"
+      },
+      {
+        "hadithNo": 4647,
+        "target": "a:1:2",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:8:24"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:8:24"
+        ],
+        "babHeadingEn": "\"O you who believe! Answer Allah (by obeying Him) and (His) Messenger when he () calls you to that which will give you life, and know that Allah comes in between a man and his heart (i.e., He prevents an evil person to decide anything). And verily, to Him you shall (all) be gathered.\" (V.8:24)"
+      },
+      {
+        "hadithNo": 4648,
+        "target": "a:8:34",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:8:32",
+          "a:8:33"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:8:32"
+        ],
+        "babHeadingEn": "The Statement of Allah: \"And (remember) when they said, 'O Allah! If this (the Qur'an) is indeed the truth (revealed) from You, then rain down stones on us...\" (V.8:32)"
+      },
+      {
+        "hadithNo": 4649,
+        "target": "a:8:32",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:8:33",
+          "a:8:34"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:8:33"
+        ],
+        "babHeadingEn": "The Statement of Allah: \"And Allah would not punish them while you (Muhammad ﷺ) are amongst them, nor will He punish them while they seek (Allah's) forgiveness.\" (V.8:33)"
+      },
+      {
+        "hadithNo": 4649,
+        "target": "a:8:34",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:8:32",
+          "a:8:33"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:8:33"
+        ],
+        "babHeadingEn": "The Statement of Allah: \"And Allah would not punish them while you (Muhammad ﷺ) are amongst them, nor will He punish them while they seek (Allah's) forgiveness.\" (V.8:33)"
+      },
+      {
+        "hadithNo": 4677,
+        "target": "a:9:94",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:9:118"
+        ],
+        "babHeadingEn": "And (He did forgive also) the three [who did not join the Tabuk expedition] till for them the earth, vast as it is, was straitened...\" (V.9:118)"
+      },
+      {
+        "hadithNo": 4703,
+        "target": "a:1:2",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:8:24"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:15:87"
+        ],
+        "babHeadingEn": "The Statement of Allah \"And indeed, We have bestowed upon you seven Al-Mathãni (i.e., seven repeatedly recited Verses i.e., Sürat AI-Fatiha) and the Grand Qur'an.\" (V.15:87)"
+      },
+      {
+        "hadithNo": 4712,
+        "target": "a:48:2",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:17:3"
+        ],
+        "babHeadingEn": "\"O offspring of those whom We carried (in the ship) with Nūh (Noah)! Verily, he was a grateful slave.\" (V.17:3)"
+      },
+      {
+        "hadithNo": 4725,
+        "target": "a:18:67",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:18:6",
+          "a:18:61",
+          "a:18:62",
+          "a:18:63",
+          "a:18:64",
+          "a:18:66",
+          "a:18:69",
+          "a:18:70",
+          "a:18:71",
+          "a:18:72",
+          "a:18:73",
+          "a:18:74",
+          "a:18:75",
+          "a:18:76",
+          "a:18:77",
+          "a:18:78",
+          "a:18:79",
+          "a:18:80",
+          "a:18:81"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:18:60"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"And (remember) when Mūsa (Moses) said to his boy-servant: 'I will not give up (travelling) until I reach the junction of the two seas or (until) I spend years and years in travelling.\" (V.18:60)"
+      },
+      {
+        "hadithNo": 4725,
+        "target": "a:18:69",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:18:6",
+          "a:18:61",
+          "a:18:62",
+          "a:18:63",
+          "a:18:64",
+          "a:18:66",
+          "a:18:67",
+          "a:18:70",
+          "a:18:71",
+          "a:18:72",
+          "a:18:73",
+          "a:18:74",
+          "a:18:75",
+          "a:18:76",
+          "a:18:77",
+          "a:18:78",
+          "a:18:79",
+          "a:18:80",
+          "a:18:81"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:18:60"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"And (remember) when Mūsa (Moses) said to his boy-servant: 'I will not give up (travelling) until I reach the junction of the two seas or (until) I spend years and years in travelling.\" (V.18:60)"
+      },
+      {
+        "hadithNo": 4726,
+        "target": "a:18:77",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:18:60",
+          "a:18:71",
+          "a:18:72",
+          "a:18:73",
+          "a:18:74",
+          "a:18:79",
+          "a:18:80",
+          "a:18:81"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:18:61"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"But when they reached the junction of the two seas, they forgot their fish, and it took its way through the sea as in a tunnel.\" (V.18:61)"
+      },
+      {
+        "hadithNo": 4728,
+        "target": "a:2:27",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:18:103"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:18:63"
+        ],
+        "babHeadingEn": "The Statement of Allāh the Exalted: \"He said: 'Do you remember when we betook ourselves to the rock.\" (V.18:63)"
+      },
+      {
+        "hadithNo": 4730,
+        "target": "a:19:39",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:18:54"
+        ],
+        "babHeadingEn": "\"But man is ever more quarrelsome than anything.\" (V.18:54)"
+      },
+      {
+        "hadithNo": 4732,
+        "target": "a:19:77",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:18:61"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"But when they reached the junction of the two seas, they forgot their fish, and it took its way through the sea as in a tunnel.\" (V.18:61)"
+      },
+      {
+        "hadithNo": 4733,
+        "target": "a:19:77",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:18:62",
+          "a:18:63"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"So, when they had passed further on (beyond that fixed place), Mūsa (Moses) said to his boy-servant, 'Bring us our morning meal; truly, we have suffered much fatigue in this, our journey... (up to) retracing their footsteps!\" (V.18:62,63)"
+      },
+      {
+        "hadithNo": 4734,
+        "target": "a:19:77",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:18:103"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"Say (O Muḥammad pbuh): 'Shall We tell you the greatest losers in respect of (their) deeds?\" (V.18:103)"
+      },
+      {
+        "hadithNo": 4735,
+        "target": "a:19:79",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:19:77",
+          "a:19:80"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:18:63"
+        ],
+        "babHeadingEn": "The Statement of Allāh the Exalted: \"He said: 'Do you remember when we betook ourselves to the rock.\" (V.18:63)"
+      },
+      {
+        "hadithNo": 4735,
+        "target": "a:19:80",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:19:77",
+          "a:19:79"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:18:63"
+        ],
+        "babHeadingEn": "The Statement of Allāh the Exalted: \"He said: 'Do you remember when we betook ourselves to the rock.\" (V.18:63)"
+      },
+      {
+        "hadithNo": 4770,
+        "target": "a:111:1",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:26:214",
+          "a:34:46"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:26:214"
+        ],
+        "babHeadingEn": "\"And warn your tribe (O Muḥammad pbuh) of near kindred. And be kind and humble to the believers who follow you.. .\" (V.26:214-215)"
+      },
+      {
+        "hadithNo": 4770,
+        "target": "a:34:46",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:26:214",
+          "a:111:1"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:26:214"
+        ],
+        "babHeadingEn": "\"And warn your tribe (O Muḥammad pbuh) of near kindred. And be kind and humble to the believers who follow you.. .\" (V.26:214-215)"
+      },
+      {
+        "hadithNo": 4807,
+        "target": "a:38:11",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:6:84",
+          "a:6:90",
+          "a:38:32"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:37:139"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"And, verily, Yūnus (Jonah) was one of the Messengers.\" (V.37:139)"
+      },
+      {
+        "hadithNo": 4807,
+        "target": "a:38:32",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:6:84",
+          "a:6:90",
+          "a:38:11"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:37:139"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"And, verily, Yūnus (Jonah) was one of the Messengers.\" (V.37:139)"
+      },
+      {
+        "hadithNo": 4824,
+        "target": "a:38:86",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:38:68",
+          "a:44:10"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:44:14"
+        ],
+        "babHeadingEn": "\"Then they had turned away from him (Messenger Muḥammad PBUH) and said: (He is) taught (by a human being), a madman!\" (V.44:14)"
+      },
+      {
+        "hadithNo": 4838,
+        "target": "a:33:45",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:48:8"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:48:8"
+        ],
+        "babHeadingEn": "\"Verily, We have sent you (O Muḥammad pbuh) as a witness, as a bearer of glad tidings, and as a warner.\" (V.48:8)"
+      },
+      {
+        "hadithNo": 4873,
+        "target": "a:54:51",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:54:38",
+          "a:54:39"
+        ],
+        "babHeadingEn": "\"And verily, an abiding torment seized them early in the morning. Then, taste you My Torment and My Warnings.\" (V.54:38,39)"
+      },
+      {
+        "hadithNo": 4903,
+        "target": "a:63:8",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:63:1"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:63:3"
+        ],
+        "babHeadingEn": "The Statement of Allah ta'ala: \"That is because they believed, then disbelieved, therefore their hearts are sealed, so they understand not.\" (V.63:3)"
+      },
+      {
+        "hadithNo": 4904,
+        "target": "a:63:8",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [
+          "a:63:1"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:63:5"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"And when it is said to them: 'Come, so that the Messenger of Allah may ask forgiveness from Allah for you,' they turn aside their heads, and you would see them turning away their faces in pride.\" (V.63:5)"
+      },
+      {
+        "hadithNo": 4905,
+        "target": "a:63:8",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:63:6"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"It is equal to them whether you (Muḥammad pbuh) ask for their forgiveness.. .\" (V.63:6)"
+      },
+      {
+        "hadithNo": 4907,
+        "target": "a:63:8",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:63:7"
+        ],
+        "babHeadingEn": "\"And to Allah belong the treasures of the heavens and the earth, but the hypocrites comprehend not.\" (63:7)"
+      },
+      {
+        "hadithNo": 4924,
+        "target": "a:96:1",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:74:1"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:74:3"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"And magnify your Lord (Allah)!\" (V.74:3)"
+      },
+      {
+        "hadithNo": 4928,
+        "target": "a:75:19",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:75:17"
+        ],
+        "babHeadingEn": "\"It is for Us to collect it and to give you (O Muḥammad pbuh), the ability to recite it (the Qur'ān) .\" (V.75:17)"
+      },
+      {
+        "hadithNo": 4929,
+        "target": "a:75:1",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:75:16",
+          "a:75:17",
+          "a:75:19"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:75:18"
+        ],
+        "babHeadingEn": "\"And when We have recited it to you [O Muḥammad PBUH through Jibril (Gabriel) a.s.], then follow its (the Qur'an's) recital.\" (V.75:18)"
+      },
+      {
+        "hadithNo": 4929,
+        "target": "a:75:19",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:75:1",
+          "a:75:16",
+          "a:75:17"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:75:18"
+        ],
+        "babHeadingEn": "\"And when We have recited it to you [O Muḥammad PBUH through Jibril (Gabriel) a.s.], then follow its (the Qur'an's) recital.\" (V.75:18)"
+      },
+      {
+        "hadithNo": 4941,
+        "target": "a:87:1",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:84:19"
+        ],
+        "babHeadingEn": "\"You shall certainly travel from stage to stage (in this life and in the Hereafter)\" (V.84:19)"
+      },
+      {
+        "hadithNo": 4955,
+        "target": "a:96:1",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:96:2",
+          "a:96:3"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:96:2"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"He has created man from a clot.\" (V.96:2)"
+      },
+      {
+        "hadithNo": 4955,
+        "target": "a:96:3",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:96:1",
+          "a:96:2"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:96:2"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"He has created man from a clot.\" (V.96:2)"
+      },
+      {
+        "hadithNo": 4956,
+        "target": "a:96:1",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:96:2",
+          "a:96:3",
+          "a:96:4"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:96:3"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"Read! And your Lord is the Most Generous.\" (V.96:3)"
+      },
+      {
+        "hadithNo": 4956,
+        "target": "a:96:2",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:96:1",
+          "a:96:3",
+          "a:96:4"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:96:3"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"Read! And your Lord is the Most Generous.\" (V.96:3)"
+      },
+      {
+        "hadithNo": 4956,
+        "target": "a:96:4",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:96:1",
+          "a:96:2",
+          "a:96:3"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:96:3"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"Read! And your Lord is the Most Generous.\" (V.96:3)"
+      },
+      {
+        "hadithNo": 4962,
+        "target": "a:99:8",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:99:7"
+        ],
+        "babContextMode": "intersection",
+        "babContextTargets": [
+          "a:99:7"
+        ],
+        "babHeadingEn": "The Statement of Allah the Exalted: \"So whosoever does good equal to the weight of an atom (or a small ant), shall see it.\" (V.99:7)"
+      },
+      {
+        "hadithNo": 4972,
+        "target": "a:34:46",
+        "kind": "explains",
+        "ruleSource": "shingle",
+        "alreadyLinkedOtherTargets": [],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:111:1",
+          "a:111:2"
+        ],
+        "babHeadingEn": "The Statement of Allah the Most High: \"... and perish he! His wealth and his children will not benefit him!\" (V.111:1-2)"
+      },
+      {
+        "hadithNo": 4975,
+        "target": "a:112:3",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:112:4"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:112:2"
+        ],
+        "babHeadingEn": "The Statement of Allah ta'ala: \"Allāh-uṣ-Ṣamad (The Self-Sufficient Master, Whom all creatures need, He neither eats nor drinks) .\" (V.112:2)"
+      },
+      {
+        "hadithNo": 4975,
+        "target": "a:112:4",
+        "kind": "explains",
+        "ruleSource": "quote",
+        "alreadyLinkedOtherTargets": [
+          "a:112:3"
+        ],
+        "babContextMode": "en_only",
+        "babContextTargets": [
+          "a:112:2"
+        ],
+        "babHeadingEn": "The Statement of Allah ta'ala: \"Allāh-uṣ-Ṣamad (The Self-Sufficient Master, Whom all creatures need, He neither eats nor drinks) .\" (V.112:2)"
+      }
+    ]
+  },
+  "unlinkedTafsir": {
+    "unlinkedCount": 15,
+    "groupCount": 2,
+    "groups": [
+      {
+        "chapterHeadingAr": "الْمَنَّ وَالسَّلْوَى",
+        "chapterHeadingEn": "Manna and quails",
+        "hadithNos": [
+          4639
+        ],
+        "count": 1,
+        "resolvedContext": {
+          "enRefs": [],
+          "arQuotes": [],
+          "targets": [],
+          "mode": "none"
+        },
+        "recoverableFromHeading": false
+      },
+      {
+        "chapterHeadingAr": "باب",
+        "chapterHeadingEn": "",
+        "hadithNos": [
+          4708,
+          4853,
+          4882,
+          4883,
+          4908,
+          4930,
+          4931,
+          4936,
+          4937,
+          4961,
+          4964,
+          4966,
+          4968,
+          4974
+        ],
+        "count": 14,
+        "resolvedContext": {
+          "enRefs": [],
+          "arQuotes": [],
+          "targets": [],
+          "mode": "none"
+        },
+        "recoverableFromHeading": false
+      }
+    ]
+  },
+  "crossVerification": {
+    "checked": 794,
+    "passed": 794,
+    "failed": 0,
+    "explicitOrHeadingMatches": 789,
+    "semanticFallbackMatches": 5,
+    "matchedEditionCounts": {
+      "ar": 182,
+      "en": 677,
+      "tr": 265
+    },
+    "legacyOrSemanticMatches": [
+      {
+        "hadithId": "h:bukhari:8",
+        "hadithNo": 8,
+        "bookNo": 2,
+        "target": "a:2:43",
+        "kind": "confirms",
+        "matchedEditions": [
+          "en",
+          "tr"
+        ],
+        "matchBasis": {
+          "translationVocabulary": [
+            "tr",
+            "en"
+          ]
+        },
+        "semanticOverlap": {
+          "en": [
+            "prayer",
+            "worship"
+          ],
+          "tr": [
+            "namazi",
+            "zekati"
+          ]
+        }
+      },
+      {
+        "hadithId": "h:bukhari:8",
+        "hadithNo": 8,
+        "bookNo": 2,
+        "target": "a:2:183",
+        "kind": "confirms",
+        "matchedEditions": [
+          "en",
+          "tr"
+        ],
+        "matchBasis": {
+          "translationVocabulary": [
+            "tr",
+            "en"
+          ]
+        },
+        "semanticOverlap": {
+          "en": [
+            "fasting",
+            "righteous"
+          ],
+          "tr": [
+            "oruc"
+          ]
+        }
+      },
+      {
+        "hadithId": "h:bukhari:8",
+        "hadithNo": 8,
+        "bookNo": 2,
+        "target": "a:3:97",
+        "kind": "confirms",
+        "matchedEditions": [
+          "en"
+        ],
+        "matchBasis": {
+          "translationVocabulary": [
+            "en"
+          ]
+        },
+        "semanticOverlap": {
+          "en": [
+            "pilgrimage"
+          ],
+          "tr": []
+        }
+      },
+      {
+        "hadithId": "h:bukhari:4474",
+        "hadithNo": 4474,
+        "bookNo": 65,
+        "target": "a:1:1",
+        "kind": "confirms",
+        "matchedEditions": [
+          "tr"
+        ],
+        "matchBasis": {
+          "translationVocabulary": [
+            "tr"
+          ]
+        },
+        "semanticOverlap": {
+          "en": [],
+          "tr": [
+            "allahin"
+          ]
+        }
+      },
+      {
+        "hadithId": "h:bukhari:4474",
+        "hadithNo": 4474,
+        "bookNo": 65,
+        "target": "a:15:87",
+        "kind": "confirms",
+        "matchedEditions": [
+          "en",
+          "tr"
+        ],
+        "matchBasis": {
+          "translationVocabulary": [
+            "tr",
+            "en"
+          ]
+        },
+        "semanticOverlap": {
+          "en": [
+            "given",
+            "great",
+            "qur",
+            "repeated",
+            "seven",
+            "verses"
+          ],
+          "tr": [
+            "ayetli",
+            "kuran",
+            "sana",
+            "tekrarlanan",
+            "yedi"
+          ]
+        }
+      }
+    ],
+    "issues": []
+  }
+}

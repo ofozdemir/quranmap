@@ -622,23 +622,23 @@
         {
           "target": "a:96:1",
           "kind": "confirms",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Otomatik Arapça eşleşme, Türkçe/İngilizce kaynak metnindeki açık Kur'an atfıyla (96:1) doğrulandığı için çapraz doğrulandı.",
+          "noteEn": "Automated Arabic match promoted to cross-verified because the Turkish/English source text's explicit citation names 96:1.",
+          "verificationStatus": "cross_verified"
         },
         {
           "target": "a:96:2",
           "kind": "confirms",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Otomatik Arapça eşleşme, Türkçe/İngilizce kaynak metnindeki açık Kur'an atfıyla (96:2) doğrulandığı için çapraz doğrulandı.",
+          "noteEn": "Automated Arabic match promoted to cross-verified because the Turkish/English source text's explicit citation names 96:2.",
+          "verificationStatus": "cross_verified"
         },
         {
           "target": "a:96:3",
           "kind": "confirms",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Otomatik Arapça eşleşme, Türkçe/İngilizce kaynak metnindeki açık Kur'an atfıyla (96:3) doğrulandığı için çapraz doğrulandı.",
+          "noteEn": "Automated Arabic match promoted to cross-verified because the Turkish/English source text's explicit citation names 96:3.",
+          "verificationStatus": "cross_verified"
         }
       ],
       "related": [],

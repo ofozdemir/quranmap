@@ -1,0 +1,2002 @@
+{
+  "schemaVersion": 1,
+  "bookNo": 65,
+  "bookSlug": "tafsir",
+  "source": {
+    "dataset": "ghazaliDev/Sahih_Al-Bukhari (Hugging Face)",
+    "revision": "de52e0448314558a619a383c54e8f34dc3d2d65e",
+    "url": "https://huggingface.co/datasets/ghazaliDev/Sahih_Al-Bukhari/resolve/de52e0448314558a619a383c54e8f34dc3d2d65e/data/train-00000-of-00001.parquet",
+    "sha256": "d4e9ade357a65baf80b08e44cd3f50e795fd882191d6aa33ec7face6c578d378",
+    "note": "Book 65 (Kitab al-Tafsir) chapter (bab) headings only; Arabic and English headings are retained verbatim for deterministic contextual link audits. Heading text is attributed to the source dataset and ultimately sunnah.com."
+  },
+  "headings": {
+    "4474": {
+      "ar": "باب مَا جَاءَ فِي فَاتِحَةِ الْكِتَابِ",
+      "en": "What has been said about Fãtihat al-Kitab (i.e., the Opening of the Book)"
+    },
+    "4475": {
+      "ar": "باب ‏{‏غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلاَ الضَّالِّينَ‏}‏",
+      "en": "\"...Not (the way) of those who earned Your Anger, nor of those who went astray.\" (V.1:7)"
+    },
+    "4476": {
+      "ar": "باب قَوْلِ اللَّهِ ‏{‏وَعَلَّمَ آدَمَ الأَسْمَاءَ كُلَّهَا‏}‏",
+      "en": "The Statement of Allah: “And He taught Adam all the names (of everything)...\" (V.2:31)"
+    },
+    "4477": {
+      "ar": "باب قَوْلُهُ تَعَالَى ‏{‏فَلاَ تَجْعَلُوا لِلَّهِ أَنْدَادًا وَأَنْتُمْ تَعْلَمُونَ‏}‏",
+      "en": "The Statement of Allah \"...Then do not set up rivals unto Allah (in  worship) while you know (that He Alone has the right to be worshipped)...\" (V.2:22)"
+    },
+    "4478": {
+      "ar": "باب وَقَوْلُهُ تَعَالَى ‏{‏وَظَلَّلْنَا عَلَيْكُمُ الْغَمَامَ وَأَنْزَلْنَا عَلَيْكُمُ الْمَنَّ وَالسَّلْوَى كُلُوا مِنْ طَيِّبَاتِ مَا رَزَقْنَاكُمْ وَمَا ظَلَمُونَا وَلَكِنْ كَانُوا أَنْفُسَهُمْ يَظْلِمُونَ‏}‏",
+      "en": "\"And We shaded with clouds and sent down on you Al-Manna and the quail,... (up to) wronged themselves.\" (V.2:57)"
+    },
+    "4479": {
+      "ar": "باب ‏{‏وَإِذْ قُلْنَا ادْخُلُوا هَذِهِ الْقَرْيَةَ فَكُلُوا مِنْهَا حَيْثُ شِئْتُمْ رَغَدًا وَادْخُلُوا الْبَابَ سُجَّدًا وَقُولُوا حِطَّةٌ نَغْفِرْ لَكُمْ خَطَايَاكُمْ وَسَنَزِيدُ الْمُحْسِنِينَ‏}",
+      "en": "\"And (remember) when We said: Enter this town (Jerusalem) and eat bountifully therein with pleasure and delight wherever you wish...\" (V.2:58)"
+    },
+    "4480": {
+      "ar": "باب قَوْلُهُ ‏{‏مَنْ كَانَ عَدُوًّا لِجِبْرِيلَ‏}‏",
+      "en": "\"Whoever is an enemy to Jibril (Gabriel)...\" (V.2:97)"
+    },
+    "4481": {
+      "ar": "باب قَوْلِهِ‏{‏مَا نَنْسَخْ مِنْ آيَةٍ أَوْ نَنْسَأْهَا‏}‏",
+      "en": "His Statement: \"Whatever a Verse (revelation) do We abrogate or cause to be forgotten, We bring a better one or similar to it...\" (V.2:106)"
+    },
+    "4482": {
+      "ar": "باب{‏وَ قَالُوا اتَّخَذَ اللَّهُ وَلَدًا سُبْحَانَهُ‏}",
+      "en": "\"And they (pagans, Jews and Christians) say: 'Allah has begotten a son (children or offspring).' Glory is to Him.. (V.2:116)"
+    },
+    "4483": {
+      "ar": "بَابُ قَوْلُهُ:{وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى}",
+      "en": "\"...And take you (people) the Maqam (place) of Ibrähim (Abraham) (or the stone on which Ibrãhim LiI stood while he was building the Ka'bah) as a place of prayer (for some of your prayers, e.g. two Rak'at after the Tawaf of Ka'bah) . . .\" (V.2:125)"
+    },
+    "4484": {
+      "ar": "باب قَوْلُهُ تَعَالَى ‏{‏وَإِذْ يَرْفَعُ إِبْرَاهِيمُ الْقَوَاعِدَ مِنَ الْبَيْتِ وَإِسْمَاعِيلُ رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ‏}‏",
+      "en": "\"And (remember) when Ibrãhim (Abraham) and (his son) Isma'il (Ishmael) were raising the foundations of the House (Ka'bah at Makkah) (saying): 'Our Lord! Accept (this service) from us. Verily! You are the All-Hearer, the All-Knower'.\" (V.2:127)"
+    },
+    "4485": {
+      "ar": "باب ‏{‏قُولُوا آمَنَّا بِاللَّهِ وَمَا أُنْزِلَ إِلَيْنَا‏}‏",
+      "en": "\"Say (0 Muslims), We believe in Allah and that which has been sent down to us...\" (V.2:136)"
+    },
+    "4486": {
+      "ar": "باب ‏{‏سَيَقُولُ السُّفَهَاءُ مِنَ النَّاسِ مَا وَلاَّهُمْ عَنْ قِبْلَتِهِمُ الَّتِي كَانُوا عَلَيْهَا قُلْ لِلَّهِ الْمَشْرِقُ وَالْمَغْرِبُ يَهْدِي مَنْ يَشَاءُ إِلَى صِرَاطٍ مُسْتَقِيمٍ‏}‏",
+      "en": "The Statement of Allah \"The fools (pagans, hypocrites and Jews) among the people will say, 'What has turned them (Muslims) from their Qiblah [Salat (prayer) direction (towards Jerusalem)]...\" (V.2:142)"
+    },
+    "4487": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكَذَلِكَ جَعَلْنَاكُمْ أُمَّةً وَسَطًا لِتَكُونُوا شُهَدَاءَ عَلَى النَّاسِ وَيَكُونَ الرَّسُولُ عَلَيْكُمْ شَهِيدًا‏}‏",
+      "en": "The Statement of Allah Jt: \"Thus We have made of you [true Muslims— real believers of Islamic Monotheism, true followers of Prophet Muhammad jR and his Sunna (legal ways)], a just (and the best) nation, that you may be witnesses over mankind, and the Messenger (Muhammad ) will be a witness over you...\" (V.2:143)"
+    },
+    "4488": {
+      "ar": "باب قَوْلِهِ ‏{‏وَمَا جَعَلْنَا الْقِبْلَةَ الَّتِي كُنْتَ عَلَيْهَا إِلاَّ لِنَعْلَمَ مَنْ يَتَّبِعُ الرَّسُولَ مِمَّنْ يَنْقَلِبُ عَلَى عَقِبَيْهِ وَإِنْ كَانَتْ لَكَبِيرَةً إِلاَّ عَلَى الَّذِينَ هَدَى اللَّهُ وَمَا كَانَ اللَّهُ لِيُضِيعَ إِيمَانَكُمْ إِنَّ اللَّهَ بِالنَّاسِ لَرَءُوفٌ رَحِيمٌ‏}‏",
+      "en": "The Statement of Allah: \"...And We made the Qiblah (prayer direction towards Jerusalem) which you used to face, only to test those who followed the Messenger (Muhammad ) . . .\" (V.2:143)"
+    },
+    "4489": {
+      "ar": "باب قَوْلِهِ ‏{‏قَدْ نَرَى تَقَلُّبَ وَجْهِكَ فِي السَّمَاءِ‏}‏ إِلَى‏{‏يعْمَلُونَ‏}‏",
+      "en": "The Statement of Allah \"Verily! We have seen the turning of your (Muhammad's ) face towards the heaven...\" (V.2:144)"
+    },
+    "4490": {
+      "ar": "باب ‏{‏وَلَئِنْ أَتَيْتَ الَّذِينَ أُوتُوا الْكِتَابَ بِكُلِّ آيَةٍ مَا تَبِعُوا قِبْلَتَكَ‏}‏ إِلَى قَوْلِهِ ‏{‏إِنَّكَ إِذًا لَمِنَ الظَّالِمِينَ‏}‏",
+      "en": "The Statement of Allah J: \"And even if you were to bring to the people of the Scripture (Jews and Christians), all the Ayãt (proofs, evidences, verses, lessons, signs, revelations,-etc.) they would not follow your Qiblah (prayer direction)...\" (V.2:145)"
+    },
+    "4491": {
+      "ar": "باب ‏{‏الَّذِينَ آتَيْنَاهُمُ الْكِتَابَ يَعْرِفُونَهُ كَمَا يَعْرِفُونَ أَبْنَاءَهُمْ وَإِنَّ فَرِيقًا مِنْهُمْ لَيَكْتُمُونَ الْحَقَّ‏}‏ إِلَى قَوْلِهِ ‏{‏مِنَ الْمُمْتَرِينَ‏}‏",
+      "en": "\"Those to whom We gave the Scripture (Jews and Christians) recognise him (Muhammad or the Ka'bah at Makkah) as they recognise their sons...\" (V.2:146)."
+    },
+    "4492": {
+      "ar": "باب‏{‏وَلِكُلٍّ وِجْهَةٌ هُوَ مُوَلِّيهَا فَاسْتَبِقُوا الْخَيْرَاتِ أَيْنَمَا تَكُونُوا يَأْتِ بِكُمُ اللَّهُ جَمِيعًا إِنَّ اللَّهَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ‏}‏",
+      "en": "\"For every nation there is a direction to which they face (in their prayers)...\" (V.2:148)"
+    },
+    "4493": {
+      "ar": "باب ‏{‏وَمِنْ حَيْثُ خَرَجْتَ فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ وَإِنَّهُ لَلْحَقُّ مِنْ رَبِّكَ وَمَا اللَّهُ بِغَافِلٍ عَمَّا تَعْمَلُونَ‏}‏ شَطْرُهُ تِلْقَاؤُهُ‏.‏",
+      "en": "\"And from wheresoever you start forth (for prayers) turn your face in the direction of AI-Masjid-al-Haram (at Makkah)...\" (V.2:149)"
+    },
+    "4494": {
+      "ar": "باب ‏{‏وَمِنْ حَيْثُ خَرَجْتَ فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ وَحَيْثُمَا كُنْتُمْ‏}‏ إِلَى قَوْلِهِ ‏{‏وَلَعَلَّكُمْ تَهْتَدُونَ‏}‏",
+      "en": "\"And from wheresoever you start forth (for prayers), turn your face in the direction of Al-Masjid-al-Harãm (at Makkah), and wheresoever you are, turn your face towards it [when you pray)]...\" (V.2:150)"
+    },
+    "4495": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ فَمَنْ حَجَّ الْبَيْتَ أَوِ اعْتَمَرَ فَلاَ جُنَاحَ عَلَيْهِ أَنْ يَطَّوَّفَ بِهِمَا وَمَنْ تَطَوَّعَ خَيْرًا فَإِنَّ اللَّهَ شَاكِرٌ عَلِيمٌ‏}‏",
+      "en": "The Statement of Allah \"Verily! A-afã and Al-Marwa (two mountains in Makkah) are of the Symbols of Allah...\" (V.2:158)"
+    },
+    "4496": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ فَمَنْ حَجَّ الْبَيْتَ أَوِ اعْتَمَرَ فَلاَ جُنَاحَ عَلَيْهِ أَنْ يَطَّوَّفَ بِهِمَا وَمَنْ تَطَوَّعَ خَيْرًا فَإِنَّ اللَّهَ شَاكِرٌ عَلِيمٌ‏}‏",
+      "en": "The Statement of Allah \"Verily! A-afã and Al-Marwa (two mountains in Makkah) are of the Symbols of Allah...\" (V.2:158)"
+    },
+    "4497": {
+      "ar": "باب قَوْلِهِ ‏{‏وَمِنَ النَّاسِ مَنْ يَتَّخِذُ مِنْ دُونِ اللَّهِ أَنْدَادًا‏}‏",
+      "en": "The Statement of Allah :\"And of mankind are some who take (for worship) others besides Allah as rivals (to Allah). They love them as they love Allah...\" (V.2:165)"
+    },
+    "4498": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الْقِصَاصُ فِي الْقَتْلَى الْحُرُّ بِالْحُرِّ‏}‏ إِلَى قَوْلِهِ ‏{‏عَذَابٌ أَلِيمٌ‏}‏",
+      "en": "\"O you who believe! Al- Qisas (the Law of Equality in punishment) is prescribed for you...\" (V.2:178)"
+    },
+    "4499": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الْقِصَاصُ فِي الْقَتْلَى الْحُرُّ بِالْحُرِّ‏}‏ إِلَى قَوْلِهِ ‏{‏عَذَابٌ أَلِيمٌ‏}‏",
+      "en": "\"O you who believe! Al- Qisas (the Law of Equality in punishment) is prescribed for you...\" (V.2:178)"
+    },
+    "4500": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الْقِصَاصُ فِي الْقَتْلَى الْحُرُّ بِالْحُرِّ‏}‏ إِلَى قَوْلِهِ ‏{‏عَذَابٌ أَلِيمٌ‏}‏",
+      "en": "\"O you who believe! Al- Qisas (the Law of Equality in punishment) is prescribed for you...\" (V.2:178)"
+    },
+    "4501": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ‏}‏",
+      "en": "“O you who believe! Observing As-Saum (the fasting) is prescribed for you as it was prescribed for those before you that you, may become Al- Muttaqun (V.2:183)."
+    },
+    "4502": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ‏}‏",
+      "en": "“O you who believe! Observing As-Saum (the fasting) is prescribed for you as it was prescribed for those before you that you, may become Al- Muttaqun (V.2:183)."
+    },
+    "4503": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ‏}‏",
+      "en": "“O you who believe! Observing As-Saum (the fasting) is prescribed for you as it was prescribed for those before you that you, may become Al- Muttaqun (V.2:183)."
+    },
+    "4504": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ‏}‏",
+      "en": "“O you who believe! Observing As-Saum (the fasting) is prescribed for you as it was prescribed for those before you that you, may become Al- Muttaqun (V.2:183)."
+    },
+    "4505": {
+      "ar": "باب قَوْلِهِ ‏{‏أَيَّامًا مَعْدُودَاتٍ فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ عَلَى سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ وَعَلَى الَّذِينَ يُطِيقُونَهُ فِدْيَةٌ طَعَامُ مِسْكِينٍ فَمَنْ تَطَوَّعَ خَيْرًا فَهُوَ خَيْرٌ لَهُ وَأَنْ تَصُومُوا خَيْرٌ لَكُمْ إِنْ كُنْتُمْ تَعْلَمُونَ‏}‏",
+      "en": "The Statement of Allah \"[Observing Saum (fasts)] for a fixed number of days but if any of you is ill, or on a journey, the same number (should be made up) from other days. And as for those who can fast with difficulty (e.g., an old man, etc.) they have (a choice, either to fast or) to feed a Miskin (poor person) (for every day). But whoever does good of his own accord, it is better for him. And that you fast is better for you, if only you know.\" (V.2:184)"
+    },
+    "4506": {
+      "ar": "باب ‏{‏فَمَنْ شَهِدَ مِنْكُمُ الشَّهْرَ فَلْيَصُمْهُ‏}‏",
+      "en": "\"So whoever of you sights (the crescent on the first night of) the month (of Ramadan, i.e., is present at his home), he must observe Saum (fast) that month... (V.2:185)"
+    },
+    "4507": {
+      "ar": "باب ‏{‏فَمَنْ شَهِدَ مِنْكُمُ الشَّهْرَ فَلْيَصُمْهُ‏}‏",
+      "en": "\"So whoever of you sights (the crescent on the first night of) the month (of Ramadan, i.e., is present at his home), he must observe Saum (fast) that month... (V.2:185)"
+    },
+    "4508": {
+      "ar": "باب ‏{‏أُحِلَّ لَكُمْ لَيْلَةَ الصِّيَامِ الرَّفَثُ إِلَى نِسَائِكُمْ هُنَّ لِبَاسٌ لَكُمْ وَأَنْتُمْ لِبَاسٌ لَهُنَّ عَلِمَ اللَّهُ أَنَّكُمْ كُنْتُمْ تَخْتَانُونَ أَنْفُسَكُمْ فَتَابَ عَلَيْكُمْ وَعَفَا عَنْكُمْ فَالآنَ بَاشِرُوهُنَّ وَابْتَغُوا مَا كَتَبَ اللَّهُ لَكُمْ‏}‏",
+      "en": "\"It is made lawful for you to have sexual relation with your wives on the night of As-Saum (the fasts) ... (till) ... and seek that which Allah has ordained for you (offspring).. .\" (V.2:187)"
+    },
+    "4509": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكُلُوا وَاشْرَبُوا حَتَّى يَتَبَيَّنَ لَكُمُ الْخَيْطُ الأَبْيَضُ مِنَ الْخَيْطِ الأَسْوَدِ مِنَ الْفَجْرِ ثُمَّ أَتِمُّوا الصِّيَامَ إِلَى اللَّيْلِ وَلاَ تُبَاشِرُوهُنَّ وَأَنْتُمْ عَاكِفُونَ فِي الْمَسَاجِدِ‏}‏",
+      "en": "\"...And eat and drink until the white thread (light) of dawn appears to you distinct from the black thread (darkness of the night).. .\" (V.2:187)"
+    },
+    "4510": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكُلُوا وَاشْرَبُوا حَتَّى يَتَبَيَّنَ لَكُمُ الْخَيْطُ الأَبْيَضُ مِنَ الْخَيْطِ الأَسْوَدِ مِنَ الْفَجْرِ ثُمَّ أَتِمُّوا الصِّيَامَ إِلَى اللَّيْلِ وَلاَ تُبَاشِرُوهُنَّ وَأَنْتُمْ عَاكِفُونَ فِي الْمَسَاجِدِ‏}‏",
+      "en": "\"...And eat and drink until the white thread (light) of dawn appears to you distinct from the black thread (darkness of the night).. .\" (V.2:187)"
+    },
+    "4511": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكُلُوا وَاشْرَبُوا حَتَّى يَتَبَيَّنَ لَكُمُ الْخَيْطُ الأَبْيَضُ مِنَ الْخَيْطِ الأَسْوَدِ مِنَ الْفَجْرِ ثُمَّ أَتِمُّوا الصِّيَامَ إِلَى اللَّيْلِ وَلاَ تُبَاشِرُوهُنَّ وَأَنْتُمْ عَاكِفُونَ فِي الْمَسَاجِدِ‏}‏",
+      "en": "\"...And eat and drink until the white thread (light) of dawn appears to you distinct from the black thread (darkness of the night).. .\" (V.2:187)"
+    },
+    "4512": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلَيْسَ الْبِرُّ بِأَنْ تَأْتُوا الْبُيُوتَ مِنْ ظُهُورِهَا وَلَكِنَّ الْبِرَّ مَنِ اتَّقَى وَأْتُوا الْبُيُوتَ مِنْ أَبْوَابِهَا وَاتَّقُوا اللَّهَ لَعَلَّكُمْ تُفْلِحُونَ‏}‏",
+      "en": "\"...It is not A1-Birr (piety, righteousness) that you enter the houses from the back, but A1-Birr (is the quality of the one) who fears Allah.\" (V.2:189)"
+    },
+    "4515": {
+      "ar": "باب قَوْلِهِ ‏{‏وَقَاتِلُوهُمْ حَتَّى لاَ تَكُونَ فِتْنَةٌ وَيَكُونَ الدِّينُ لِلَّهِ فَإِنِ انْتَهَوْا فَلاَ عُدْوَانَ إِلاَّ عَلَى الظَّالِمِينَ‏}‏",
+      "en": "Allah's Statement: \"And fight them until there is no more Fitnah (disbelief and worshipping of others along with Allah) and (all and every kind of) worship is for Allah (Alone). But if they cease, let there be no transgression except against Az-Zalimün (the polytheists and wrong-doers) .\" (V.2:193)"
+    },
+    "4516": {
+      "ar": "باب قَوْلِهِ ‏{‏وَأَنْفِقُوا فِي سَبِيلِ اللَّهِ وَلاَ تُلْقُوا بِأَيْدِيكُمْ إِلَى التَّهْلُكَةِ وَأَحْسِنُوا إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ‏}‏",
+      "en": "Allah's Statement: \"And spend in the Cause of Allah (i.e., Jihad of all kinds), and do not throw yourselves into destruction (by not spending your wealth in the Cause of Allah), and do good. Truly, Allah loves A1-Muhsinun (the good-doers) .\" (V.2:195)"
+    },
+    "4517": {
+      "ar": "باب قَوْلِهِ ‏{‏فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ بِهِ أَذًى مِنْ رَأْسِهِ‏}‏",
+      "en": "The Statement of Allah \"And whosoever of you is ill or has an ailment in his scalp...\" (V.2:196)"
+    },
+    "4518": {
+      "ar": "باب ‏{‏فَمَنْ تَمَتَّعَ بِالْعُمْرَةِ إِلَى الْحَجِّ‏}‏",
+      "en": "\"...And whosoever performs the 'Umra in the months of Hajj before (performing) the Hajj (i.e., Hajj At.Tamattu' and AI-Qiran) .\" (V.2:196)"
+    },
+    "4519": {
+      "ar": "باب ‏{‏لَيْسَ عَلَيْكُمْ جُنَاحٌ أَنْ تَبْتَغُوا فَضْلاً مِنْ رَبِّكُمْ‏}‏",
+      "en": "\"There is no sin on you if you ask the Bounty of your Lord (during pilgrimage by trading)...\" (V.2:198)"
+    },
+    "4520": {
+      "ar": "باب ‏{‏ثُمَّ أَفِيضُوا مِنْ حَيْثُ أَفَاضَ النَّاسُ‏}‏",
+      "en": "\"Then depart from the place whence all the people depart...\" (V.2:199)"
+    },
+    "4521": {
+      "ar": "باب ‏{‏ثُمَّ أَفِيضُوا مِنْ حَيْثُ أَفَاضَ النَّاسُ‏}‏",
+      "en": "\"Then depart from the place whence all the people depart...\" (V.2:199)"
+    },
+    "4522": {
+      "ar": "باب ‏{‏وَمِنْهُمْ مَنْ يَقُولُ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ‏}‏",
+      "en": "\"And of them there are some who say: 'Our Lord! Give us in this world that which is good and in the Hereafter that which is good...'\" (V.2:201)"
+    },
+    "4523": {
+      "ar": "باب ‏{‏وَهُوَ أَلَدُّ الْخِصَامِ‏}‏",
+      "en": "\"...Yet he is the most quarrelsome of the opponents.\" (V.2:204)"
+    },
+    "4525": {
+      "ar": "باب ‏{‏أَمْ حَسِبْتُمْ أَنْ تَدْخُلُوا الْجَنَّةَ وَلَمَّا يَأْتِكُمْ مَثَلُ الَّذِينَ خَلَوْا مِنْ قَبْلِكُمْ مَسَّتْهُمُ الْبَأْسَاءُ وَالضَّرَّاءُ‏}‏ إِلَى ‏{‏قَرِيبٌ‏}‏",
+      "en": "\"Or think you that you will enter Paradise without such (trials) as came to those who passed away before you?\" (V.2:214)"
+    },
+    "4527": {
+      "ar": "باب ‏{‏نِسَاؤُكُمْ حَرْثٌ لَكُمْ فَأْتُوا حَرْثَكُمْ أَنَّى شِئْتُمْ وَقَدِّمُوا لأَنْفُسِكُمْ‏}‏ الآيَةَ",
+      "en": "\"Your wives are a tilth for you; so go to your tilth (have sexual relations with your wives in any manner as long as it is in the vagina and not in the anus) when or how you will...\" (V.2:223)"
+    },
+    "4528": {
+      "ar": "باب ‏{‏نِسَاؤُكُمْ حَرْثٌ لَكُمْ فَأْتُوا حَرْثَكُمْ أَنَّى شِئْتُمْ وَقَدِّمُوا لأَنْفُسِكُمْ‏}‏ الآيَةَ",
+      "en": "\"Your wives are a tilth for you; so go to your tilth (have sexual relations with your wives in any manner as long as it is in the vagina and not in the anus) when or how you will...\" (V.2:223)"
+    },
+    "4529": {
+      "ar": "باب ‏{‏وَإِذَا طَلَّقْتُمُ النِّسَاءَ فَبَلَغْنَ أَجَلَهُنَّ فَلاَ تَعْضُلُوهُنَّ أَنْ يَنْكِحْنَ أَزْوَاجَهُنَّ‏}‏",
+      "en": "\"And when you have divorced women and they have fulfilled the term of their prescribed period, do not prevent them from marrying their (former) husbands...\" (V.2:232)"
+    },
+    "4530": {
+      "ar": "باب ‏{‏حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلاَةِ الْوُسْطَى‏}‏",
+      "en": "\"Guard strictly the (five obligatory) A.s-Salawãt (the prayers), especially the middle SaM! (i.e., the best prayer - 'Asr) .. .\" (V.2:238)"
+    },
+    "4531": {
+      "ar": "باب ‏{‏حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلاَةِ الْوُسْطَى‏}‏",
+      "en": "\"Guard strictly the (five obligatory) A.s-Salawãt (the prayers), especially the middle SaM! (i.e., the best prayer - 'Asr) .. .\" (V.2:238)"
+    },
+    "4532": {
+      "ar": "باب ‏{‏حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلاَةِ الْوُسْطَى‏}‏",
+      "en": "\"Guard strictly the (five obligatory) A.s-Salawãt (the prayers), especially the middle SaM! (i.e., the best prayer - 'Asr) .. .\" (V.2:238)"
+    },
+    "4533": {
+      "ar": "باب ‏{‏حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلاَةِ الْوُسْطَى‏}‏",
+      "en": "\"Guard strictly the (five obligatory) A.s-Salawãt (the prayers), especially the middle SaM! (i.e., the best prayer - 'Asr) .. .\" (V.2:238)"
+    },
+    "4534": {
+      "ar": "باب ‏{‏وَقُومُوا لِلَّهِ قَانِتِينَ‏}‏ مُطِيعِينَ",
+      "en": "\"...And stand before Allah with obedience [and do not speak to others during the Salat (prayers)]” (V.2:238)"
+    },
+    "4535": {
+      "ar": "باب قَوْلِهِ عَزَّ وَجَلَّ ‏{‏فَإِنْ خِفْتُمْ فَرِجَالاً أَوْ رُكْبَانًا فَإِذَا أَمِنْتُمْ فَاذْكُرُوا اللَّهَ كَمَا عَلَّمَكُمْ مَا لَمْ تَكُونُوا تَعْلَمُونَ‏}‏",
+      "en": "Allah's Statement: \"If you fear (an enemy), perform Salãt (prayer) on foot or riding. And when you are in safety...\" (V.2:239)"
+    },
+    "4536": {
+      "ar": "باب ‏{‏وَالَّذِينَ يُتَوَفَّوْنَ مِنْكُمْ وَيَذَرُونَ أَزْوَاجًا‏}‏",
+      "en": "\"And those of you who die and leave behind wives...\" (V.2:240)"
+    },
+    "4537": {
+      "ar": "باب ‏{‏وَإِذْ قَالَ إِبْرَاهِيمُ رَبِّ أَرِنِي كَيْفَ تُحْيِي الْمَوْتَى‏}‏",
+      "en": "\"And (remember) when Ibrãhim (Abraham) said: My Lord! Show me how You give life to the dead...\" (V.2:260)"
+    },
+    "4538": {
+      "ar": "باب قَوْلِهِ ‏{‏أَيَوَدُّ أَحَدُكُمْ أَنْ تَكُونَ لَهُ جَنَّةٌ‏}‏ إِلَى قَوْلِهِ ‏{‏تَتَفَكَّرُونَ‏}‏",
+      "en": "Allah's Statement: \"Would any of you wish to have a garden with date palms and vines ... (till) ... that you may give thought.\" (V.2:266)"
+    },
+    "4539": {
+      "ar": "باب ‏{‏لاَ يَسْأَلُونَ النَّاسَ إِلْحَافًا‏}‏",
+      "en": "\"...They do not beg of people at all...\" (V.2:273)"
+    },
+    "4540": {
+      "ar": "باب ‏{‏وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا‏}‏",
+      "en": "\"...Whereas Allah has permitted trading and forbidden Riba (usury) (V.2 :275)"
+    },
+    "4541": {
+      "ar": "باب ‏{‏يَمْحَقُ اللَّهُ الرِّبَا‏}‏ يُذْهِبُهُ",
+      "en": "\"Allah will destory Riba (usury) .\" (V.2:276)"
+    },
+    "4542": {
+      "ar": "باب ‏{‏فَأْذَنُوا بِحَرْبٍ‏}‏ فَاعْلَمُوا",
+      "en": "\"...Then take a notice of war from Allah and His Messenger...\" (V.2:279)"
+    },
+    "4543": {
+      "ar": "باب ‏{‏وَإِنْ كَانَ ذُو عُسْرَةٍ فَنَظِرَةٌ إِلَى مَيْسَرَةٍ‏}‏ ‏{‏وَأَنْ تَصَدَّقُوا خَيْرٌ لَكُمْ إِنْ كُنْتُمْ تَعْلَمُونَ‏}‏",
+      "en": "\"And if the debtor is in a hard time (has no money), then grant him time till it is easy for him to repay...\" (V.2:280)"
+    },
+    "4544": {
+      "ar": "باب ‏{‏وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ إِلَى اللَّهِ‏}‏",
+      "en": "\"And be afraid of the Day when you shall be brought back to Allah.. .\" (V.2:281)"
+    },
+    "4545": {
+      "ar": "باب ‏{‏وَإِنْ تُبْدُوا مَا فِي أَنْفُسِكُمْ أَوْ تُخْفُوهُ يُحَاسِبْكُمْ بِهِ اللَّهُ فَيَغْفِرُ لِمَنْ يَشَاءُ وَيُعَذِّبُ مَنْ يَشَاءُ وَاللَّهُ عَلَى كُلِّ شَىْءٍ قَدِيرٌ‏}‏",
+      "en": "\"And whether you disclose what is in your ownselves or conceal it...\" (V.2:284)"
+    },
+    "4546": {
+      "ar": "باب ‏{‏آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ‏}‏",
+      "en": "\"The Messenger (Muhammad ﷺ) believes in what has been sent down to him from his Lord...\" (V.2:285)"
+    },
+    "4547": {
+      "ar": "باب ‏{‏مِنْهُ آيَاتٌ مُحْكَمَاتٌ‏}‏",
+      "en": "\"In it are Verses that are entirely clear.\" (3:7)"
+    },
+    "4548": {
+      "ar": "باب ‏{‏وَإِنِّي أُعِيذُهَا بِكَ وَذُرِّيَّتَهَا مِنَ الشَّيْطَانِ الرَّجِيمِ‏}‏",
+      "en": "\"...And I seek refuge with You (Allah) for her and her offspring from Shaitan (Satan), the outcast.\" (V.3:36)"
+    },
+    "4550": {
+      "ar": "باب ‏{‏إِنَّ الَّذِينَ يَشْتَرُونَ بِعَهْدِ اللَّهِ وَأَيْمَانِهِمْ ثَمَنًا قَلِيلاً أُولَئِكَ لاَ خَلاَقَ لَهُمْ‏}‏ لاَ خَيْرَ",
+      "en": "\"Verily, those who purchase a small gain at the cost of Allah's Covenant and their oaths, they shall have no portion in the Hereafter (Paradise)... (till) ... and they shall have a painful torment.\" (V.3 -77)"
+    },
+    "4551": {
+      "ar": "باب ‏{‏إِنَّ الَّذِينَ يَشْتَرُونَ بِعَهْدِ اللَّهِ وَأَيْمَانِهِمْ ثَمَنًا قَلِيلاً أُولَئِكَ لاَ خَلاَقَ لَهُمْ‏}‏ لاَ خَيْرَ",
+      "en": "\"Verily, those who purchase a small gain at the cost of Allah's Covenant and their oaths, they shall have no portion in the Hereafter (Paradise)... (till) ... and they shall have a painful torment.\" (V.3 -77)"
+    },
+    "4552": {
+      "ar": "باب ‏{‏إِنَّ الَّذِينَ يَشْتَرُونَ بِعَهْدِ اللَّهِ وَأَيْمَانِهِمْ ثَمَنًا قَلِيلاً أُولَئِكَ لاَ خَلاَقَ لَهُمْ‏}‏ لاَ خَيْرَ",
+      "en": "\"Verily, those who purchase a small gain at the cost of Allah's Covenant and their oaths, they shall have no portion in the Hereafter (Paradise)... (till) ... and they shall have a painful torment.\" (V.3 -77)"
+    },
+    "4553": {
+      "ar": "باب ‏{‏قُلْ يَا أَهْلَ الْكِتَابِ تَعَالَوْا إِلَى كَلِمَةٍ سَوَاءٍ بَيْنَنَا وَبَيْنَكُمْ أَنْ لاَ نَعْبُدَ إِلاَّ اللَّهَ‏}‏",
+      "en": "\"Say (O Muḥammad pbuh), 'O people of the Scripture (Jews and Christians)! Come to a word that is just between us and you, that we worship none but Allah...\" (V.3:64)"
+    },
+    "4554": {
+      "ar": "باب ‏{‏لَنْ تَنَالُوا الْبِرَّ حَتَّى تُنْفِقُوا مِمَّا تُحِبُّونَ‏}‏ إِلَى ‏{‏بِهِ عَلِيمٌ‏}‏",
+      "en": "\"By no means shall you attain Al-Birr (piety, righteousness; it means here Allah's Reward, i.e., Paradise) unless you spend (in Allah's Cause) of that which you love...\" (V.3:92)"
+    },
+    "4555": {
+      "ar": "باب ‏{‏لَنْ تَنَالُوا الْبِرَّ حَتَّى تُنْفِقُوا مِمَّا تُحِبُّونَ‏}‏ إِلَى ‏{‏بِهِ عَلِيمٌ‏}‏",
+      "en": "\"By no means shall you attain Al-Birr (piety, righteousness; it means here Allah's Reward, i.e., Paradise) unless you spend (in Allah's Cause) of that which you love...\" (V.3:92)"
+    },
+    "4556": {
+      "ar": "باب ‏{‏قُلْ فَأْتُوا بِالتَّوْرَاةِ فَاتْلُوهَا إِنْ كُنْتُمْ صَادِقِينَ‏}‏",
+      "en": "\"Say (O Muḥammad pbuh): Bring here the Taurāt (Torah) and recite it, if you are truthful.\" (V.3:93)"
+    },
+    "4557": {
+      "ar": "باب ‏{‏كُنْتُمْ خَيْرَ أُمَّةٍ أُخْرِجَتْ لِلنَّاسِ‏}‏",
+      "en": "\"You (true believers in Islamic Monotheism, and real followers of Prophet Muḥammad pbuh and his Sunna) are the best of peoples ever raised up for mankind...\" (V.3:110)"
+    },
+    "4558": {
+      "ar": "باب ‏{‏إِذْ هَمَّتْ طَائِفَتَانِ مِنْكُمْ أَنْ تَفْشَلاَ‏}‏",
+      "en": "\"When two parties from among you were about to lose heart...\" (V.3:122)"
+    },
+    "4559": {
+      "ar": "باب ‏{‏لَيْسَ لَكَ مِنَ الأَمْرِ شَىْءٌ‏}‏",
+      "en": "\"Not for you (O Muḥammad pbuh, but for Allah) is the decision..\" (V.3:128)"
+    },
+    "4560": {
+      "ar": "باب ‏{‏لَيْسَ لَكَ مِنَ الأَمْرِ شَىْءٌ‏}‏",
+      "en": "\"Not for you (O Muḥammad pbuh, but for Allah) is the decision..\" (V.3:128)"
+    },
+    "4561": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالرَّسُولُ يَدْعُوكُمْ فِي أُخْرَاكُمْ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...And the Messenger (Muḥammad pbuh) was in your rear calling you back...\" (V3:153)"
+    },
+    "4562": {
+      "ar": "باب قَوْلِهِ ‏{‏أَمَنَةً نُعَاسًا‏}‏",
+      "en": "Allah's Statement: \"...He sent down security for you. Slumber...\" (V.3:154)"
+    },
+    "4563": {
+      "ar": "باب ‏{‏إِنَّ النَّاسَ قَدْ جَمَعُوا لَكُمْ‏}‏ الآيَةَ",
+      "en": "His Statement: \"Those (i.e., believers) unto whom the people (hypocrites) said, 'Verily the people (Mushrikūn) have gathered against you (a great army), therefore, fear them...\"' (V .3:173)"
+    },
+    "4564": {
+      "ar": "باب ‏{‏إِنَّ النَّاسَ قَدْ جَمَعُوا لَكُمْ‏}‏ الآيَةَ",
+      "en": "His Statement: \"Those (i.e., believers) unto whom the people (hypocrites) said, 'Verily the people (Mushrikūn) have gathered against you (a great army), therefore, fear them...\"' (V .3:173)"
+    },
+    "4565": {
+      "ar": "باب ‏{‏وَلاَ يَحْسِبَنَّ الَّذِينَ يَبْخَلُونَ بِمَا آتَاهُمُ اللَّهُ مِنْ فَضْلِهِ‏}‏ الآيَةَ",
+      "en": "\"And let not those who covetously withhold of that which Allah has bestowed on them of His Bounty .. .\" (V.3:180)"
+    },
+    "4566": {
+      "ar": "باب ‏{‏وَلَتَسْمَعُنَّ مِنَ الَّذِينَ أُوتُوا الْكِتَابَ مِنْ قَبْلِكُمْ وَمِنَ الَّذِينَ أَشْرَكُوا أَذًى كَثِيرًا‏}‏",
+      "en": "\"...And you shall certainly hear much that will grieve you from those who received the Scripture before you (Jews and Christians) and from those who ascribe partners to Allāh.. .\" (V.3:186)"
+    },
+    "4567": {
+      "ar": "باب ‏{‏لاَ يَحْسِبَنَّ الَّذِينَ يَفْرَحُونَ بِمَا أَتَوْا‏}‏",
+      "en": "\"Think not that those who rejoice in what they have done (or brought about)...\" (V.3:188)"
+    },
+    "4568": {
+      "ar": "باب ‏{‏لاَ يَحْسِبَنَّ الَّذِينَ يَفْرَحُونَ بِمَا أَتَوْا‏}‏",
+      "en": "\"Think not that those who rejoice in what they have done (or brought about)...\" (V.3:188)"
+    },
+    "4569": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ فِي خَلْقِ السَّمَوَاتِ وَالأَرْضِ‏}‏ الآيَةَ",
+      "en": "Allah's Statement: \"Verily! In the creation of the heavens and the earth, and in the alternation of night and day, there are indeed signs for men of understanding.\" (V.3:190)"
+    },
+    "4570": {
+      "ar": "باب ‏{‏الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَامًا وَقُعُودًا وَعَلَى جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَوَاتِ وَالأَرْضِ‏}‏ الآيَةَ",
+      "en": "\"Those who remember Allāh (always and in prayers), standing, sitting, and lying down on their sides; and think deeply about the creation of the heavens and the earth....\" (V.3:191)"
+    },
+    "4571": {
+      "ar": "باب ‏{‏رَبَّنَا إِنَّكَ مَنْ تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ وَمَا لِلظَّالِمِينَ مِنْ أَنْصَارٍ‏}‏",
+      "en": "\"Our Lord! Verily, whom You admit to the Fire, indeed, You have disgraced him and never will the Ẓalimūn (polytheists and wrong-doers) find any helpers.\" (V.3:192)"
+    },
+    "4572": {
+      "ar": "باب ‏{‏رَبَّنَا إِنَّنَا سَمِعْنَا مُنَادِيًا، يُنَادِي لِلإِيمَانِ‏}‏ الآيَةَ",
+      "en": "\"Our Lord! Verily, we have heard the call of one (i.e., Muḥammad pbuh) calling to Faith...\" (V.3:193)"
+    },
+    "4573": {
+      "ar": "باب ‏{‏وَإِنْ خِفْتُمْ أَنْ لاَ تُقْسِطُوا فِي الْيَتَامَى‏}‏",
+      "en": "\"And if you fear that you shall not be able to deal justly with the orphan girls...\" (V.4:3)"
+    },
+    "4574": {
+      "ar": "باب ‏{‏وَإِنْ خِفْتُمْ أَنْ لاَ تُقْسِطُوا فِي الْيَتَامَى‏}‏",
+      "en": "\"And if you fear that you shall not be able to deal justly with the orphan girls...\" (V.4:3)"
+    },
+    "4575": {
+      "ar": "باب ‏{‏وَمَنْ كَانَ فَقِيرًا فَلْيَأْكُلْ بِالْمَعْرُوفِ فَإِذَا دَفَعْتُمْ إِلَيْهِمْ أَمْوَالَهُمْ فَأَشْهِدُوا عَلَيْهِمْ‏}‏ الآيَةَ",
+      "en": "\"...But if he (the guardian) is poor, let him have for himself what is just and reasonable (according to his work). And when you release their property to them, take witness in their presence; and Allah is All-Sufficient in taking account.\" (V.4:6)"
+    },
+    "4576": {
+      "ar": "باب ‏{‏وَإِذَا حَضَرَ الْقِسْمَةَ أُولُو الْقُرْبَى وَالْيَتَامَى وَالْمَسَاكِينُ‏}‏ الآيَةَ",
+      "en": "\"And when the relatives and the orphans and the poor are present at the time of division...\" (V.4:8)"
+    },
+    "4577": {
+      "ar": "باب ‏{‏يُوصِيكُمُ اللَّهُ‏}‏",
+      "en": "\"Allah commands you as regards your children's (inheritance)...\" (V.4:11)"
+    },
+    "4578": {
+      "ar": "باب ‏{‏وَلَكُمْ نِصْفُ مَا تَرَكَ أَزْوَاجُكُمْ‏}‏",
+      "en": "Allah's Statement \"In that which your wives leave, your share is a half...\" (V.4:12)"
+    },
+    "4579": {
+      "ar": "باب ‏{‏لاَ يَحِلُّ لَكُمْ أَنْ تَرِثُوا النِّسَاءَ كَرْهًا‏}‏ الآيَةَ",
+      "en": "\"...You are forbidden to inherit women against their will, and you should not treat them with harshness, that you may take back part of the Mahr (bridal money given by the husband to his wife at the time of marriage) you have given them...\" (V.4:19)"
+    },
+    "4580": {
+      "ar": "باب ‏{‏وَلِكُلٍّ جَعَلْنَا مَوَالِيَ مِمَّا تَرَكَ الْوَالِدَانِ وَالأَقْرَبُونَ‏}‏ الآيَةَ",
+      "en": "\"And to everyone, We have appointed heirs of that (property) left by parents and relatives. To those, also, with whom you have made a pledge (brotherhood), give them their due portion [by Wasiya (wills)]. Truly, Allah is Ever a Witness over all things.\" (V.4:33)"
+    },
+    "4581": {
+      "ar": "باب ‏{‏إِنَّ اللَّهَ لاَ يَظْلِمُ مِثْقَالَ ذَرَّةٍ‏}‏ يَعْنِي زِنَةَ ذَرَّةٍ",
+      "en": "\"Surely! Allah wrongs not even of the weight of an atom (or a small ant)...\" (V.4:40)"
+    },
+    "4582": {
+      "ar": "باب ‏{‏فَكَيْفَ إِذَا جِئْنَا مِنْ كُلِّ أُمَّةٍ بِشَهِيدٍ وَجِئْنَا بِكَ عَلَى هَؤُلاَءِ شَهِيدًا‏}‏",
+      "en": "\"How (will it be) then when We bring from each nation a witness and We bring you (O Muhammad) as a witness against these people?\" (V.4:41)"
+    },
+    "4583": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِنْ كُنْتُمْ مَرْضَى أَوْ عَلَى سَفَرٍ أَوْ جَاءَ أَحَدٌ مِنْكُمْ مِنَ الْغَائِطِ‏}‏",
+      "en": "\"...And if you are ill, or on a journey, or one of you comes after answering the call of nature...\" (V.4:43)"
+    },
+    "4584": {
+      "ar": "باب ‏{‏أَطِيعُوا اللَّهَ وَأَطِيعُوا الرَّسُولَ وَأُولِي الْأَمْرِ مِنكُمْ}‏ ذَوِي الأَمْرِ",
+      "en": "\"Obey Allah and obey the Messenger (Muhammad ﷺ ) and those of you (Muslims) who are in authority...\" (V.4:59)"
+    },
+    "4585": {
+      "ar": "باب ‏{‏فَلاَ وَرَبِّكَ لاَ يُؤْمِنُونَ حَتَّى يُحَكِّمُوكَ فِيمَا شَجَرَ بَيْنَهُمْ‏}‏",
+      "en": "\"But no, by your Lord, they can have no Faith, until they make you (Muhammad ﷺ ) judge in all disputes between them...\" (V.4:65)"
+    },
+    "4586": {
+      "ar": "باب ‏{‏فَأُولَئِكَ مَعَ الَّذِينَ أَنْعَمَ اللَّهُ عَلَيْهِمْ مِنَ النَّبِيِّينَ‏}‏",
+      "en": "\"...Then they will be in the company of those on whom A11ah has bestowed His Grace, of the Prophets...\" (V.4:69)"
+    },
+    "4587": {
+      "ar": "باب قَوْلُهُ ‏{‏وَمَا لَكُمْ لاَ تُقَاتِلُونَ فِي سَبِيلِ اللَّهِ‏}‏ إِلَى ‏{‏الظَّالِمِ أَهْلُهَا‏}‏",
+      "en": "Allah's Statement \"And what is wrong with you that you fight not in the Cause of Allah... (till) ... whose people are oppressors...\" (V.4:75)"
+    },
+    "4588": {
+      "ar": "باب قَوْلُهُ ‏{‏وَمَا لَكُمْ لاَ تُقَاتِلُونَ فِي سَبِيلِ اللَّهِ‏}‏ إِلَى ‏{‏الظَّالِمِ أَهْلُهَا‏}‏",
+      "en": "Allah's Statement \"And what is wrong with you that you fight not in the Cause of Allah... (till) ... whose people are oppressors...\" (V.4:75)"
+    },
+    "4589": {
+      "ar": "باب ‏{‏فَمَا لَكُمْ فِي الْمُنَافِقِينَ فِئَتَيْنِ وَاللَّهُ أَرْكَسَهُمْ‏}‏",
+      "en": "\"Then what is the matter with you that you are divided into two parties about the hypocrites? Allah has cast them back (to disbelief) because of what they have earned...\" (V.4:88)"
+    },
+    "4590": {
+      "ar": "باب ‏{‏وَمَنْ يَقْتُلْ مُؤْمِنًا مُتَعَمِّدًا فَجَزَاؤُهُ جَهَنَّمُ‏}‏",
+      "en": "\"And whoever kills a believer intentionally, his recompense is Hell...\" (V.4:93)"
+    },
+    "4591": {
+      "ar": "باب ‏{‏وَلاَ تَقُولُوا لِمَنْ أَلْقَى إِلَيْكُمُ السَّلاَمَ لَسْتَ مُؤْمِنًا‏}‏ السِّلْمُ وَالسَّلَمُ وَالسَّلاَمُ وَاحِدٌ‏.‏",
+      "en": "\"And say not to anyone who greets you (by embracing Islam), 'You are not a believer...\" (V.4:94)"
+    },
+    "4592": {
+      "ar": "باب {لاَ يَسْتَوِي الْقَاعِدُونَ مِنَ الْمُؤْمِنِينَ وَالْمُجَاهِدُونَ فِي سَبِيلِ اللَّهِ}",
+      "en": "\"Not equal are those of the believers who sit (at home)...\" (V.4:95)"
+    },
+    "4593": {
+      "ar": "باب {لاَ يَسْتَوِي الْقَاعِدُونَ مِنَ الْمُؤْمِنِينَ وَالْمُجَاهِدُونَ فِي سَبِيلِ اللَّهِ}",
+      "en": "\"Not equal are those of the believers who sit (at home)...\" (V.4:95)"
+    },
+    "4594": {
+      "ar": "باب {لاَ يَسْتَوِي الْقَاعِدُونَ مِنَ الْمُؤْمِنِينَ وَالْمُجَاهِدُونَ فِي سَبِيلِ اللَّهِ}",
+      "en": "\"Not equal are those of the believers who sit (at home)...\" (V.4:95)"
+    },
+    "4595": {
+      "ar": "باب {لاَ يَسْتَوِي الْقَاعِدُونَ مِنَ الْمُؤْمِنِينَ وَالْمُجَاهِدُونَ فِي سَبِيلِ اللَّهِ}",
+      "en": "\"Not equal are those of the believers who sit (at home)...\" (V.4:95)"
+    },
+    "4596": {
+      "ar": "باب ‏{‏إِنَّ الَّذِينَ تَوَفَّاهُمُ الْمَلاَئِكَةُ ظَالِمِي أَنْفُسِهِمْ قَالُوا فِيمَ كُنْتُمْ قَالُوا كُنَّا مُسْتَضْعَفِينَ فِي الأَرْضِ قَالُوا أَلَمْ تَكُنْ أَرْضُ اللَّهِ وَاسِعَةً فَتُهَاجِرُوا فِيهَا‏}‏ الآيَةَ‏.‏",
+      "en": "\"Verily! As for those whom the angels take (in death) while they are wronging themselves (as they stayed among the disbelievers even though emigration was obligatory for them), they (angels) say (to them): In what (condition) were you?...\"(V.4:97)"
+    },
+    "4597": {
+      "ar": "باب‏{‏إِلاَّ الْمُسْتَضْعَفِينَ مِنَ الرِّجَالِ وَالنِّسَاءِ وَالْوِلْدَانِ لاَ يَسْتَطِيعُونَ حِيلَةً وَلاَ يَهْتَدُونَ سَبِيلاً‏}‏",
+      "en": "\"Except the weak ones among men, women...\" (V.4:98)"
+    },
+    "4598": {
+      "ar": "باب ‏{‏فَأُولَئِكَ عَسَى اللَّهُ أَنْ يَعْفُوَ عَنْهُمْ وَكَانَ اللَّهُ عَفُوًّا غَفُورًا ‏}‏",
+      "en": "\"These are they whom Allah is likely to forgive them...\" (V.4:99)"
+    },
+    "4599": {
+      "ar": "باب ‏{‏وَلاَ جُنَاحَ عَلَيْكُمْ إِنْ كَانَ بِكُمْ أَذًى مِنْ مَطَرٍ أَوْ كُنْتُمْ مَرْضَى أَنْ تَضَعُوا أَسْلِحَتَكُمْ‏}‏",
+      "en": "\"But there is no sin on you if you put away your arms because of the inconvenience of rain…\" (V.4:102)"
+    },
+    "4600": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيَسْتَفْتُونَكَ فِي النِّسَاءِ قُلِ اللَّهُ يُفْتِيكُمْ فِيهِنَّ وَمَا يُتْلَى عَلَيْكُمْ فِي الْكِتَابِ فِي يَتَامَى النِّسَاءِ‏}‏",
+      "en": "Allah's Statement: \"They ask your legal instruction concerning women, say: Allah instructs you about them, and about what is recited unto you in the Book concerning orphan girls.. .\" (V.4:127)"
+    },
+    "4601": {
+      "ar": "باب ‏{‏وَإِنِ امْرَأَةٌ خَافَتْ مِنْ بَعْلِهَا نُشُوزًا أَوْ إِعْرَاضًا‏}‏",
+      "en": "\"If a woman fears cruelty or desertion on her husband's part...\" (V.4:128)"
+    },
+    "4602": {
+      "ar": "باب ‏{‏إِنَّ الْمُنَافِقِينَ فِي الدَّرَكِ الأَسْفَلِ‏}‏",
+      "en": "\"Verily, the hypocrites will be in the lowest depths (grade) of the Fire...\" (V.4:145)"
+    },
+    "4603": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّا أَوْحَيْنَا إِلَيْكَ‏}‏ إِلَى قَوْلِهِ ‏{‏وَيُونُسَ وَهَارُونَ وَسُلَيْمَانَ‏}‏",
+      "en": "Allah's Statement: \"Verily, We have sent revelation to you, (O Muhammad ﷺ ) ... (till) ... as We sent revelation to Nuh (Noah) and Yunus (Jonah), Hãrün (Aaron) and Sulaimãn (Solomon)...\" (V.4:163)"
+    },
+    "4604": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّا أَوْحَيْنَا إِلَيْكَ‏}‏ إِلَى قَوْلِهِ ‏{‏وَيُونُسَ وَهَارُونَ وَسُلَيْمَانَ‏}‏",
+      "en": "Allah's Statement: \"Verily, We have sent revelation to you, (O Muhammad ﷺ ) ... (till) ... as We sent revelation to Nuh (Noah) and Yunus (Jonah), Hãrün (Aaron) and Sulaimãn (Solomon)...\" (V.4:163)"
+    },
+    "4605": {
+      "ar": "باب {‏يَسْتَفْتُونَكَ قُلِ اللَّهُ يُفْتِيكُمْ فِي الْكَلاَلَةِ إِنِ امْرُؤٌ هَلَكَ لَيْسَ لَهُ وَلَدٌ وَلَهُ أُخْتٌ فَلَهَا نِصْفُ مَا تَرَكَ وَهُوَ يَرِثُهَا إِنْ لَمْ يَكُنْ لَهَا وَلَدٌ‏}",
+      "en": "\"They ask you for a legal verdict. Say: 'Allah directs (thus) about Al-Kalal,a (those who leave neither descendants nor ascendants as heirs). If it is a man that dies, leaving a sister, but no child, she shall have half the inheritance. If (such a deceased was) a woman who left no child, her brother takes her inheritance...\" (V.4:176)"
+    },
+    "4606": {
+      "ar": "باب قَوْلِهِ ‏{‏الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ‏}‏",
+      "en": "Allah's Statement: \"This day, I have perfected your religion for you...\" (V.5:3)"
+    },
+    "4607": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا‏}‏",
+      "en": "Allah's Statement: \"...And you find no water, then perform Tayammum with clean earth...\" (V.5:6)"
+    },
+    "4608": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا‏}‏",
+      "en": "Allah's Statement: \"...And you find no water, then perform Tayammum with clean earth...\" (V.5:6)"
+    },
+    "4609": {
+      "ar": "باب قَوْلِهِ ‏{‏فَاذْهَبْ أَنْتَ وَرَبُّكَ فَقَاتِلاَ إِنَّا هَا هُنَا قَاعِدُونَ‏}‏",
+      "en": "The Statement of Allah:\"...So go you and your Lord and fight you two, we are sitting right here.\" (V.5:24)"
+    },
+    "4610": {
+      "ar": "باب ‏{‏إِنَّمَا جَزَاءُ الَّذِينَ يُحَارِبُونَ اللَّهَ وَرَسُولَهُ وَيَسْعَوْنَ فِي الأَرْضِ فَسَادًا أَنْ يُقَتَّلُوا أَوْ يُصَلَّبُوا‏}‏  إِلَى قَوْلِهِ ‏{‏أَوْ يُنْفَوْا مِنَ الأَرْضِ‏}‏",
+      "en": "\"The recompense of those who wage war against Allah and His Messenger, and do mischief in the land is only that they shall be killed or crucified or their hands and feet be cut off from opposite sides...\" (V.5:33)"
+    },
+    "4611": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالْجُرُوحَ قِصَاصٌ‏}‏",
+      "en": "Allah's Statement: \"...And wounds, equal for equal (A1-Qisas i.e., the law of equality in punishment)...\" (V.5:45)"
+    },
+    "4612": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الرَّسُولُ بَلِّغْ مَا أُنْزِلَ إِلَيْكَ مِنْ رَبِّكَ‏}‏",
+      "en": "\"O Messenger (Muhammad ﷺ)! Proclaim (the Message) which has been sent down to you from your Lord...\" (V.5:67)"
+    },
+    "4613": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ يُؤَاخِذُكُمُ اللَّهُ بِاللَّغْوِ فِي أَيْمَانِكُمْ‏}‏",
+      "en": "Allah's Statement: \"Allah will not punish you for what is unintentional in your oaths...\" (V.5:89)"
+    },
+    "4614": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ يُؤَاخِذُكُمُ اللَّهُ بِاللَّغْوِ فِي أَيْمَانِكُمْ‏}‏",
+      "en": "Allah's Statement: \"Allah will not punish you for what is unintentional in your oaths...\" (V.5:89)"
+    },
+    "4615": {
+      "ar": "باب ‏{‏لاَ تُحَرِّمُوا طَيِّبَاتِ مَا أَحَلَّ اللَّهُ لَكُمْ‏}‏",
+      "en": "The Statement of Allah: \"O you who believe! Make not unlawful the Tayyibãt (all that is good as regards foods, things, deeds, beliefs, persons) which Allah has made lawful to you...\" (V.5:87)"
+    },
+    "4616": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّمَا الْخَمْرُ وَالْمَيْسِرُ وَالأَنْصَابُ وَالأَزْلاَمُ رِجْسٌ مِنْ عَمَلِ الشَّيْطَانِ‏}‏",
+      "en": "Allah's Statement: \"Intoxicants (all kinds of alcoholic drinks), gambling, Al-Ansab  and Al-AzIam (arrows for seeking luck or a decision) are an abomination of Satan's handiwork...\" (V.5:90)"
+    },
+    "4617": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّمَا الْخَمْرُ وَالْمَيْسِرُ وَالأَنْصَابُ وَالأَزْلاَمُ رِجْسٌ مِنْ عَمَلِ الشَّيْطَانِ‏}‏",
+      "en": "Allah's Statement: \"Intoxicants (all kinds of alcoholic drinks), gambling, Al-Ansab  and Al-AzIam (arrows for seeking luck or a decision) are an abomination of Satan's handiwork...\" (V.5:90)"
+    },
+    "4618": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّمَا الْخَمْرُ وَالْمَيْسِرُ وَالأَنْصَابُ وَالأَزْلاَمُ رِجْسٌ مِنْ عَمَلِ الشَّيْطَانِ‏}‏",
+      "en": "Allah's Statement: \"Intoxicants (all kinds of alcoholic drinks), gambling, Al-Ansab  and Al-AzIam (arrows for seeking luck or a decision) are an abomination of Satan's handiwork...\" (V.5:90)"
+    },
+    "4619": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّمَا الْخَمْرُ وَالْمَيْسِرُ وَالأَنْصَابُ وَالأَزْلاَمُ رِجْسٌ مِنْ عَمَلِ الشَّيْطَانِ‏}‏",
+      "en": "Allah's Statement: \"Intoxicants (all kinds of alcoholic drinks), gambling, Al-Ansab  and Al-AzIam (arrows for seeking luck or a decision) are an abomination of Satan's handiwork...\" (V.5:90)"
+    },
+    "4620": {
+      "ar": "باب‏{‏لَيْسَ عَلَى الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ جُنَاحٌ فِيمَا طَعِمُوا‏}‏إِلَى قَوْلِهِ ‏{‏وَاللَّهُ يُحِبُّ الْمُحْسِنِينَ‏}‏",
+      "en": "\"Those who believe and do righteous good deeds, there is no sin on them for what they ate (in the past)...\" (V.5:93)"
+    },
+    "4621": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَسْأَلُوا عَنْ أَشْيَاءَ، إِنْ تُبْدَ لَكُمْ تَسُؤْكُمْ‏}‏",
+      "en": "Allah's Statement: \"...Ask not about things which, if made plain to you, may cause you trouble...\" (V.5:101)"
+    },
+    "4622": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَسْأَلُوا عَنْ أَشْيَاءَ، إِنْ تُبْدَ لَكُمْ تَسُؤْكُمْ‏}‏",
+      "en": "Allah's Statement: \"...Ask not about things which, if made plain to you, may cause you trouble...\" (V.5:101)"
+    },
+    "4623": {
+      "ar": "باب ‏{‏مَا جَعَلَ اللَّهُ مِنْ بَحِيرَةٍ وَلاَ سَائِبَةٍ وَلاَ وَصِيلَةٍ وَلاَ حَامٍ‏}‏",
+      "en": "'Allah has not instituted things like Bahirah or a Sã'ibah, or a Wasilah or a Ham...\" (V.5:103)"
+    },
+    "4624": {
+      "ar": "باب ‏{‏مَا جَعَلَ اللَّهُ مِنْ بَحِيرَةٍ وَلاَ سَائِبَةٍ وَلاَ وَصِيلَةٍ وَلاَ حَامٍ‏}‏",
+      "en": "'Allah has not instituted things like Bahirah or a Sã'ibah, or a Wasilah or a Ham...\" (V.5:103)"
+    },
+    "4625": {
+      "ar": "باب ‏{‏وَكُنْتُ عَلَيْهِمْ شَهِيدًا مَا دُمْتُ فِيهِمْ فَلَمَّا تَوَفَّيْتَنِي كُنْتَ أَنْتَ الرَّقِيبَ عَلَيْهِمْ وَأَنْتَ عَلَى كُلِّ شَىْءٍ شَهِيدٌ‏}‏",
+      "en": "\"And I was a witness over them while I dwelt amongst them; but when You took me up, You were the Watcher over them, and You are a Witness to all things.\" (V.5:117)"
+    },
+    "4626": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنْ تُعَذِّبْهُمْ فَإِنَّهُمْ عِبَادُكَ وَإِنْ تَغْفِرْ لَهُمْ فَإِنَّكَ أَنْتَ الْعَزِيزُ الْحَكِيمُ‏}‏",
+      "en": "Allah's Statement: \"If You punish them, they are Your slaves.\"(V.5:118)"
+    },
+    "4627": {
+      "ar": "باب ‏{‏وَعِنْدَهُ مَفَاتِحُ الْغَيْبِ لاَ يَعْلَمُهَا إِلاَّ هُوَ‏}‏",
+      "en": "\"And With Him are the keys of the Ghaib, (all that is hidden), none knows them but He...\" (V.6:59)"
+    },
+    "4628": {
+      "ar": "باب قَوْلِهِ ‏{‏قُلْ هُوَ الْقَادِرُ عَلَى أَنْ يَبْعَثَ عَلَيْكُمْ عَذَابًا مِنْ فَوْقِكُمْ‏}‏ الآيَةَ",
+      "en": "\"Say: He has power to send torment on you from above...\" (V.6:65)"
+    },
+    "4629": {
+      "ar": "باب ‏{‏وَلَمْ يَلْبِسُوا إِيمَانَهُمْ بِظُلْمٍ‏}‏",
+      "en": "\"It is those who believe (in the Oneness of Allah and worship none but Him Alone) and confuse not their belief with Zuim (wrong i.e., by worshipping others besides Allah).. .\" (V.6:82)"
+    },
+    "4630": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيُونُسَ وَلُوطًا وَكُلاًّ فَضَّلْنَا عَلَى الْعَالَمِينَ‏}‏",
+      "en": "The Statement of Allah: \"...And Yünus (Jonah) and Lut (Lot), and each one of them We preferred above Al-Alamin (mankind and jinn) (of their times)\" (V.6:86)"
+    },
+    "4631": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيُونُسَ وَلُوطًا وَكُلاًّ فَضَّلْنَا عَلَى الْعَالَمِينَ‏}‏",
+      "en": "The Statement of Allah: \"...And Yünus (Jonah) and Lut (Lot), and each one of them We preferred above Al-Alamin (mankind and jinn) (of their times)\" (V.6:86)"
+    },
+    "4632": {
+      "ar": "باب قَوْلِهِ ‏{‏أُولَئِكَ الَّذِينَ هَدَى اللَّهُ فَبِهُدَاهُمُ اقْتَدِهْ‏}‏",
+      "en": "The Statement of Allah: \"They are those whom Allah had guided. So, follow their guidance...\" (V.6:90)"
+    },
+    "4633": {
+      "ar": "باب قَوْلِهِ ‏{‏وَعَلَى الَّذِينَ هَادُوا حَرَّمْنَا كُلَّ ذِي ظُفُرٍ وَمِنَ الْبَقَرِ وَالْغَنَمِ حَرَّمْنَا عَلَيْهِمْ شُحُومَهُمَا‏}‏ الآيَةَ",
+      "en": "Allah's Statement: \"And unto those who are Jews, We forbade every (animal) with undivided hoof...\" (V.6:146)"
+    },
+    "4634": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلاَ تَقْرَبُوا الْفَوَاحِشَ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ‏}‏",
+      "en": "The Statement of Allah: \"...Come not near to Al-Fawahish (shameful sins, illegal sexual intercourse), whether committed openly or secretly...\" (V.6:151)"
+    },
+    "4635": {
+      "ar": "بَابُ قَوْلِهِ: {هَلُمَّ شُهَدَاءَكُمُ}:",
+      "en": "The Statement of Allah: \"Say: 'Bring forward your witnesses...\" (V.6:150)"
+    },
+    "4636": {
+      "ar": "باب ‏{‏لاَ يَنْفَعُ نَفْسًا إِيمَانُهَا‏}‏",
+      "en": "\"The day that some of the signs of your Lord do come, no good will it do to a person to believe...\" (V.6:158)"
+    },
+    "4637": {
+      "ar": "باب قَوْلِ اللَّهِ عَزَّ وَجَلَّ ‏{‏قُلْ إِنَّمَا حَرَّمَ رَبِّيَ الْفَوَاحِشَ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ‏}‏",
+      "en": "The Statement of Allah: \"Say (O Muhammad ﷺ): '(But) the things that my Lord has indeed forbidden are Al-Fawãhish (great evil sins, every kind of unlawful sexual intercourse) whether committed openly or secretly.\"' (V.7:33)"
+    },
+    "4638": {
+      "ar": "باب ‏{‏وَلَمَّا جَاءَ مُوسَى لِمِيقَاتِنَا وَكَلَّمَهُ رَبُّهُ قَالَ رَبِّ أَرِنِي أَنْظُرْ إِلَيْكَ قَالَ لَنْ تَرَانِي وَلَكِنِ انْظُرْ إِلَى الْجَبَلِ فَإِنِ اسْتَقَرَّ مَكَانَهُ فَسَوْفَ تَرَانِي فَلَمَّا تَجَلَّى رَبُّهُ لِلْجَبَلِ جَعَلَهُ دَكًّا وَخَرَّ مُوسَى صَعِقًا فَلَمَّا أَفَاقَ قَالَ سُبْحَانَكَ تُبْتُ إِلَيْكَ وَأَنَا أَوَّلُ الْمُؤْمِنِينَ‏}‏",
+      "en": "\"And when Musa (Moses) came at the time and place appointed by Us, and his Lord (Allah) spoke to him, he said, 'O my Lord! Show me (Yourself) that I may look upon You.\" (V.7:143)"
+    },
+    "4639": {
+      "ar": "الْمَنَّ وَالسَّلْوَى",
+      "en": "Manna and quails"
+    },
+    "4640": {
+      "ar": "{‏قُلْ يَا أَيُّهَا النَّاسُ إِنِّي رَسُولُ اللَّهِ إِلَيْكُمْ جَمِيعًا الَّذِي لَهُ مُلْكُ السَّمَوَاتِ وَالأَرْضِ لاَ إِلَهَ إِلاَّ هُوَ يُحْيِي وَيُمِيتُ فَآمِنُوا بِاللَّهِ وَرَسُولِهِ النَّبِيِّ الأُمِّيِّ الَّذِي يُؤْمِنُ بِاللَّهِ وَكَلِمَاتِهِ وَاتَّبِعُوهُ لَعَلَّكُمْ تَهْتَدُونَ‏}",
+      "en": "\"Say (O Muhammad ﷺ : 'O mankind. Verily, I am sent to you all as the Messenger of Allah - to Whom belongs the dominion of the heavens and the earth. Lailaha ilIa Huwa (none has the right to be worshipped but He). It is He Who gives life and causes death. So believe in Allah and His Messenger (Muhammad ﷺ,), the Prophet who can neither read nor write (i.e., Muhammad ﷺ) ,who believes in Allah and His Words [(this Qur'an), the Taurat (Torah) and the Injeel (Gpspel) and also Allah's Word: \"Be! - and he was, i.e., 'Isa (Jesus) son of Maryam (Mary) ;and follow him so that you may be guided.\" (V.7:158)"
+    },
+    "4641": {
+      "ar": "باب قَوْلِهِ ‏{‏وَقُولُوا حِطَّةٌ‏}‏",
+      "en": "Allah's Saying: \"And say ... Hittatun...\" [i.e., (O Allah) forgive our sins] (V.7:161)"
+    },
+    "4642": {
+      "ar": "باب ‏{‏خُذِ الْعَفْوَ وَأْمُرْ بِالْعُرْفِ وَأَعْرِضْ عَنِ الْجَاهِلِينَ‏}‏ الْعُرْفُ: الْمَعْرُوفُ",
+      "en": "\"Show forgiveness, enjoin what is good, and turn away from the foolish (i.e., don't punish them).\" (V.7:199)"
+    },
+    "4643": {
+      "ar": "باب ‏{‏خُذِ الْعَفْوَ وَأْمُرْ بِالْعُرْفِ وَأَعْرِضْ عَنِ الْجَاهِلِينَ‏}‏ الْعُرْفُ: الْمَعْرُوفُ",
+      "en": "\"Show forgiveness, enjoin what is good, and turn away from the foolish (i.e., don't punish them).\" (V.7:199)"
+    },
+    "4644": {
+      "ar": "باب ‏{‏خُذِ الْعَفْوَ وَأْمُرْ بِالْعُرْفِ وَأَعْرِضْ عَنِ الْجَاهِلِينَ‏}‏ الْعُرْفُ: الْمَعْرُوفُ",
+      "en": "\"Show forgiveness, enjoin what is good, and turn away from the foolish (i.e., don't punish them).\" (V.7:199)"
+    },
+    "4645": {
+      "ar": "باب قَوْلُهُ ‏{‏يَسْأَلُونَكَ عَنِ الأَنْفَالِ، قُلِ الأَنْفَالُ لِلَّهِ وَالرَّسُولِ فَاتَّقُوا اللَّهَ وَأَصْلِحُوا ذَاتَ بَيْنِكُمْ‏}‏",
+      "en": "The Statement of Allah: \"They ask you (O Muhammad  ﷺ) about Al-Anfal (the spoils of war). Say: 'The spoils are for Allah and the Messenger ﷺ.' So fear Allah and adjust all matters of difference among you...\" (V.8:1)"
+    },
+    "4646": {
+      "ar": "باب ‏{‏إِنَّ شَرَّ الدَّوَابِّ عِنْدَ اللَّهِ الصُّمُّ الْبُكْمُ الَّذِينَ لاَ يَعْقِلُونَ‏}‏",
+      "en": "\"Verily! The worst of (moving) living creatures with Allah are the deaf and the dumb, those who understand not (i.e., the disbelievers) .\" (V.8:22)"
+    },
+    "4647": {
+      "ar": "‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَجِيبُوا لِلَّهِ وَلِلرَّسُولِ إِذَا دَعَاكُمْ لِمَا يُحْيِيكُمْ وَاعْلَمُوا أَنَّ اللَّهَ يَحُولُ بَيْنَ الْمَرْءِ وَقَلْبِهِ وَأَنَّهُ إِلَيْهِ تُحْشَرُونَ‏}‏",
+      "en": "\"O you who believe! Answer Allah (by obeying Him) and (His) Messenger when he () calls you to that which will give you life, and know that Allah comes in between a man and his heart (i.e., He prevents an evil person to decide anything). And verily, to Him you shall (all) be gathered.\" (V.8:24)"
+    },
+    "4648": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِذْ قَالُوا اللَّهُمَّ إِنْ كَانَ هَذَا هُوَ الْحَقَّ مِنْ عِنْدِكَ فَأَمْطِرْ عَلَيْنَا حِجَارَةً مِنَ السَّمَاءِ أَوِ ائْتِنَا بِعَذَابٍ أَلِيمٍ‏}‏",
+      "en": "The Statement of Allah: \"And (remember) when they said, 'O Allah! If this (the Qur'an) is indeed the truth (revealed) from You, then rain down stones on us...\" (V.8:32)"
+    },
+    "4649": {
+      "ar": "باب ‏{‏وَمَا كَانَ اللَّهُ لِيُعَذِّبَهُمْ وَأَنْتَ فِيهِمْ وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ‏}‏",
+      "en": "The Statement of Allah: \"And Allah would not punish them while you (Muhammad ﷺ) are amongst them, nor will He punish them while they seek (Allah's) forgiveness.\" (V.8:33)"
+    },
+    "4650": {
+      "ar": "باب ‏{‏وَقَاتِلُوهُمْ حَتَّى لاَ تَكُونَ فِتْنَةٌ‏}‏",
+      "en": "\"And fight them until there is no more Fitnah (disbelief and polytheism, i.e., worshipping others besides Allah) and the religion (worship) will be all for Allah (Alone) (in the whole of the world)...\" (V.8:39)"
+    },
+    "4651": {
+      "ar": "باب ‏{‏وَقَاتِلُوهُمْ حَتَّى لاَ تَكُونَ فِتْنَةٌ‏}‏",
+      "en": "\"And fight them until there is no more Fitnah (disbelief and polytheism, i.e., worshipping others besides Allah) and the religion (worship) will be all for Allah (Alone) (in the whole of the world)...\" (V.8:39)"
+    },
+    "4652": {
+      "ar": "باب ‏{‏يَا أَيُّهَا النَّبِيُّ حَرِّضِ الْمُؤْمِنِينَ عَلَى الْقِتَالِ إِنْ يَكُنْ مِنْكُمْ عِشْرُونَ صَابِرُونَ يَغْلِبُوا مِائَتَيْنِ وَإِنْ يَكُنْ مِنْكُمْ مِائَةٌ يَغْلِبُوا أَلْفًا مِنَ الَّذِينَ كَفَرُوا بِأَنَّهُمْ قَوْمٌ لاَ يَفْقَهُونَ‏}‏",
+      "en": "\"0 Prophet (Muhammad ﷺ)! Urge the believers to fight...\" (V.8:65)"
+    },
+    "4653": {
+      "ar": "باب ‏{‏الآنَ خَفَّفَ اللَّهُ عَنْكُمْ وَعَلِمَ أَنَّ فِيكُمْ ضُعْفًا‏}‏ الآيَةَ إِلَى قَوْلِهِ‏{‏وَاللَّهُ مَعَ الصَّابِرِينَ‏}‏",
+      "en": "\"Now that Allah has lightened your (task), for He knows that there is weakness in you...\" (V.8:66)"
+    },
+    "4654": {
+      "ar": "باب قَوْلِهِ ‏{‏بَرَاءَةٌ مِنَ اللَّهِ وَرَسُولِهِ إِلَى الَّذِينَ عَاهَدْتُمْ مِنَ الْمُشْرِكِينَ‏}‏",
+      "en": "Allah's Statement: \"Freedom from (all) obligations (is declared) from Allah and His Messenger ﷺ to those of the Mushrikin [polytheists, pagans, idolaters, disbelievers in the Oneness of Allah and in His Messenger Muhammad ﷺ] with whom you made a treaty.\" (V.9:1)"
+    },
+    "4655": {
+      "ar": "باب قَوْلِهِ ‏{‏فَسِيحُوا فِي الأَرْضِ أَرْبَعَةَ أَشْهُرٍ وَاعْلَمُوا أَنَّكُمْ غَيْرُ مُعْجِزِي اللَّهِ وَأَنَّ اللَّهَ مُخْزِي الْكَافِرِينَ‏}‏",
+      "en": "The Statement of Allah: \"So travel freely (O Mushrikün) for four months (as you will) throughout the land, but know that you cannot escape (from the punishment of) Allah, and Allah will disgrace the disbelievers.\" (V.9:2)"
+    },
+    "4656": {
+      "ar": "باب قَوْلِهِ ‏{‏وَأَذَانٌ مِنَ اللَّهِ وَرَسُولِهِ إِلَى النَّاسِ يَوْمَ الْحَجِّ الأَكْبَرِ أَنَّ اللَّهَ بَرِيءٌ مِنَ الْمُشْرِكِينَ وَرَسُولُهُ فَإِنْ تُبْتُمْ فَهُوَ خَيْرٌ لَكُمْ وَإِنْ تَوَلَّيْتُمْ فَاعْلَمُوا أَنَّكُمْ غَيْرُ مُعْجِزِي اللَّهِ وَبَشِّرِ الَّذِينَ كَفَرُوا بِعَذَابٍ أَلِيمٍ‏}‏",
+      "en": "Allah's Statement: \"And a declaration from Allah and His Messenger... (up to)... Mushrikün .\" (V.9:3)"
+    },
+    "4657": {
+      "ar": "‏باب{‏إِلاَّ الَّذِينَ عَاهَدْتُمْ مِنَ الْمُشْرِكِينَ‏}‏",
+      "en": "\"Except those of the Mushrikün [polytheists, pagans, idolaters, and disbelievers in the Oneness of Allah and in His Messenger Muhammad ﷺ] with whom you (Muslims) have a treaty...\" (V.9:4)"
+    },
+    "4658": {
+      "ar": "باب ‏{‏فَقَاتِلُوا أَئِمَّةَ الْكُفْرِ إِنَّهُمْ لاَ أَيْمَانَ لَهُمْ‏}‏",
+      "en": "The Statement of Allah: \"Fight you the leaders of disbelief (chiefs of Quraish - Mushrikün of Makkah) for surely their oaths are nothing to them...\" (V.9:12)"
+    },
+    "4659": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالَّذِينَ يَكْنِزُونَ الذَّهَبَ وَالْفِضَّةَ وَلاَ يُنْفِقُونَهَا فِي سَبِيلِ اللَّهِ فَبَشِّرْهُمْ بِعَذَابٍ أَلِيمٍ‏}‏",
+      "en": "The Statement of Allah: \"...And those who hoard up gold and silver (AI-Kanz—the money, the Zakãt of which has not been paid) and spend it not in the Way of Allah—announce to them a painful torment.\" (V.9:34)"
+    },
+    "4660": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالَّذِينَ يَكْنِزُونَ الذَّهَبَ وَالْفِضَّةَ وَلاَ يُنْفِقُونَهَا فِي سَبِيلِ اللَّهِ فَبَشِّرْهُمْ بِعَذَابٍ أَلِيمٍ‏}‏",
+      "en": "The Statement of Allah: \"...And those who hoard up gold and silver (AI-Kanz—the money, the Zakãt of which has not been paid) and spend it not in the Way of Allah—announce to them a painful torment.\" (V.9:34)"
+    },
+    "4661": {
+      "ar": "باب قَوْلِهِ عَزَّ وَجَلَّ ‏{‏يَوْمَ يُحْمَى عَلَيْهَا فِي نَارِ جَهَنَّمَ فَتُكْوَى بِهَا جِبَاهُهُمْ وَجُنُوبُهُمْ وَظُهُورُهُمْ هَذَا مَا كَنَزْتُمْ لأَنْفُسِكُمْ فَذُوقُوا مَا كُنْتُمْ تَكْنِزُونَ‏}‏",
+      "en": "The Statement of Allah \"On the Day when that (Al-Kanz—money gold and silver, etc., the Zakät of which has not been paid) will be heated in the fire of Hell, and with it will be branded their foreheads…\" (V.9:35)"
+    },
+    "4662": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ عِدَّةَ الشُّهُورِ عِنْدَ اللَّهِ اثْنَا عَشَرَ شَهْرًا فِي كِتَابِ اللَّهِ يَوْمَ خَلَقَ السَّمَوَاتِ وَالأَرْضَ مِنْهَا أَرْبَعَةٌ حُرُمٌ‏}‏ ‏{‏الْقَيِّمُ‏}‏ هُوَ الْقَائِمُ‏.‏",
+      "en": "The Statement of Allah: \"Verily, the number of months with Allah is twelve months (in a year) so was it ordained by Allah on the Day when He created the heavens and the earth; of them four are sacred, (i.e., the 1st, the 7th, the 11th, and the 12th months of the Islamic calendar). That is the right religion; so wrong not yourself therein.. .\" (V.9:36)"
+    },
+    "4663": {
+      "ar": "باب قَوْلِهِ ‏{‏ثَانِيَ اثْنَيْنِ إِذْ هُمَا فِي الْغَارِ‏}‏",
+      "en": "The Statement of Allah: “...The second of two, when they (Muhammad ﷺ and Abü Bakr were in the cave, and he ﷺ said to his companion (Abu Bakr ) ‘Be not sad (or afraid), surely Allah is with us.'\" (V.9:40)"
+    },
+    "4664": {
+      "ar": "باب قَوْلِهِ ‏{‏ثَانِيَ اثْنَيْنِ إِذْ هُمَا فِي الْغَارِ‏}‏",
+      "en": "The Statement of Allah: “...The second of two, when they (Muhammad ﷺ and Abü Bakr were in the cave, and he ﷺ said to his companion (Abu Bakr ) ‘Be not sad (or afraid), surely Allah is with us.'\" (V.9:40)"
+    },
+    "4665": {
+      "ar": "باب قَوْلِهِ ‏{‏ثَانِيَ اثْنَيْنِ إِذْ هُمَا فِي الْغَارِ‏}‏",
+      "en": "The Statement of Allah: “...The second of two, when they (Muhammad ﷺ and Abü Bakr were in the cave, and he ﷺ said to his companion (Abu Bakr ) ‘Be not sad (or afraid), surely Allah is with us.'\" (V.9:40)"
+    },
+    "4666": {
+      "ar": "باب قَوْلِهِ ‏{‏ثَانِيَ اثْنَيْنِ إِذْ هُمَا فِي الْغَارِ‏}‏",
+      "en": "The Statement of Allah: “...The second of two, when they (Muhammad ﷺ and Abü Bakr were in the cave, and he ﷺ said to his companion (Abu Bakr ) ‘Be not sad (or afraid), surely Allah is with us.'\" (V.9:40)"
+    },
+    "4667": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالْمُؤَلَّفَةِ قُلُوبُهُمْ‏}‏",
+      "en": "The Statement of Allah \"...And (for) to attract the hearts of those who have been inclined (towards Islam) ; and to free the captives...\" (V.9:60)"
+    },
+    "4668": {
+      "ar": "باب قَوْلِهِ ‏{‏الَّذِينَ يَلْمِزُونَ الْمُطَّوِّعِينَ مِنَ الْمُؤْمِنِينَ‏}‏",
+      "en": "The Statement of Allah \"Those who defame such of the believers who give charity (in Allah's Cause) voluntarily...\" (V.9:79)"
+    },
+    "4669": {
+      "ar": "باب قَوْلِهِ ‏{‏الَّذِينَ يَلْمِزُونَ الْمُطَّوِّعِينَ مِنَ الْمُؤْمِنِينَ‏}‏",
+      "en": "The Statement of Allah \"Those who defame such of the believers who give charity (in Allah's Cause) voluntarily...\" (V.9:79)"
+    },
+    "4670": {
+      "ar": "باب قَوْلِهِ ‏{‏اسْتَغْفِرْ لَهُمْ أَوْ لاَ تَسْتَغْفِرْ لَهُمْ إِنْ تَسْتَغْفِرْ لَهُمْ سَبْعِينَ مَرَّةً‏}‏",
+      "en": "The Statement of Allah 'Whether you (O Muhammad ﷺ ask forgiveness for them (hypocrites) or ask not forgiveness for them - (and even) if you ask seventy times for their forgiveness – Allah will not forgive them...\" (V.9:80)"
+    },
+    "4671": {
+      "ar": "باب قَوْلِهِ ‏{‏اسْتَغْفِرْ لَهُمْ أَوْ لاَ تَسْتَغْفِرْ لَهُمْ إِنْ تَسْتَغْفِرْ لَهُمْ سَبْعِينَ مَرَّةً‏}‏",
+      "en": "The Statement of Allah 'Whether you (O Muhammad ﷺ ask forgiveness for them (hypocrites) or ask not forgiveness for them - (and even) if you ask seventy times for their forgiveness – Allah will not forgive them...\" (V.9:80)"
+    },
+    "4672": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلاَ تُصَلِّ عَلَى أَحَدٍ مِنْهُمْ مَاتَ أَبَدًا وَلاَ تَقُمْ عَلَى قَبْرِهِ‏}‏",
+      "en": "The Statement of Allah: 'And never (O Muhammad ﷺ ) pray (funeral prayer) for any of them (hypocrites) who dies, nor stand at his grave.\" (V.9:84)"
+    },
+    "4673": {
+      "ar": "باب قَوْلِهِ ‏{‏سَيَحْلِفُونَ بِاللَّهِ لَكُمْ إِذَا انْقَلَبْتُمْ إِلَيْهِمْ لِتُعْرِضُوا عَنْهُمْ فَأَعْرِضُوا عَنْهُمْ إِنَّهُمْ رِجْسٌ وَمَأْوَاهُمْ جَهَنَّمُ جَزَاءً بِمَا كَانُوا يَكْسِبُونَ‏}‏",
+      "en": "The Statement of Allah: \"They will swear by Allah to you (Muslims) when you return to them, that you may turn away from them...\" (V.9:95)"
+    },
+    "4674": {
+      "ar": "باب قَوْلِهِ ‏{‏وَآخَرُونَ اعْتَرَفُوا بِذُنُوبِهِمْ خَلَطُوا عَمَلاً صَالِحًا وَآخَرَ سَيِّئًا عَسَى اللَّهُ أَنْ يَتُوبَ عَلَيْهِمْ إِنَّ اللَّهَ غَفُورٌ رَحِيمٌ‏}‏",
+      "en": "The Statement of Allah \"And (there are) others who have acknowledged their sins...\" (V.9:102)"
+    },
+    "4675": {
+      "ar": "باب قَوْلِهِ ‏{‏مَا كَانَ لِلنَّبِيِّ وَالَّذِينَ آمَنُوا أَنْ يَسْتَغْفِرُوا لِلْمُشْرِكِينَ‏}‏",
+      "en": "The Statement of Allah \"It is not (proper) for the Prophet (ﷺ) and those who believe to ask for Allah's forgiveness for the Mushrikun [polytheists, pagans, idolaters, and disbelievers in the Oneness of Allah and in His Messenger Muhammad ﷺ] . . .\"(V.9 :113)"
+    },
+    "4676": {
+      "ar": "باب قَوْلِهِ ‏{‏لَقَدْ تَابَ اللَّهُ عَلَى النَّبِيِّ وَالْمُهَاجِرِينَ وَالأَنْصَارِ الَّذِينَ اتَّبَعُوهُ فِي سَاعَةِ الْعُسْرَةِ مِنْ بَعْدِ مَا كَادَ يَزِيغُ قُلُوبُ فَرِيقٍ مِنْهُمْ ثُمَّ تَابَ عَلَيْهِمْ إِنَّهُ بِهِمْ رَءُوفٌ رَحِيمٌ‏}‏",
+      "en": "The Statement of Allah \"Allah has forgiven the Prophet, the Muhãjirun and the Ansãr...' (V.9:117)"
+    },
+    "4677": {
+      "ar": "باب ‏{‏وَعَلَى الثَّلاَثَةِ الَّذِينَ خُلِّفُوا حَتَّى إِذَا ضَاقَتْ عَلَيْهِمُ الأَرْضُ بِمَا رَحُبَتْ وَضَاقَتْ عَلَيْهِمْ أَنْفُسُهُمْ وَظَنُّوا أَنْ لاَ مَلْجَأَ مِنَ اللَّهِ إِلاَّ إِلَيْهِ ثُمَّ تَابَ عَلَيْهِمْ لِيَتُوبُوا إِنَّ اللَّهَ هُوَ التَّوَّابُ الرَّحِيمُ‏}‏",
+      "en": "And (He did forgive also) the three [who did not join the Tabuk expedition] till for them the earth, vast as it is, was straitened...\" (V.9:118)"
+    },
+    "4678": {
+      "ar": "باب ‏{‏يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَكُونُوا مَعَ الصَّادِقِينَ‏}‏",
+      "en": "\"O you who believe! Be afraid of Allah, and be with those who are true (in words and deeds) .\" (V.9:119)"
+    },
+    "4679": {
+      "ar": "باب قَوْلِهِ ‏{‏لَقَدْ جَاءَكُمْ رَسُولٌ مِنْ أَنْفُسِكُمْ عَزِيزٌ عَلَيْهِ مَا عَنِتُّمْ حَرِيصٌ عَلَيْكُمْ بِالْمُؤْمِنِينَ رَءُوفٌ رَحِيمٌ‏}‏ مِنَ الرَّأْفَةِ",
+      "en": "The Statement of Allah \"Verily, there has come unto you a Messenger (Muhammad ﷺ) from amongst yourselves (i.e., whom you know well). It grieves him that you should receive any injury or difficulty...\" (V.9:128)"
+    },
+    "4680": {
+      "ar": "باب ‏{‏وَجَاوَزْنَا بِبَنِي إِسْرَائِيلَ الْبَحْرَ فَأَتْبَعَهُمْ فِرْعَوْنُ وَجُنُودُهُ بَغْيًا وَعَدْوًا حَتَّى إِذَا أَدْرَكَهُ الْغَرَقُ قَالَ آمَنْتُ أَنَّهُ لاَ إِلَهَ إِلاَّ الَّذِي آمَنَتْ بِهِ بَنُو إِسْرَائِيلَ وَأَنَا مِنَ الْمُسْلِمِينَ‏}‏",
+      "en": "\"And We took the Children of Israel across the sea, and Fir'aun (Pharaoh) and his hosts followed them in oppression and enmity, till when the drowning overtook him, he said, 'I believe that La ilaha jib (Huwa) (none has the right to be worshipped but) He (Allah), in Whom the Children of IsrAel believe, and I am one of the Muslims (those who submit to Allah's Will).\" (V.10:90)"
+    },
+    "4681": {
+      "ar": "باب ‏{‏أَلاَ إِنَّهُمْ يَثْنُونَ صُدُورَهُمْ لِيَسْتَخْفُوا مِنْهُ أَلاَ حِينَ يَسْتَغْشُونَ ثِيَابَهُمْ يَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُور‏}‏",
+      "en": "\"No doubt! They did fold up their breasts,  that they may hide from Him. Surely, even when they cover themselves with their garments, He knows what they conceal and what they reveal. Verily, He is the All-Knower of the (innermost secrets) of the breasts.\" (V.11:5)"
+    },
+    "4682": {
+      "ar": "باب ‏{‏أَلاَ إِنَّهُمْ يَثْنُونَ صُدُورَهُمْ لِيَسْتَخْفُوا مِنْهُ أَلاَ حِينَ يَسْتَغْشُونَ ثِيَابَهُمْ يَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُور‏}‏",
+      "en": "\"No doubt! They did fold up their breasts,  that they may hide from Him. Surely, even when they cover themselves with their garments, He knows what they conceal and what they reveal. Verily, He is the All-Knower of the (innermost secrets) of the breasts.\" (V.11:5)"
+    },
+    "4683": {
+      "ar": "باب ‏{‏أَلاَ إِنَّهُمْ يَثْنُونَ صُدُورَهُمْ لِيَسْتَخْفُوا مِنْهُ أَلاَ حِينَ يَسْتَغْشُونَ ثِيَابَهُمْ يَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُور‏}‏",
+      "en": "\"No doubt! They did fold up their breasts,  that they may hide from Him. Surely, even when they cover themselves with their garments, He knows what they conceal and what they reveal. Verily, He is the All-Knower of the (innermost secrets) of the breasts.\" (V.11:5)"
+    },
+    "4684": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكَانَ عَرْشُهُ عَلَى الْمَاءِ‏}",
+      "en": "The Statement of Allah: \"...And His Throne was on the water...\" (V.11:7)"
+    },
+    "4685": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيَقُولُ الأَشْهَادُ هَؤُلاَءِ الَّذِينَ كَذَبُوا عَلَى رَبِّهِمْ أَلاَ لَعْنَةُ اللَّهِ عَلَى الظَّالِمِينَ‏}‏",
+      "en": "The Statement of Allah:\"...The witnesses will say, 'These are the ones who lied...\" (V.11:18)"
+    },
+    "4686": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكَذَلِكَ أَخْذُ رَبِّكَ إِذَا أَخَذَ الْقُرَى وَهِيَ ظَالِمَةٌ إِنَّ أَخْذَهُ أَلِيمٌ شَدِيدٌ‏}‏",
+      "en": "The Statement of Allah: \"Such is the Seizure of your Lord when He seizes the (population of) towns while they are doing wrong. Verily, His Seizure is painful and severe.\" (V.11:102)"
+    },
+    "4687": {
+      "ar": "باب قَوْلِهِ ‏{‏وَأَقِمِ الصَّلاَةَ طَرَفَىِ النَّهَارِ وَزُلَفًا مِنَ اللَّيْلِ إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ ذَلِكَ ذِكْرَى لِلذَّاكِرِينَ‏}‏",
+      "en": "The Statement of Allah: \"And perform As-Salat (Iqa ma as-SaIãt)\" at the two ends of the day, and in some hours of the night; [i.e ., five compulsory Salãt (prayers)]. Verily, the good deeds remove the evil deeds (small sins)…\" ('V.11 :114)"
+    },
+    "4688": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيُتِمُّ نِعْمَتَهُ عَلَيْكَ وَعَلَى آلِ يَعْقُوبَ كَمَا أَتَمَّهَا عَلَى أَبَوَيْكَ مِنْ قَبْلُ إِبْرَاهِيمَ وَإِسْحَاقَ‏}‏",
+      "en": "The Statement of Allah: \"...and perfect His Favour on you and on the offspring of Ya'qub (Jacob)...\" (V.12:6)"
+    },
+    "4689": {
+      "ar": "باب قَوْلِهِ ‏{‏لَقَدْ كَانَ فِي يُوسُفَ وَإِخْوَتِهِ آيَاتٌ لِلسَّائِلِينَ‏}‏",
+      "en": "The Statement of Allah: \"Verily, in Yusuf (Joseph) and his brethren, there were Ayat (proofs, evidences, verses, lessons, signs, revelations, etc.) for those who ask.\" (V.12:7)"
+    },
+    "4690": {
+      "ar": "باب قَوْلِهِ ‏{‏قَالَ بَلْ سَوَّلَتْ لَكُمْ أَنْفُسُكُمْ أَمْرًا‏}‏ ‏{‏سَوَّلَتْ‏}‏ زَيَّنَتْ",
+      "en": "The Statement of Allah \"He said, 'Nay, but your ownselves have made up a tale. So (for me), patience is most fitting. And it is Allah (Alone) Whose help can be sought against that (lie) which you describe.\" (V.12:18)"
+    },
+    "4691": {
+      "ar": "باب قَوْلِهِ ‏{‏قَالَ بَلْ سَوَّلَتْ لَكُمْ أَنْفُسُكُمْ أَمْرًا‏}‏ ‏{‏سَوَّلَتْ‏}‏ زَيَّنَتْ",
+      "en": "The Statement of Allah \"He said, 'Nay, but your ownselves have made up a tale. So (for me), patience is most fitting. And it is Allah (Alone) Whose help can be sought against that (lie) which you describe.\" (V.12:18)"
+    },
+    "4692": {
+      "ar": "باب قَوْلِهِ ‏{‏وَرَاوَدَتْهُ الَّتِي هُوَ فِي بَيْتِهَا عَنْ نَفْسِهِ وَغَلَّقَتِ الأَبْوَابَ وَقَالَتْ هَيْتَ لَكَ‏}‏",
+      "en": "The Statement of Allah: \"And she, in whose house he was, sought to seduce him (to do an evil act). She closed the doors and said, 'Come on, O you.' He said: 'I seek refuge in Allah (or Allah forbid)'...\" (V.12:23)"
+    },
+    "4693": {
+      "ar": "باب قَوْلِهِ ‏{‏وَرَاوَدَتْهُ الَّتِي هُوَ فِي بَيْتِهَا عَنْ نَفْسِهِ وَغَلَّقَتِ الأَبْوَابَ وَقَالَتْ هَيْتَ لَكَ‏}‏",
+      "en": "The Statement of Allah: \"And she, in whose house he was, sought to seduce him (to do an evil act). She closed the doors and said, 'Come on, O you.' He said: 'I seek refuge in Allah (or Allah forbid)'...\" (V.12:23)"
+    },
+    "4694": {
+      "ar": "باب قَوْلِهِ‏{‏فَلَمَّا جَاءَهُ الرَّسُولُ قَالَ ارْجِعْ إِلَى رَبِّكَ فَاسْأَلْهُ مَا بَالُ النِّسْوَةِ اللاَّتِي قَطَّعْنَ أَيْدِيَهُنَّ إِنَّ رَبِّي بِكَيْدِهِنَّ عَلِيمٌ * قَالَ مَا خَطْبُكُنَّ إِذْ رَاوَدْتُنَّ يُوسُفَ عَنْ نَفْسِهِ قُلْنَ حَاشَى لِلَّهِ‏}‏",
+      "en": "The Statement of Allah: \"But when the messenger came to him, [Yusuf (Joseph)] said, 'Return to your lord..(up to).. the women said: Allah forbid.\" (V.12:50,51)"
+    },
+    "4695": {
+      "ar": "باب قَوْلِهِ ‏{‏حَتَّى إِذَا اسْتَيْأَسَ الرُّسُلُ‏}‏",
+      "en": "\"(They were reprieved) until, when the Messengers gave up hope...\" (V.12:110)"
+    },
+    "4696": {
+      "ar": "باب قَوْلِهِ ‏{‏حَتَّى إِذَا اسْتَيْأَسَ الرُّسُلُ‏}‏",
+      "en": "\"(They were reprieved) until, when the Messengers gave up hope...\" (V.12:110)"
+    },
+    "4697": {
+      "ar": "باب قَوْلِهِ ‏{‏اللَّهُ يَعْلَمُ مَا تَحْمِلُ كُلُّ أُنْثَى وَمَا تَغِيضُ الأَرْحَامُ‏}‏",
+      "en": "The Statement of Allah: \"Allah knows what every female bears, and by how much the wombs fall short (of their time or number)...\" (V.13:8)"
+    },
+    "4698": {
+      "ar": "باب قَوْلِهِ ‏{‏كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ * تُؤْتِي أُكْلَهَا كُلَّ حِينٍ‏}‏",
+      "en": "The Statement of Allah \"... As a goodly tree, whose root is firmly fixed...\" (V.14:24)"
+    },
+    "4699": {
+      "ar": "باب ‏{‏يُثَبِّتُ اللَّهُ الَّذِينَ آمَنُوا بِالْقَوْلِ الثَّابِتِ‏}‏",
+      "en": "\"Allah will keep firm those who believe with, the word that stands firm...\" (V.14:27)"
+    },
+    "4700": {
+      "ar": "باب ‏{‏أَلَمْ تَرَ إِلَى الَّذِينَ بَدَّلُوا نِعْمَةَ اللَّهِ كُفْرًا‏}‏",
+      "en": "\"Have you not seen those who have changed the Blessings of Allah into disbelief?...\" (V.14:28)"
+    },
+    "4701": {
+      "ar": "باب قَوْلِهِ ‏{‏إِلاَّ مَنِ اسْتَرَقَ السَّمْعَ فَأَتْبَعَهُ شِهَابٌ مُبِينٌ‏}",
+      "en": "The Statement of Allah: \"Except him (devil) that gains hearing by stealing, he is pursued by a clear flaming fire.\" (V.15:18)"
+    },
+    "4702": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلَقَدْ كَذَّبَ أَصْحَابُ الْحِجْرِ الْمُرْسَلِينَ‏}‏",
+      "en": "The Statement of Allah: \"And verily, the dwellers of AI-Hijr (Rocky Tract, i.e., Thamud people) denied the Messengers.\" (V.15:80)"
+    },
+    "4703": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلَقَدْ آتَيْنَاكَ سَبْعًا مِنَ الْمَثَانِي وَالْقُرْآنَ الْعَظِيمَ‏}‏",
+      "en": "The Statement of Allah \"And indeed, We have bestowed upon you seven Al-Mathãni (i.e., seven repeatedly recited Verses i.e., Sürat AI-Fatiha) and the Grand Qur'an.\" (V.15:87)"
+    },
+    "4704": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلَقَدْ آتَيْنَاكَ سَبْعًا مِنَ الْمَثَانِي وَالْقُرْآنَ الْعَظِيمَ‏}‏",
+      "en": "The Statement of Allah \"And indeed, We have bestowed upon you seven Al-Mathãni (i.e., seven repeatedly recited Verses i.e., Sürat AI-Fatiha) and the Grand Qur'an.\" (V.15:87)"
+    },
+    "4705": {
+      "ar": "باب قَوْلِهِ ‏{‏الَّذِينَ جَعَلُوا الْقُرْآنَ عِضِينَ‏}‏",
+      "en": "The Statement of Allah \"Who have made the Qur'an into parts (i.e., believed in one part and disbelieved in the other) .\" (V.15:91)"
+    },
+    "4706": {
+      "ar": "باب قَوْلِهِ ‏{‏الَّذِينَ جَعَلُوا الْقُرْآنَ عِضِينَ‏}‏",
+      "en": "The Statement of Allah \"Who have made the Qur'an into parts (i.e., believed in one part and disbelieved in the other) .\" (V.15:91)"
+    },
+    "4707": {
+      "ar": "باب قَوْلِهِ ‏{‏وَمِنْكُمْ مَنْ يُرَدُّ إِلَى أَرْذَلِ الْعُمُرِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...And of you there are some who are sent back to senility...\" (V.16:70)"
+    },
+    "4708": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4709": {
+      "ar": "باب قَوْلِهِ ‏{‏أَسْرَى بِعَبْدِهِ لَيْلاً مِنَ الْمَسْجِدِ الْحَرَامِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Glorified (and Exalted) is He (Allah) [above all that (evil) they associate with Him], Who took His slave (Muḥammad pbuh) for a Journey by Night from Al-Masjid-al-Ḥarām (at Makkah) to Al-Masjid-al-Aqsā (in Jerusalem)...\" (V.17:1)"
+    },
+    "4710": {
+      "ar": "باب قَوْلِهِ ‏{‏أَسْرَى بِعَبْدِهِ لَيْلاً مِنَ الْمَسْجِدِ الْحَرَامِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Glorified (and Exalted) is He (Allah) [above all that (evil) they associate with Him], Who took His slave (Muḥammad pbuh) for a Journey by Night from Al-Masjid-al-Ḥarām (at Makkah) to Al-Masjid-al-Aqsā (in Jerusalem)...\" (V.17:1)"
+    },
+    "4711": {
+      "ar": "باب قَوْلِهِ ‏{‏إِذَا أَرَدْنَا أَنْ نُهْلِكَ قَرْيَةً أَمَرْنَا مُتْرَفِيهَا‏}‏",
+      "en": "\"And when We decide to destroy a town (population), We (first) send a definite order (to obey Allāh and be righteous) to those among them [or We (first) increase in number those of its population] who lead a life of luxury. Then they transgress therein...\" (V.17:16)"
+    },
+    "4712": {
+      "ar": "باب ‏{‏ذُرِّيَّةَ مَنْ حَمَلْنَا مَعَ نُوحٍ إِنَّهُ كَانَ عَبْدًا شَكُورًا‏}‏",
+      "en": "\"O offspring of those whom We carried (in the ship) with Nūh (Noah)! Verily, he was a grateful slave.\" (V.17:3)"
+    },
+    "4713": {
+      "ar": "باب قَوْلِهِ ‏{‏وَآتَيْنَا دَاوُدَ زَبُورًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...And to Dāwūd (David) We gave the Zabūr (Psalms) .\" (V.17:55)"
+    },
+    "4714": {
+      "ar": "باب ‏{‏قُلِ ادْعُوا الَّذِينَ زَعَمْتُمْ مِنْ دُونِهِ فَلاَ يَمْلِكُونَ كَشْفَ الضُّرِّ عَنْكُمْ وَلاَ تَحْوِيلاً‏}‏",
+      "en": "\"Say (O Muḥammad pbuh): 'Call upon those besides Him whom you pretend (to be gods)...\" (V.17:56)"
+    },
+    "4715": {
+      "ar": "باب قَوْلِهِ ‏{‏أُولَئِكَ الَّذِينَ يَدْعُونَ يَبْتَغُونَ إِلَى رَبِّهِمِ الْوَسِيلَةَ‏}‏ الآيَةَ",
+      "en": "The Statement of Allah the Exalted: \"Those whom they call upon [like 'Isa (Jesus) the son of Maryam (Mary), 'Uzair (Ezra) angels, etc.] desire (for themselves) means of access to their Lord (Allah)...\" (V.17:57)"
+    },
+    "4716": {
+      "ar": "باب ‏{‏وَمَا جَعَلْنَا الرُّؤْيَا الَّتِي أَرَيْنَاكَ إِلاَّ فِتْنَةً لِلنَّاسِ‏}‏",
+      "en": "\"And We made not the vision which We showed you (O Muḥammad [pbuh] as an actual eye-witness and not as a dream on the night of Al-Isrā') , but a trial for mankind...\" (V.17:60)"
+    },
+    "4717": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"Verily, the recitation of the Qur'ān in the early dawn (i.e. the morning - Fajr prayer) is ever witnessed (attended by the angels in charge of mankind of the day and the night) .\" (V.17:78)"
+    },
+    "4718": {
+      "ar": "باب قَوْلِهِ ‏{‏عَسَى أَنْ يَبْعَثَكَ رَبُّكَ مَقَامًا مَحْمُودًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"It may be that your Lord will raise you to Maqām Mahmūd (a station of praise and glory, i.e., the honour of intercession on the Day of Resurrection) .\" (V.17:79)"
+    },
+    "4719": {
+      "ar": "باب قَوْلِهِ ‏{‏عَسَى أَنْ يَبْعَثَكَ رَبُّكَ مَقَامًا مَحْمُودًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"It may be that your Lord will raise you to Maqām Mahmūd (a station of praise and glory, i.e., the honour of intercession on the Day of Resurrection) .\" (V.17:79)"
+    },
+    "4720": {
+      "ar": "باب ‏{‏وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا‏}‏",
+      "en": "\"And say 'Truth (i.e., Islamic Monotheism or this Qur'ān or Jihād against polytheists) has come and Bāṭil (falsehood i.e., Satan or polytheism, etc.) has vanished...'\" (V.17:81)"
+    },
+    "4721": {
+      "ar": "باب ‏{‏وَيَسْأَلُونَكَ عَنِ الرُّوحِ‏}‏",
+      "en": "\"And they ask you (O Muḥammad pbuh) concerning the Rūḥ (the Spirit)...\" (V.17:85)"
+    },
+    "4722": {
+      "ar": "باب ‏{‏وَلاَ تَجْهَرْ بِصَلاَتِكَ وَلاَ تُخَافِتْ بِهَا‏}‏",
+      "en": "\"...And offer your Salāt (prayer) neither aloud nor in a low voice...\" (V.17:110)"
+    },
+    "4723": {
+      "ar": "باب ‏{‏وَلاَ تَجْهَرْ بِصَلاَتِكَ وَلاَ تُخَافِتْ بِهَا‏}‏",
+      "en": "\"...And offer your Salāt (prayer) neither aloud nor in a low voice...\" (V.17:110)"
+    },
+    "4724": {
+      "ar": "باب ‏{‏وَكَانَ الإِنْسَانُ أَكْثَرَ شَىْءٍ جَدَلاً‏}‏",
+      "en": "\"But man is ever more quarrelsome than anything.\" (V.18:54)"
+    },
+    "4725": {
+      "ar": "باب ‏{‏وَإِذْ قَالَ مُوسَى لِفَتَاهُ لاَ أَبْرَحُ حَتَّى أَبْلُغَ مَجْمَعَ الْبَحْرَيْنِ أَوْ أَمْضِيَ حُقُبًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And (remember) when Mūsa (Moses) said to his boy-servant: 'I will not give up (travelling) until I reach the junction of the two seas or (until) I spend years and years in travelling.\" (V.18:60)"
+    },
+    "4726": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلَمَّا بَلَغَا مَجْمَعَ بَيْنِهِمَا نَسِيَا حُوتَهُمَا فَاتَّخَذَ سَبِيلَهُ فِي الْبَحْرِ سَرَبًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"But when they reached the junction of the two seas, they forgot their fish, and it took its way through the sea as in a tunnel.\" (V.18:61)"
+    },
+    "4727": {
+      "ar": "باب قَوْلِهِ ‏{‏قُلْ هَلْ نُنَبِّئُكُمْ بِالأَخْسَرِينَ أَعْمَالاً‏}‏",
+      "en": "The Statement of Allah the Most High: \"Say (O Muḥammad pbuh): 'Shall We tell you the greatest losers in respect of (their) deeds?\" (V.18:103)"
+    },
+    "4728": {
+      "ar": "باب ‏{‏قَالَ أَرَأَيْتَ إِذْ أَوَيْنَا إِلَى الصَّخْرَةِ‏}‏ الآيَةَ",
+      "en": "The Statement of Allāh the Exalted: \"He said: 'Do you remember when we betook ourselves to the rock.\" (V.18:63)"
+    },
+    "4729": {
+      "ar": "باب ‏{‏أُولَئِكَ الَّذِينَ كَفَرُوا بِآيَاتِ رَبِّهِمْ وَلِقَائِهِ فَحَبِطَتْ أَعْمَالُهُمْ‏}‏ الآيَةَ",
+      "en": "\"They are those who deny in the Ayāt (proofs, evidences, verses, lessons, signs, revelations, etc.) of their Lord and the Meeting with Him (in the Hereafter). So their works are in vain...\" (V.18:105)"
+    },
+    "4730": {
+      "ar": "باب ‏{‏وَكَانَ الإِنْسَانُ أَكْثَرَ شَىْءٍ جَدَلاً‏}‏",
+      "en": "\"But man is ever more quarrelsome than anything.\" (V.18:54)"
+    },
+    "4731": {
+      "ar": "باب ‏{‏وَإِذْ قَالَ مُوسَى لِفَتَاهُ لاَ أَبْرَحُ حَتَّى أَبْلُغَ مَجْمَعَ الْبَحْرَيْنِ أَوْ أَمْضِيَ حُقُبًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And (remember) when Mūsa (Moses) said to his boy-servant: 'I will not give up (travelling) until I reach the junction of the two seas or (until) I spend years and years in travelling.\" (V.18:60)"
+    },
+    "4732": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلَمَّا بَلَغَا مَجْمَعَ بَيْنِهِمَا نَسِيَا حُوتَهُمَا فَاتَّخَذَ سَبِيلَهُ فِي الْبَحْرِ سَرَبًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"But when they reached the junction of the two seas, they forgot their fish, and it took its way through the sea as in a tunnel.\" (V.18:61)"
+    },
+    "4733": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلَمَّا جَاوَزَا قَالَ لِفَتَاهُ آتِنَا غَدَاءَنَا لَقَدْ لَقِينَا مِنْ سَفَرِنَا هَذَا نَصَبًا‏}‏ إِلَى قَوْلِهِ ‏{‏قَصَصًا}‏",
+      "en": "The Statement of Allah the Most High: \"So, when they had passed further on (beyond that fixed place), Mūsa (Moses) said to his boy-servant, 'Bring us our morning meal; truly, we have suffered much fatigue in this, our journey... (up to) retracing their footsteps!\" (V.18:62,63)"
+    },
+    "4734": {
+      "ar": "باب قَوْلِهِ ‏{‏قُلْ هَلْ نُنَبِّئُكُمْ بِالأَخْسَرِينَ أَعْمَالاً‏}‏",
+      "en": "The Statement of Allah the Most High: \"Say (O Muḥammad pbuh): 'Shall We tell you the greatest losers in respect of (their) deeds?\" (V.18:103)"
+    },
+    "4735": {
+      "ar": "باب ‏{‏قَالَ أَرَأَيْتَ إِذْ أَوَيْنَا إِلَى الصَّخْرَةِ‏}‏ الآيَةَ",
+      "en": "The Statement of Allāh the Exalted: \"He said: 'Do you remember when we betook ourselves to the rock.\" (V.18:63)"
+    },
+    "4736": {
+      "ar": "باب قَوْلِهِ ‏{‏وَاصْطَنَعْتُكَ لِنَفْسِي‏}‏",
+      "en": "The Statement of Allāh the Exalted: \"And I have chosen you for Myself.\" (V.20:41) (i.e., for My Revelation and My Message, or created you for Myself or strengthened and taught you as to how to preach My Message to My worshippers)] .\""
+    },
+    "4737": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلَقَدْ أَوْحَيْنَا إِلَى مُوسَى أَنْ أَسْرِ بِعِبَادِي فَاضْرِبْ لَهُمْ طَرِيقًا فِي الْبَحْرِ يَبَسًا لاَ تَخَافُ دَرَكًا وَلاَ تَخْشَى * فَأَتْبَعَهُمْ فِرْعَوْنُ بِجُنُودِهِ فَغَشِيَهُمْ مِنَ الْيَمِّ مَا غَشِيَهُمْ * وَأَضَلَّ فِرْعَوْنُ قَوْمَهُ وَمَا هَدَى‏}‏",
+      "en": "\"And indeed We revealed to Musa (Moses) (saying): 'Travel by night with 'Ibâdi (My slaves) and strike a dry path for them in the sea, fearing neither to be overtaken [by Fir'aūn (Pharaoh)], nor being afraid (of drowning in the sea).' Then Fir'aūn (Pharaoh) pursued them with his hosts, but the sea-water completely overwhelmed them and covered them up. And Fir'aun (Pharaoh) led his people astray, and he did not guide them.\" (V.20:77-79)"
+    },
+    "4738": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلاَ يُخْرِجَنَّكُمَا مِنَ الْجَنَّةِ فَتَشْقَى‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...So let him not get you both out of Paradise, so that you be distressed.\" (V.20:117)"
+    },
+    "4739": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلاَ يُخْرِجَنَّكُمَا مِنَ الْجَنَّةِ فَتَشْقَى‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...So let him not get you both out of Paradise, so that you be distressed.\" (V.20:117)"
+    },
+    "4740": {
+      "ar": "باب ‏{‏كَمَا بَدَأْنَا أَوَّلَ خَلْقٍ نُّعِيدُهُ ۚ وَعْدًا عَلَيْنَا ۚ‏}‏",
+      "en": "\"As We began the first creation, We shall repeat it. (It is) a promise binding upon Us. Truly, We shall do it.\" (V.21:104)"
+    },
+    "4741": {
+      "ar": "باب ‏{‏وَتَرَى النَّاسَ سُكَارَى‏}‏",
+      "en": "The Statement of Allah the Most High.: \"...And you shall see mankind as in a drunken state...\" (V.22:2)"
+    },
+    "4742": {
+      "ar": "باب ‏{‏وَمِنَ النَّاسِ مَنْ يَعْبُدُ اللَّهَ عَلَى حَرْفٍ فَإِنْ أَصَابَهُ خَيْرٌ اطْمَأَنَّ بِهِ وَإِنْ أَصَابَتْهُ فِتْنَةٌ انْقَلَبَ عَلَى وَجْهِهِ خَسِرَ الدُّنْيَا وَالآخِرَةَ‏}‏ إِلَى قَوْلِهِ ‏{‏ذَلِكَ هُوَ الضَّلاَلُ الْبَعِيدُ‏}‏",
+      "en": "\"And among mankind is he who worships Allah as it were, upon the very edge (i.e., in doubt)...\" (V.22:11)"
+    },
+    "4743": {
+      "ar": "باب قَوْلِهِ ‏{‏هَذَانِ خَصْمَانِ اخْتَصَمُوا فِي رَبِّهِمْ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"These two opponents (believers and disbelievers) dispute with each other about their Lord...\" (V.22:19)"
+    },
+    "4744": {
+      "ar": "باب قَوْلِهِ ‏{‏هَذَانِ خَصْمَانِ اخْتَصَمُوا فِي رَبِّهِمْ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"These two opponents (believers and disbelievers) dispute with each other about their Lord...\" (V.22:19)"
+    },
+    "4745": {
+      "ar": "باب قَوْلِهِ عَزَّ وَجَلَّ ‏{‏وَالَّذِينَ يَرْمُونَ أَزْوَاجَهُمْ وَلَمْ يَكُنْ لَهُمْ شُهَدَاءُ إِلاَّ أَنْفُسُهُمْ فَشَهَادَةُ أَحَدِهِمْ أَرْبَعُ شَهَادَاتٍ بِاللَّهِ إِنَّهُ لَمِنَ الصَّادِقِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And for those who accuse their wives, but have no witnesses except themselves...\" (V.24:6)"
+    },
+    "4746": {
+      "ar": "باب ‏{‏وَالْخَامِسَةُ أَنَّ لَعْنَةَ اللَّهِ عَلَيْهِ إِنْ كَانَ مِنَ الْكَاذِبِينَ‏}‏",
+      "en": "\"And the fifth (testimony should be) the invoking of the Curse of Allah on him if he is of those who tell a lie (against her) .\" (V.24:7)"
+    },
+    "4747": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيَدْرَأُ عَنْهَا الْعَذَابَ أَنْ تَشْهَدَ أَرْبَعَ شَهَادَاتٍ بِاللَّهِ إِنَّهُ لَمِنَ الْكَاذِبِينَ‏}‏",
+      "en": "\"But it shall avert the punishment (of stoning to death) from her...\" (V.24:8)"
+    },
+    "4748": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالْخَامِسَةُ أَنَّ غَضَبَ اللَّهِ عَلَيْهَا إِنْ كَانَ مِنَ الصَّادِقِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And the fifth (testimony) should be that the Wrath of Allah be upon her if he (her husband) speaks the truth.\" (V.24:9)"
+    },
+    "4749": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ الَّذِينَ جَاءُوا بِالإِفْكِ عُصْبَةٌ مِنْكُمْ لاَ تَحْسِبُوهُ شَرًّا لَكُمْ بَلْ هُوَ خَيْرٌ لَكُمْ لِكُلِّ امْرِئٍ مِنْهُمْ مَا اكْتَسَبَ مِنَ الإِثْمِ وَالَّذِي تَوَلَّى كِبْرَهُ مِنْهُمْ لَهُ عَذَابٌ عَظِيمٌ‏}‏ أَفَّاكٌ كَذَّابٌ‏.‏",
+      "en": "The Statement of Allah the Exalted: \"Verily! Those who brought forth the slander (against 'Aishah [May Allah be pleased with her] the wife of the Prophet pbuh) are a group among you.\" (V.24:11)"
+    },
+    "4750": {
+      "ar": "باب ‏{‏لَوْلاَ إِذْ سَمِعْتُمُوهُ ظَنَّ الْمُؤْمِنُونَ، وَالْمُؤْمِنَاتُ، بِأَنْفُسِهِمْ خَيْرًا وَقَالُوا هَذَا إِفْكٌ مُبِينٌ. لَّوْلَا جَاءُوا عَلَيْهِ بِأَرْبَعَةِ شُهَدَاءَ ۚ فَإِذْ لَمْ يَأْتُوا بِالشُّهَدَاءِ فَأُولَٰئِكَ عِندَ اللَّهِ هُمُ الْكَاذِبُونَ‏}‏",
+      "en": "\"Why then did not the believers, men and women, when you heard it (the slander) think good of their own people and say: 'This (charge) is an obvious lie... (up to) ... Then with Allah they are the liars.\" (V.24: 12-13)"
+    },
+    "4751": {
+      "ar": "باب قَوْلِهِ ‏{‏وَلَوْلاَ فَضْلُ اللَّهِ عَلَيْكُمْ وَرَحْمَتُهُ فِي الدُّنْيَا وَالآخِرَةِ لَمَسَّكُمْ فِيمَا أَفَضْتُمْ فِيهِ عَذَابٌ عَظِيمٌ‏}‏",
+      "en": "The Statement of Allah the Most High: \"Had it not been for the Grace of Allah and His Mercy unto you in this world and in the Hereafter, a great torment would have touched you for that whereof you had spoken.\" (V.24:14)"
+    },
+    "4752": {
+      "ar": "باب ‏{‏إِذْ تَلَقَّوْنَهُ بِأَلْسِنَتِكُمْ وَتَقُولُونَ بِأَفْوَاهِكُمْ مَا لَيْسَ لَكُمْ بِهِ عِلْمٌ وَتَحْسِبُونَهُ هَيِّنًا وَهْوَ عِنْدَ اللَّهِ عَظِيمٌ‏}‏",
+      "en": "\"When you were propagating it with your tongues, and uttering with your mouths that whereof you had no knowledge...\" (V.24:15)"
+    },
+    "4753": {
+      "ar": "باب ‏{‏وَلَوْلاَ إِذْ سَمِعْتُمُوهُ قُلْتُمْ، مَا يَكُونُ لَنَا أَنْ نَتَكَلَّمَ، بِهَذَا سُبْحَانَكَ هَذَا بُهْتَانٌ عَظِيمٌ‏}‏",
+      "en": "\"And why did you not, when you heard it, say: It is not right for us to speak of this...\" (V.24:16)"
+    },
+    "4754": {
+      "ar": "باب ‏{‏وَلَوْلاَ إِذْ سَمِعْتُمُوهُ قُلْتُمْ، مَا يَكُونُ لَنَا أَنْ نَتَكَلَّمَ، بِهَذَا سُبْحَانَكَ هَذَا بُهْتَانٌ عَظِيمٌ‏}‏",
+      "en": "\"And why did you not, when you heard it, say: It is not right for us to speak of this...\" (V.24:16)"
+    },
+    "4755": {
+      "ar": "باب ‏{‏يَعِظُكُمُ اللَّهُ أَنْ تَعُودُوا لِمِثْلِهِ أَبَدًا‏}‏  الآيَةَ",
+      "en": "The Statement of Allah the Exalted: \"And warns you not to repeat the like of it, forever.\" (V.24:17)"
+    },
+    "4756": {
+      "ar": "باب ‏{‏وَيُبَيِّنُ اللَّهُ لَكُمُ الآيَاتِ وَاللَّهُ عَلِيمٌ حَكِيمٌ‏}‏",
+      "en": "The Statement of Allah: \"And Allāh makes the Ayāt (proofs, evidences, verses, lessons, signs, revelations, etc.) plain to you. And Allah is All-Knowing, All-Wise.\" (V.24:18)"
+    },
+    "4757": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ الَّذِينَ يُحِبُّونَ أَنْ تَشِيعَ الْفَاحِشَةُ فِي الَّذِينَ آمَنُوا لَهُمْ عَذَابٌ أَلِيمٌ فِي الدُّنْيَا وَالآخِرَةِ وَاللَّهُ يَعْلَمُ وَأَنْتُمْ لاَ تَعْلَمُونَ * وَلَوْلاَ فَضْلُ اللَّهِ عَلَيْكُمْ وَرَحْمَتُهُ وَأَنَّ اللَّهَ رَءُوفٌ رَحِيمٌ‏}‏‏{‏وَلاَ يَأْتَلِ أُولُو الْفَضْلِ مِنْكُمْ وَالسَّعَةِ أَنْ يُؤْتُوا أُولِي الْقُرْبَى وَالْمَسَاكِينَ وَالْمُهَاجِرِينَ فِي سَبِيلِ اللَّهِ وَلْيَعْفُوا وَلْيَصْفَحُوا أَلاَ تُحِبُّونَ أَنْ يَغْفِرَ اللَّهُ لَكُمْ وَاللَّهُ غَفُورٌ رَحِيمٌ‏}‏‏.‏",
+      "en": "\"Verily, those who like that (the crime of) illegal sexual intercourse should be propagated about those who believe... (up to) ... and that Allah is full of kindness, Most Merciful.\" (V.24:19,20) \"And let not those among you who are blessed with graces and wealth swear not to give (any sort of help) to their kinsmen, Al-Masākīn (the poor)... (up to) ... And Allah is Oft-Forgiving, Most Merciful.\" (V.24:22)"
+    },
+    "4758": {
+      "ar": "باب ‏{‏وَلْيَضْرِبْنَ بِخُمُرِهِنَّ عَلَى جُيُوبِهِنَّ‏}‏",
+      "en": "\"... and to draw their veils all over their Juyubihinna (i.e., their bodies, faces, necks and bosoms)...\" (V.24:31)"
+    },
+    "4759": {
+      "ar": "باب ‏{‏وَلْيَضْرِبْنَ بِخُمُرِهِنَّ عَلَى جُيُوبِهِنَّ‏}‏",
+      "en": "\"... and to draw their veils all over their Juyubihinna (i.e., their bodies, faces, necks and bosoms)...\" (V.24:31)"
+    },
+    "4760": {
+      "ar": "باب قَوْلِهِ ‏{‏الَّذِينَ يُحْشَرُونَ عَلَى وُجُوهِهِمْ إِلَى جَهَنَّمَ أُولَئِكَ شَرٌّ مَكَانًا وَأَضَلُّ سَبِيلاً‏}‏",
+      "en": "The Statement of Allah the Most High: \"Those who will be gathered to Hell (prone) on their faces...\" (V.25:34)"
+    },
+    "4761": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالَّذِينَ لاَ يَدْعُونَ مَعَ اللَّهِ إِلَهًا آخَرَ وَلاَ يَقْتُلُونَ النَّفْسَ الَّتِي حَرَّمَ اللَّهُ إِلاَّ بِالْحَقِّ وَلاَ يَزْنُونَ وَمَنْ يَفْعَلْ ذَلِكَ يَلْقَ أَثَامًا‏}‏ الْعُقُوبَةَ",
+      "en": "The Statement of Allah the Exalted: \"And those who invoke not any other ilāh (God) along with Allah, nor kill such person...\" (V.25:68)"
+    },
+    "4762": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالَّذِينَ لاَ يَدْعُونَ مَعَ اللَّهِ إِلَهًا آخَرَ وَلاَ يَقْتُلُونَ النَّفْسَ الَّتِي حَرَّمَ اللَّهُ إِلاَّ بِالْحَقِّ وَلاَ يَزْنُونَ وَمَنْ يَفْعَلْ ذَلِكَ يَلْقَ أَثَامًا‏}‏ الْعُقُوبَةَ",
+      "en": "The Statement of Allah the Exalted: \"And those who invoke not any other ilāh (God) along with Allah, nor kill such person...\" (V.25:68)"
+    },
+    "4763": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالَّذِينَ لاَ يَدْعُونَ مَعَ اللَّهِ إِلَهًا آخَرَ وَلاَ يَقْتُلُونَ النَّفْسَ الَّتِي حَرَّمَ اللَّهُ إِلاَّ بِالْحَقِّ وَلاَ يَزْنُونَ وَمَنْ يَفْعَلْ ذَلِكَ يَلْقَ أَثَامًا‏}‏ الْعُقُوبَةَ",
+      "en": "The Statement of Allah the Exalted: \"And those who invoke not any other ilāh (God) along with Allah, nor kill such person...\" (V.25:68)"
+    },
+    "4764": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالَّذِينَ لاَ يَدْعُونَ مَعَ اللَّهِ إِلَهًا آخَرَ وَلاَ يَقْتُلُونَ النَّفْسَ الَّتِي حَرَّمَ اللَّهُ إِلاَّ بِالْحَقِّ وَلاَ يَزْنُونَ وَمَنْ يَفْعَلْ ذَلِكَ يَلْقَ أَثَامًا‏}‏ الْعُقُوبَةَ",
+      "en": "The Statement of Allah the Exalted: \"And those who invoke not any other ilāh (God) along with Allah, nor kill such person...\" (V.25:68)"
+    },
+    "4765": {
+      "ar": "باب قَوْلِهِ ‏{‏يُضَاعَفْ لَهُ الْعَذَابُ يَوْمَ الْقِيَامَةِ وَيَخْلُدْ فِيهِ مُهَانًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"The torment will be doubled to him on the Day of Resurrection, and he will abide therein in disgrace.\" (V.25:69)"
+    },
+    "4766": {
+      "ar": "باب‏{‏إِلاَّ مَنْ تَابَ وَآمَنَ وَعَمِلَ عَمَلاً صَالِحًا فَأُولَئِكَ يُبَدِّلُ اللَّهُ سَيِّئَاتِهِمْ حَسَنَاتٍ وَكَانَ اللَّهُ غَفُورًا رَحِيمًا‏}‏",
+      "en": "\"Except those who repent and believe (in the Islamic Monotheism) and do righteous deeds, for those, Allah will change their sins into good deeds, and Allah is Oft-Forgiving, Most Merciful.\" (V.25:70)"
+    },
+    "4767": {
+      "ar": "باب ‏{‏فَسَوْفَ يَكُونُ لِزَامًا‏}‏ هَلَكَةً",
+      "en": ". \"... So the torment will be yours for ever\" (V.25:77)"
+    },
+    "4768": {
+      "ar": "باب ‏{‏وَلاَ تُخْزِنِي يَوْمَ يُبْعَثُونَ‏}‏",
+      "en": "\"And disgrace me not on the day when (all the creatures) will be resurrected.\" (V.26:87)"
+    },
+    "4769": {
+      "ar": "باب ‏{‏وَلاَ تُخْزِنِي يَوْمَ يُبْعَثُونَ‏}‏",
+      "en": "\"And disgrace me not on the day when (all the creatures) will be resurrected.\" (V.26:87)"
+    },
+    "4770": {
+      "ar": "باب ‏{‏وَأَنْذِرْ عَشِيرَتَكَ الأَقْرَبِينَ * وَاخْفِضْ جَنَاحَكَ‏}‏ أَلِنْ جَانِبَكَ",
+      "en": "\"And warn your tribe (O Muḥammad pbuh) of near kindred. And be kind and humble to the believers who follow you.. .\" (V.26:214-215)"
+    },
+    "4771": {
+      "ar": "باب ‏{‏وَأَنْذِرْ عَشِيرَتَكَ الأَقْرَبِينَ * وَاخْفِضْ جَنَاحَكَ‏}‏ أَلِنْ جَانِبَكَ",
+      "en": "\"And warn your tribe (O Muḥammad pbuh) of near kindred. And be kind and humble to the believers who follow you.. .\" (V.26:214-215)"
+    },
+    "4772": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّكَ لاَ تَهْدِي مَنْ أَحْبَبْتَ وَلَكِنَّ اللَّهَ يَهْدِي مَنْ يَشَاءُ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Verily! You (O Muḥammad pbuh) guide not whom you like, but Allah guides whom He wills...\" (V.28:56)"
+    },
+    "4773": {
+      "ar": "باب ‏{‏إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ‏}‏ الآيَةَ",
+      "en": "\"Verily, He Who has given you  (O Muḥammad pbuh) the Qur'an...\" (V.28:85)"
+    },
+    "4774": {
+      "ar": "باب ‏{‏إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ‏}‏ الآيَةَ",
+      "en": "\"Verily, He Who has given you  (O Muḥammad pbuh) the Qur'an...\" (V.28:85)"
+    },
+    "4775": {
+      "ar": "باب ‏{‏لاَ تَبْدِيلَ لِخَلْقِ اللَّهِ‏}‏ لِدِينِ اللَّهِ",
+      "en": "Allah's Statement: \"...No change let there be in Khalq-illāh (i.e., the religion of Allāh - Islamic Monotheism)...\" (V.30:30)"
+    },
+    "4776": {
+      "ar": "باب‏{‏لاَ تُشْرِكْ بِاللَّهِ إِنَّ الشِّرْكَ لَظُلْمٌ عَظِيمٌ‏}‏",
+      "en": "\"... Join not in worship others with Allah. Verily! Joining others in worship with Allah is a great Ẓulm (wrong) indeed.\" (V.31:13)"
+    },
+    "4777": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ اللَّهَ عِنْدَهُ عِلْمُ السَّاعَةِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Verily, Allah! With Him (Alone) is the knowledge of the Hour...\" (V.31:34)"
+    },
+    "4778": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ اللَّهَ عِنْدَهُ عِلْمُ السَّاعَةِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Verily, Allah! With Him (Alone) is the knowledge of the Hour...\" (V.31:34)"
+    },
+    "4779": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلاَ تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ‏ مِّن قُرَّةِ أَعْيُنٍ}‏",
+      "en": "The Statement of Allah the Exalted: \"No person knows what is kept hidden for them of joy...\" (V.32:17)"
+    },
+    "4780": {
+      "ar": "باب قَوْلِهِ ‏{‏فَلاَ تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ‏ مِّن قُرَّةِ أَعْيُنٍ}‏",
+      "en": "The Statement of Allah the Exalted: \"No person knows what is kept hidden for them of joy...\" (V.32:17)"
+    },
+    "4781": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4782": {
+      "ar": "باب ‏{‏ادْعُوهُمْ لآبَائِهِمْ هُوَ أَقْسَطُ عِندَ اللَّهِ ۚ‏}‏",
+      "en": "\"Call them (adopted sons) by (the names of) their fathers. That is more just with Allah...\" (V.33:5)"
+    },
+    "4783": {
+      "ar": "باب ‏{‏فَمِنْهُمْ مَنْ قَضَى نَحْبَهُ وَمِنْهُمْ مَنْ يَنْتَظِرُ وَمَا بَدَّلُوا تَبْدِيلاً‏}‏",
+      "en": "\"Of them, some have fulfilled their obligations (i.e ., have been martyred) and some of them are still waiting, but they have never changed (i.e., they never proved treacherous to their covenant which they concluded with Allah) in the least.\" (V.33:23)"
+    },
+    "4784": {
+      "ar": "باب ‏{‏فَمِنْهُمْ مَنْ قَضَى نَحْبَهُ وَمِنْهُمْ مَنْ يَنْتَظِرُ وَمَا بَدَّلُوا تَبْدِيلاً‏}‏",
+      "en": "\"Of them, some have fulfilled their obligations (i.e ., have been martyred) and some of them are still waiting, but they have never changed (i.e., they never proved treacherous to their covenant which they concluded with Allah) in the least.\" (V.33:23)"
+    },
+    "4785": {
+      "ar": "باب قَوْلِهِ ‏{‏يَا أَيُّهَا النَّبِيُّ قُلْ لأَزْوَاجِكَ إِنْ كُنْتُنَّ تُرِدْنَ الْحَيَاةَ الدُّنْيَا وَزِينَتَهَا فَتَعَالَيْنَ أُمَتِّعْكُنَّ وَأُسَرِّحْكُنَّ سَرَاحًا جَمِيلاً‏}‏",
+      "en": "The Statement of Allah (the Exalted): \"O Prophet! (Muḥammad pbuh)! Say to your wives: 'If you desire the life of this world and its glitter, - then come! I will make a provision for you and set you free in a handsome manner (divorce)'.\" (V.33:28)"
+    },
+    "4786": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِنْ كُنْتُنَّ تُرِدْنَ اللَّهَ وَرَسُولَهُ وَالدَّارَ الآخِرَةَ فَإِنَّ اللَّهَ أَعَدَّ لِلْمُحْسِنَاتِ مِنْكُنَّ أَجْرًا عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"But if you desire Allah and His Messenger, and the home of the Hereafter, then verily, Allah has prepared for Al-Muhsināt (good-doers) amongst you an enormous reward.\" (V.33:29)"
+    },
+    "4787": {
+      "ar": "باب ‏{‏وَتُخْفِي فِي نَفْسِكَ مَا اللَّهُ مُبْدِيهِ وَتَخْشَى النَّاسَ وَاللَّهُ أَحَقُّ أَنْ تَخْشَاهُ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And (remember) when you said to him (Zaid bin Haritha [may Allah be pleased with him] - the freed slave of the Prophet pbuh) on whom Allah has bestowed grace (by guiding him to Islam) and you (O Muḥammad pbuh too) have done favour (by manumitting him): 'Keep your wife to yourself and fear Allah.' But you did hide in yourself (i.e., what Allah has already made known to you that He will give her to you in marriage) that which Allah will make manifest, you did fear people (i.e., Muḥammad pbuh married the divorced wife of his manumitted slave) whereas Allah had a better right that you should fear Him...\" (V.33:37)"
+    },
+    "4788": {
+      "ar": "باب قَوْلِهِ‏{‏تُرْجِئُ مَنْ تَشَاءُ مِنْهُنَّ وَتُؤْوِي إِلَيْكَ مَنْ تَشَاءُ وَمَنِ ابْتَغَيْتَ مِمَّنْ عَزَلْتَ فَلاَ جُنَاحَ عَلَيْكَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"You (O Muḥammad pbuh) can postpone (the turn of) whom you will of them (your wives), and you may receive whom you will. And whomsoever you desire of those whom you have set aside (her turn temporarily), it is no sin on you (to receive her again)...\" (V.33:51)"
+    },
+    "4789": {
+      "ar": "باب قَوْلِهِ‏{‏تُرْجِئُ مَنْ تَشَاءُ مِنْهُنَّ وَتُؤْوِي إِلَيْكَ مَنْ تَشَاءُ وَمَنِ ابْتَغَيْتَ مِمَّنْ عَزَلْتَ فَلاَ جُنَاحَ عَلَيْكَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"You (O Muḥammad pbuh) can postpone (the turn of) whom you will of them (your wives), and you may receive whom you will. And whomsoever you desire of those whom you have set aside (her turn temporarily), it is no sin on you (to receive her again)...\" (V.33:51)"
+    },
+    "4790": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَدْخُلُوا بُيُوتَ النَّبِيِّ إِلاَّ أَنْ يُؤْذَنَ لَكُمْ إِلَى طَعَامٍ غَيْرَ نَاظِرِينَ إِنَاهُ وَلَكِنْ إِذَا دُعِيتُمْ فَادْخُلُوا فَإِذَا طَعِمْتُمْ فَانْتَشِرُوا وَلاَ مُسْتَأْنِسِينَ لِحَدِيثٍ إِنَّ ذَلِكُمْ كَانَ يُؤْذِي النَّبِيَّ فَيَسْتَحْيِي مِنْكُمْ وَاللَّهُ لاَ يَسْتَحْيِي مِنَ الْحَقِّ وَإِذَا سَأَلْتُمُوهُنَّ مَتَاعًا فَاسْأَلُوهُنَّ مِنْ وَرَاءِ حِجَابٍ ذَلِكُمْ أَطْهَرُ لِقُلُوبِكُمْ وَقُلُوبِهِنَّ وَمَا كَانَ لَكُمْ أَنْ تُؤْذُوا رَسُولَ اللَّهِ وَلاَ أَنْ تَنْكِحُوا أَزْوَاجَهُ مِنْ بَعْدِهِ أَبَدًا إِنَّ ذَلِكُمْ كَانَ عِنْدَ اللَّهِ عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...O you who believe! Enter not the Prophet's houses, except when leave is given to you for a meal... (up to) ... Verily! With Allah that shall be an enormity.\" (V.33:53)"
+    },
+    "4791": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَدْخُلُوا بُيُوتَ النَّبِيِّ إِلاَّ أَنْ يُؤْذَنَ لَكُمْ إِلَى طَعَامٍ غَيْرَ نَاظِرِينَ إِنَاهُ وَلَكِنْ إِذَا دُعِيتُمْ فَادْخُلُوا فَإِذَا طَعِمْتُمْ فَانْتَشِرُوا وَلاَ مُسْتَأْنِسِينَ لِحَدِيثٍ إِنَّ ذَلِكُمْ كَانَ يُؤْذِي النَّبِيَّ فَيَسْتَحْيِي مِنْكُمْ وَاللَّهُ لاَ يَسْتَحْيِي مِنَ الْحَقِّ وَإِذَا سَأَلْتُمُوهُنَّ مَتَاعًا فَاسْأَلُوهُنَّ مِنْ وَرَاءِ حِجَابٍ ذَلِكُمْ أَطْهَرُ لِقُلُوبِكُمْ وَقُلُوبِهِنَّ وَمَا كَانَ لَكُمْ أَنْ تُؤْذُوا رَسُولَ اللَّهِ وَلاَ أَنْ تَنْكِحُوا أَزْوَاجَهُ مِنْ بَعْدِهِ أَبَدًا إِنَّ ذَلِكُمْ كَانَ عِنْدَ اللَّهِ عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...O you who believe! Enter not the Prophet's houses, except when leave is given to you for a meal... (up to) ... Verily! With Allah that shall be an enormity.\" (V.33:53)"
+    },
+    "4792": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَدْخُلُوا بُيُوتَ النَّبِيِّ إِلاَّ أَنْ يُؤْذَنَ لَكُمْ إِلَى طَعَامٍ غَيْرَ نَاظِرِينَ إِنَاهُ وَلَكِنْ إِذَا دُعِيتُمْ فَادْخُلُوا فَإِذَا طَعِمْتُمْ فَانْتَشِرُوا وَلاَ مُسْتَأْنِسِينَ لِحَدِيثٍ إِنَّ ذَلِكُمْ كَانَ يُؤْذِي النَّبِيَّ فَيَسْتَحْيِي مِنْكُمْ وَاللَّهُ لاَ يَسْتَحْيِي مِنَ الْحَقِّ وَإِذَا سَأَلْتُمُوهُنَّ مَتَاعًا فَاسْأَلُوهُنَّ مِنْ وَرَاءِ حِجَابٍ ذَلِكُمْ أَطْهَرُ لِقُلُوبِكُمْ وَقُلُوبِهِنَّ وَمَا كَانَ لَكُمْ أَنْ تُؤْذُوا رَسُولَ اللَّهِ وَلاَ أَنْ تَنْكِحُوا أَزْوَاجَهُ مِنْ بَعْدِهِ أَبَدًا إِنَّ ذَلِكُمْ كَانَ عِنْدَ اللَّهِ عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...O you who believe! Enter not the Prophet's houses, except when leave is given to you for a meal... (up to) ... Verily! With Allah that shall be an enormity.\" (V.33:53)"
+    },
+    "4793": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَدْخُلُوا بُيُوتَ النَّبِيِّ إِلاَّ أَنْ يُؤْذَنَ لَكُمْ إِلَى طَعَامٍ غَيْرَ نَاظِرِينَ إِنَاهُ وَلَكِنْ إِذَا دُعِيتُمْ فَادْخُلُوا فَإِذَا طَعِمْتُمْ فَانْتَشِرُوا وَلاَ مُسْتَأْنِسِينَ لِحَدِيثٍ إِنَّ ذَلِكُمْ كَانَ يُؤْذِي النَّبِيَّ فَيَسْتَحْيِي مِنْكُمْ وَاللَّهُ لاَ يَسْتَحْيِي مِنَ الْحَقِّ وَإِذَا سَأَلْتُمُوهُنَّ مَتَاعًا فَاسْأَلُوهُنَّ مِنْ وَرَاءِ حِجَابٍ ذَلِكُمْ أَطْهَرُ لِقُلُوبِكُمْ وَقُلُوبِهِنَّ وَمَا كَانَ لَكُمْ أَنْ تُؤْذُوا رَسُولَ اللَّهِ وَلاَ أَنْ تَنْكِحُوا أَزْوَاجَهُ مِنْ بَعْدِهِ أَبَدًا إِنَّ ذَلِكُمْ كَانَ عِنْدَ اللَّهِ عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...O you who believe! Enter not the Prophet's houses, except when leave is given to you for a meal... (up to) ... Verily! With Allah that shall be an enormity.\" (V.33:53)"
+    },
+    "4794": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَدْخُلُوا بُيُوتَ النَّبِيِّ إِلاَّ أَنْ يُؤْذَنَ لَكُمْ إِلَى طَعَامٍ غَيْرَ نَاظِرِينَ إِنَاهُ وَلَكِنْ إِذَا دُعِيتُمْ فَادْخُلُوا فَإِذَا طَعِمْتُمْ فَانْتَشِرُوا وَلاَ مُسْتَأْنِسِينَ لِحَدِيثٍ إِنَّ ذَلِكُمْ كَانَ يُؤْذِي النَّبِيَّ فَيَسْتَحْيِي مِنْكُمْ وَاللَّهُ لاَ يَسْتَحْيِي مِنَ الْحَقِّ وَإِذَا سَأَلْتُمُوهُنَّ مَتَاعًا فَاسْأَلُوهُنَّ مِنْ وَرَاءِ حِجَابٍ ذَلِكُمْ أَطْهَرُ لِقُلُوبِكُمْ وَقُلُوبِهِنَّ وَمَا كَانَ لَكُمْ أَنْ تُؤْذُوا رَسُولَ اللَّهِ وَلاَ أَنْ تَنْكِحُوا أَزْوَاجَهُ مِنْ بَعْدِهِ أَبَدًا إِنَّ ذَلِكُمْ كَانَ عِنْدَ اللَّهِ عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...O you who believe! Enter not the Prophet's houses, except when leave is given to you for a meal... (up to) ... Verily! With Allah that shall be an enormity.\" (V.33:53)"
+    },
+    "4795": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَدْخُلُوا بُيُوتَ النَّبِيِّ إِلاَّ أَنْ يُؤْذَنَ لَكُمْ إِلَى طَعَامٍ غَيْرَ نَاظِرِينَ إِنَاهُ وَلَكِنْ إِذَا دُعِيتُمْ فَادْخُلُوا فَإِذَا طَعِمْتُمْ فَانْتَشِرُوا وَلاَ مُسْتَأْنِسِينَ لِحَدِيثٍ إِنَّ ذَلِكُمْ كَانَ يُؤْذِي النَّبِيَّ فَيَسْتَحْيِي مِنْكُمْ وَاللَّهُ لاَ يَسْتَحْيِي مِنَ الْحَقِّ وَإِذَا سَأَلْتُمُوهُنَّ مَتَاعًا فَاسْأَلُوهُنَّ مِنْ وَرَاءِ حِجَابٍ ذَلِكُمْ أَطْهَرُ لِقُلُوبِكُمْ وَقُلُوبِهِنَّ وَمَا كَانَ لَكُمْ أَنْ تُؤْذُوا رَسُولَ اللَّهِ وَلاَ أَنْ تَنْكِحُوا أَزْوَاجَهُ مِنْ بَعْدِهِ أَبَدًا إِنَّ ذَلِكُمْ كَانَ عِنْدَ اللَّهِ عَظِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...O you who believe! Enter not the Prophet's houses, except when leave is given to you for a meal... (up to) ... Verily! With Allah that shall be an enormity.\" (V.33:53)"
+    },
+    "4796": {
+      "ar": "باب قَوْلِهِ‏{‏إِنْ تُبْدُوا شَيْئًا أَوْ تُخْفُوهُ فَإِنَّ اللَّهَ كَانَ بِكُلِّ شَىْءٍ عَلِيمًا * لاَ جُنَاحَ عَلَيْهِنَّ فِي آبَائِهِنَّ وَلاَ أَبْنَائِهِنَّ وَلاَ إِخْوَانِهِنَّ وَلاَ أَبْنَاءِ إِخْوَانِهِنَّ وَلاَ أَبْنَاءِ أَخَوَاتِهِنَّ وَلاَ نِسَائِهِنَّ وَلاَ مَا مَلَكَتْ أَيْمَانُهُنَّ وَاتَّقِينَ اللَّهَ إِنَّ اللَّهَ كَانَ عَلَى كُلِّ شَىْءٍ شَهِيدً‏}‏",
+      "en": "The Statement of Allah the Exalted: “Whether you reveal anything or conceal it, verily, Allah is [the] Ever All-Knower of everything... (up to) ... Verily, Allah is Ever All-Witness over everything.\" (V-33:54,55)"
+    },
+    "4797": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ اللَّهَ وَمَلاَئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"Allah sends His Salāt (Graces, Honours, Blessings and Mercy) on the Prophet (Muḥammad pbuh) and also His angels (ask Allah to bless and forgive him)...\" (V.33:56)"
+    },
+    "4798": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّ اللَّهَ وَمَلاَئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"Allah sends His Salāt (Graces, Honours, Blessings and Mercy) on the Prophet (Muḥammad pbuh) and also His angels (ask Allah to bless and forgive him)...\" (V.33:56)"
+    },
+    "4799": {
+      "ar": "باب قَوْلِهِ ‏{‏لاَ تَكُونُوا كَالَّذِينَ آذَوْا مُوسَى‏}‏",
+      "en": "\"Be you not like those who annoyed Mūsa (Moses).\" (V.33:69)"
+    },
+    "4800": {
+      "ar": "باب ‏{‏حَتَّى إِذَا فُزِّعَ عَنْ قُلُوبِهِمْ، قَالُوا مَاذَا قَالَ رَبُّكُمْ قَالُوا الْحَقَّ وَهُوَ الْعَلِيُّ الْكَبِيرُ‏}‏",
+      "en": "\"...So much so that when fear is banished from their (angels') hearts, they (angels) say: 'What is it that your Lord has said?' They say: 'The truth. And He is the Most High, the Most Great.'\" (V.34:23)."
+    },
+    "4801": {
+      "ar": "باب قَوْلِهِ‏{‏إِنْ هُوَ إِلاَّ نَذِيرٌ لَكُمْ بَيْنَ يَدَىْ عَذَابٍ شَدِيدٍ‏}‏",
+      "en": "\"...He (Muḥammad pbuh) is only a warner to you in face of a severe torment.\" (V.34:46)"
+    },
+    "4802": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَهَا ذَلِكَ تَقْدِيرُ الْعَزِيزِ الْعَلِيمِ‏}‏",
+      "en": "Allah's Statement: \"And the sun runs on its fixed course for a term (appointed). That is the Decree of the All Mighty, the All-Knowing.\" (V.36:38)"
+    },
+    "4803": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَهَا ذَلِكَ تَقْدِيرُ الْعَزِيزِ الْعَلِيمِ‏}‏",
+      "en": "Allah's Statement: \"And the sun runs on its fixed course for a term (appointed). That is the Decree of the All Mighty, the All-Knowing.\" (V.36:38)"
+    },
+    "4804": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِنَّ يُونُسَ لَمِنَ الْمُرْسَلِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And, verily, Yūnus (Jonah) was one of the Messengers.\" (V.37:139)"
+    },
+    "4805": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِنَّ يُونُسَ لَمِنَ الْمُرْسَلِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And, verily, Yūnus (Jonah) was one of the Messengers.\" (V.37:139)"
+    },
+    "4806": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِنَّ يُونُسَ لَمِنَ الْمُرْسَلِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And, verily, Yūnus (Jonah) was one of the Messengers.\" (V.37:139)"
+    },
+    "4807": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِنَّ يُونُسَ لَمِنَ الْمُرْسَلِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And, verily, Yūnus (Jonah) was one of the Messengers.\" (V.37:139)"
+    },
+    "4808": {
+      "ar": "باب قَوْلِهِ ‏{‏هَبْ لِي مُلْكًا لاَ يَنْبَغِي لأَحَدٍ مِنْ بَعْدِي إِنَّكَ أَنْتَ الْوَهَّابُ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"He (Solomon peace be upon him) said: \"My Lord! Forgive me. And bestow upon me a kingdom such as shall not belong to any other after me. Verily, You are the Bestower.\" (V.38:35)"
+    },
+    "4809": {
+      "ar": "باب قَوْلِهِ ‏{‏وَمَا أَنَا مِنَ الْمُتَكَلِّفِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...Nor am I one of the Mutakallifūn (those who pretend and fabricate things which do not exist) .\" (V.38:86)"
+    },
+    "4810": {
+      "ar": "باب قَوْلِهِ ‏{‏يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَى أَنْفُسِهِمْ لاَ تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ‏}‏",
+      "en": "The Statement of Allah the Most High: Say: \"O 'Ibādi (My slaves) who have transgressed against themselves (by committing evil deeds and sins)! Despair not of the Mercy of Allah...\" (V39:53)"
+    },
+    "4811": {
+      "ar": "باب قَوْلِهِ ‏{‏وَمَا قَدَرُوا اللَّهَ حَقَّ قَدْرِهِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"They made not a just estimate of Allah such as is due to Him...\" (V.39:67)"
+    },
+    "4812": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالأَرْضُ جَمِيعًا قَبْضَتُهُ يَوْمَ الْقِيَامَةِ وَالسَّمَوَاتُ مَطْوِيَّاتٌ بِيَمِينِهِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...And on the Day of Resurrection, the whole of the earth will be grasped by His Hand and the heavens will be rolled up in His Right Hand...\" (V.39:67)"
+    },
+    "4813": {
+      "ar": "باب قَوْلِهِ ‏{‏وَنُفِخَ فِي الصُّورِ فَصَعِقَ مَنْ فِي السَّمَوَاتِ وَمَنْ فِي الأَرْضِ إِلاَّ مَنْ شَاءَ اللَّهُ ثُمَّ نُفِخَ فِيهِ أُخْرَى فَإِذَا هُمْ قِيَامٌ يَنْظُرُونَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"And the Trumpet will be blown, and all who are in the heavens and all who are on earth will swoon away, except him whom Allah wills...\" (V.39:68)"
+    },
+    "4814": {
+      "ar": "باب قَوْلِهِ ‏{‏وَنُفِخَ فِي الصُّورِ فَصَعِقَ مَنْ فِي السَّمَوَاتِ وَمَنْ فِي الأَرْضِ إِلاَّ مَنْ شَاءَ اللَّهُ ثُمَّ نُفِخَ فِيهِ أُخْرَى فَإِذَا هُمْ قِيَامٌ يَنْظُرُونَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"And the Trumpet will be blown, and all who are in the heavens and all who are on earth will swoon away, except him whom Allah wills...\" (V.39:68)"
+    },
+    "4815": {
+      "ar": "باب قَوْلِهِ ‏{‏وَنُفِخَ فِي الصُّورِ فَصَعِقَ مَنْ فِي السَّمَوَاتِ وَمَنْ فِي الأَرْضِ إِلاَّ مَنْ شَاءَ اللَّهُ ثُمَّ نُفِخَ فِيهِ أُخْرَى فَإِذَا هُمْ قِيَامٌ يَنْظُرُونَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"And the Trumpet will be blown, and all who are in the heavens and all who are on earth will swoon away, except him whom Allah wills...\" (V.39:68)"
+    },
+    "4816": {
+      "ar": "باب ‏{‏وَمَا كُنْتُمْ تَسْتَتِرُونَ أَنْ يَشْهَدَ عَلَيْكُمْ سَمْعُكُمْ وَلاَ أَبْصَارُكُمْ وَلاَ جُلُودُكُمْ وَلَكِنْ ظَنَنْتُمْ أَنَّ اللَّهَ لاَ يَعْلَمُ كَثِيرًا مِمَّا تَعْمَلُونَ‏}",
+      "en": "The Statement of Allah the Most High: \"And you have not been hiding yourself (in the world), lest your ears, and your eyes, and your skins should testify against you...\" (V.41:22)"
+    },
+    "4817": {
+      "ar": "باب قَوْلِهِ ‏{‏وَذَلِكُمْ ظَنُّكُمُ الَّذِي ظَنَنْتُمْ بِرَبِّكُمْ أَرْدَاكُمْ فَأَصْبَحْتُمْ مِنَ الْخَاسِرِينَ‏}",
+      "en": "The Statement of Allah the Most High: \"And that thought of yours which you thought about your Lord, has brought you to destruction, and you have become (this Day) of those utterly lost!\" (V.41:23)"
+    },
+    "4818": {
+      "ar": "باب ‏{‏إِلاَّ الْمَوَدَّةَ فِي الْقُرْبَى‏}‏",
+      "en": "The Statement of Allah the Most High: \"...Except to be kind to me for my kinship with you...\" (V.42:23)"
+    },
+    "4819": {
+      "ar": "باب ‏{‏وَنَادَوْا يَا مَالِكُ لِيَقْضِ عَلَيْنَا رَبُّكَ‏}الآيَةَ",
+      "en": "The Statement of Allah the Exalted: \"And they will cry: \"O Mālik (Keeper of Hell)! Let your Lord make an end of us' He will say, 'Verily, you shall abide forever.'\" (V.43:77)"
+    },
+    "4820": {
+      "ar": "باب ‏{‏يَوْمَ تَأْتِي السَّمَاءُ بِدُخَانٍ مُبِينٍ‏}‏",
+      "en": "The Statement of Allah the Most High: \"Then wait you for the Day when the sky will bring forth a visible smoke.\" (V.44:10)"
+    },
+    "4821": {
+      "ar": "باب ‏{‏يَغْشَى النَّاسَ هَذَا عَذَابٌ أَلِيمٌ‏}‏",
+      "en": "\"Covering the people, this is a painful torment.\" (V.44:11)"
+    },
+    "4822": {
+      "ar": "باب ‏{‏رَبَّنَا اكْشِفْ عَنَّا الْعَذَابَ إِنَّا مُؤْمِنُونَ‏}",
+      "en": "The Statement of Allah the Most High: \"(They will say) Our Lord! Remove the torment from us, really we shall become believers!\" (V.44:12)"
+    },
+    "4823": {
+      "ar": "باب ‏{‏أَنَّى لَهُمُ الذِّكْرَى وَقَدْ جَاءَهُمْ رَسُولٌ مُبِينٌ‏}‏",
+      "en": "\"How can there be for them an admonition (at the time when the torment has reached them), when a Messenger explaining things clearly, has already come to them?\" (V.44:13)"
+    },
+    "4824": {
+      "ar": "باب ‏{‏ثُمَّ تَوَلَّوْا عَنْهُ وَقَالُوا مُعَلَّمٌ مَجْنُونٌ‏}‏",
+      "en": "\"Then they had turned away from him (Messenger Muḥammad PBUH) and said: (He is) taught (by a human being), a madman!\" (V.44:14)"
+    },
+    "4825": {
+      "ar": "باب ‏{‏يَوْمَ نَبْطِشُ الْبَطْشَةَ الْكُبْرَى إِنَّا مُنْتَقِمُونَ‏}‏",
+      "en": "\"On the Day when We shall seize you with the greatest seizure (punishment). Verily, We will exact retribution.\" (V.44:16)"
+    },
+    "4826": {
+      "ar": "باب ‏{‏يَوْمَ نَبْطِشُ الْبَطْشَةَ الْكُبْرَى إِنَّا مُنْتَقِمُونَ‏}‏",
+      "en": "\"On the Day when We shall seize you with the greatest seizure (punishment). Verily, We will exact retribution.\" (V.44:16)"
+    },
+    "4827": {
+      "ar": "باب ‏{‏وَالَّذِي قَالَ لِوَالِدَيْهِ أُفٍّ لَكُمَا أَتَعِدَانِنِي أَنْ أُخْرَجَ وَقَدْ خَلَتِ الْقُرُونُ مِنْ قَبْلِي وَهُمَا يَسْتَغِيثَانِ اللَّهَ وَيْلَكَ آمِنْ إِنَّ وَعْدَ اللَّهِ حَقٌّ فَيَقُولُ مَا هَذَا إِلاَّ أَسَاطِيرُ الأَوَّلِينَ‏}‏",
+      "en": "\"But he who says to his parents: Fie upon you both! Do you hold out the promise to me that I shall be raised up (again)... (up to) ... the tales of the ancient.\" (V.46:17)"
+    },
+    "4829": {
+      "ar": "باب ‏{‏فَلَمَّا رَأَوْهُ عَارِضًا مُسْتَقْبِلَ أَوْدِيَتِهِمْ قَالُوا هَذَا عَارِضٌ مُمْطِرُنَا بَلْ هُوَ مَا اسْتَعْجَلْتُمْ بِهِ رِيحٌ فِيهَا عَذَابٌ أَلِيمٌ‏}‏",
+      "en": "The Statement of Allah the Most High: \"Then, when they saw it as a dense cloud coming towards their valleys...\" (V.46:24)"
+    },
+    "4830": {
+      "ar": "باب ‏{‏وَتُقَطِّعُوا أَرْحَامَكُمْ‏}‏",
+      "en": "\"...And sever your ties of kinship.\" (V.47:22)"
+    },
+    "4831": {
+      "ar": "باب ‏{‏وَتُقَطِّعُوا أَرْحَامَكُمْ‏}‏",
+      "en": "\"...And sever your ties of kinship.\" (V.47:22)"
+    },
+    "4832": {
+      "ar": "باب ‏{‏وَتُقَطِّعُوا أَرْحَامَكُمْ‏}‏",
+      "en": "\"...And sever your ties of kinship.\" (V.47:22)"
+    },
+    "4833": {
+      "ar": "باب ‏{‏إِنَّا فَتَحْنَا لَكَ فَتْحًا مُبِينًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"Verily, We have given you (O Muḥammad pbuh) a manifest victory.\" (V.48:1)"
+    },
+    "4834": {
+      "ar": "باب ‏{‏إِنَّا فَتَحْنَا لَكَ فَتْحًا مُبِينًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"Verily, We have given you (O Muḥammad pbuh) a manifest victory.\" (V.48:1)"
+    },
+    "4835": {
+      "ar": "باب ‏{‏إِنَّا فَتَحْنَا لَكَ فَتْحًا مُبِينًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"Verily, We have given you (O Muḥammad pbuh) a manifest victory.\" (V.48:1)"
+    },
+    "4836": {
+      "ar": "باب ‏{‏لِيَغْفِرَ لَكَ اللَّهُ مَا تَقَدَّمَ مِنْ ذَنْبِكَ وَمَا تَأَخَّرَ وَيُتِمَّ نِعْمَتَهُ عَلَيْكَ وَيَهْدِيَكَ صِرَاطًا مُسْتَقِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"That Allah may forgive you your sins of the past and the future and complete His Favour on you and guide you on the Straight Path.\" (V.48:2)"
+    },
+    "4837": {
+      "ar": "باب ‏{‏لِيَغْفِرَ لَكَ اللَّهُ مَا تَقَدَّمَ مِنْ ذَنْبِكَ وَمَا تَأَخَّرَ وَيُتِمَّ نِعْمَتَهُ عَلَيْكَ وَيَهْدِيَكَ صِرَاطًا مُسْتَقِيمًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"That Allah may forgive you your sins of the past and the future and complete His Favour on you and guide you on the Straight Path.\" (V.48:2)"
+    },
+    "4838": {
+      "ar": "باب ‏{‏إِنَّا أَرْسَلْنَاكَ شَاهِدًا وَمُبَشِّرًا وَنَذِيرًا‏}‏",
+      "en": "\"Verily, We have sent you (O Muḥammad pbuh) as a witness, as a bearer of glad tidings, and as a warner.\" (V.48:8)"
+    },
+    "4839": {
+      "ar": "باب ‏{‏هُوَ الَّذِي أَنْزَلَ السَّكِينَةَ‏}‏",
+      "en": "\"He it is Who sent down As-Sakīnah (tranquillity and calmness) into the hearts of the believers...\" (V.48:4)"
+    },
+    "4840": {
+      "ar": "باب ‏{‏إِذْ يُبَايِعُونَكَ تَحْتَ الشَّجَرَةِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...When they gave their Bai'a (pledge) to you (O Muḥammad pbuh) under the tree...\" (V.48:18)"
+    },
+    "4841": {
+      "ar": "باب ‏{‏إِذْ يُبَايِعُونَكَ تَحْتَ الشَّجَرَةِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...When they gave their Bai'a (pledge) to you (O Muḥammad pbuh) under the tree...\" (V.48:18)"
+    },
+    "4842": {
+      "ar": "باب ‏{‏إِذْ يُبَايِعُونَكَ تَحْتَ الشَّجَرَةِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...When they gave their Bai'a (pledge) to you (O Muḥammad pbuh) under the tree...\" (V.48:18)"
+    },
+    "4843": {
+      "ar": "باب ‏{‏إِذْ يُبَايِعُونَكَ تَحْتَ الشَّجَرَةِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...When they gave their Bai'a (pledge) to you (O Muḥammad pbuh) under the tree...\" (V.48:18)"
+    },
+    "4844": {
+      "ar": "باب ‏{‏إِذْ يُبَايِعُونَكَ تَحْتَ الشَّجَرَةِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"...When they gave their Bai'a (pledge) to you (O Muḥammad pbuh) under the tree...\" (V.48:18)"
+    },
+    "4845": {
+      "ar": "باب ‏{‏لاَ تَرْفَعُوا أَصْوَاتَكُمْ فَوْقَ صَوْتِ النَّبِيِّ‏}‏ الآيَةَ",
+      "en": "\"O you who believe! Raise not your voices above the voice of the Prophet pbuh ...\" (V.49:2)"
+    },
+    "4846": {
+      "ar": "باب ‏{‏لاَ تَرْفَعُوا أَصْوَاتَكُمْ فَوْقَ صَوْتِ النَّبِيِّ‏}‏ الآيَةَ",
+      "en": "\"O you who believe! Raise not your voices above the voice of the Prophet pbuh ...\" (V.49:2)"
+    },
+    "4847": {
+      "ar": "باب ‏{‏إِنَّ الَّذِينَ يُنَادُونَكَ مِنْ وَرَاءِ الْحُجُرَاتِ أَكْثَرُهُمْ لاَ يَعْقِلُونَ‏}‏",
+      "en": "\"Verily! Those who call you from behind the dwellings, most of them have no sense.\" (V.49:4)"
+    },
+    "4848": {
+      "ar": "باب ‏{‏وَتَقُولُ هَلْ مِنْ مَزِيدٍ‏}‏",
+      "en": "Allah's Statement: \"...It (Hell) will say: 'Are there any more (to come)?\" (V.50:30)"
+    },
+    "4849": {
+      "ar": "باب ‏{‏وَتَقُولُ هَلْ مِنْ مَزِيدٍ‏}‏",
+      "en": "Allah's Statement: \"...It (Hell) will say: 'Are there any more (to come)?\" (V.50:30)"
+    },
+    "4850": {
+      "ar": "باب ‏{‏وَتَقُولُ هَلْ مِنْ مَزِيدٍ‏}‏",
+      "en": "Allah's Statement: \"...It (Hell) will say: 'Are there any more (to come)?\" (V.50:30)"
+    },
+    "4851": {
+      "ar": "باب ‏{‏وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ الْغُرُوبِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...And glorify the praises of your Lord, before the rising of the sun and before (its) setting (i.e., the Fajr, Ẓuhr and 'Aṣr prayers) .\" (V.50:39)"
+    },
+    "4852": {
+      "ar": "باب ‏{‏وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ الْغُرُوبِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...And glorify the praises of your Lord, before the rising of the sun and before (its) setting (i.e., the Fajr, Ẓuhr and 'Aṣr prayers) .\" (V.50:39)"
+    },
+    "4853": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4854": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4855": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4856": {
+      "ar": "باب ‏{‏فَكَانَ قَابَ قَوْسَيْنِ أَوْ أَدْنَى‏}‏ حَيْثُ الْوَتَرُ مِنَ الْقَوْسِ",
+      "en": "\"And was at a distance of two bows' length or (even) nearer.\" (V.53:9)"
+    },
+    "4857": {
+      "ar": "باب قَوْلِهِ ‏{‏فَأَوْحَى إِلَى عَبْدِهِ مَا أَوْحَى‏}‏",
+      "en": "The Statement of Allah the Most High: \"So (Allah) revealed to His slave [Muḥammad pbuh through Jibrīl (Gabriel a.s.)] whatever He revealed.\" (V.53:10)"
+    },
+    "4858": {
+      "ar": "باب ‏{‏لَقَدْ رَأَى مِنْ آيَاتِ رَبِّهِ الْكُبْرَى‏}‏",
+      "en": "\"Indeed he (Muḥammad pbuh) did see of the Greatest Signs of his Lord (Allah).\" (V.53:18)"
+    },
+    "4859": {
+      "ar": "باب ‏{‏أَفَرَأَيْتُمُ اللاَّتَ وَالْعُزَّى‏}‏",
+      "en": "\"Have you then considered Al-Lat and AI-'Uzza? (1) \" (V.53:19)  (1) :(Ch. 2) Lat and 'Uzza were two idols worshipped by the pagan Arabs during the Pre-Islamic Period of Ignorance."
+    },
+    "4860": {
+      "ar": "باب ‏{‏أَفَرَأَيْتُمُ اللاَّتَ وَالْعُزَّى‏}‏",
+      "en": "\"Have you then considered Al-Lat and AI-'Uzza? (1) \" (V.53:19)  (1) :(Ch. 2) Lat and 'Uzza were two idols worshipped by the pagan Arabs during the Pre-Islamic Period of Ignorance."
+    },
+    "4861": {
+      "ar": "باب ‏{‏وَمَنَاةَ الثَّالِثَةَ الأُخْرَى‏}‏",
+      "en": "\"And Manat (another idol of the pagan Arabs) the other third.\" (V.53:20)"
+    },
+    "4862": {
+      "ar": "باب ‏{‏فَاسْجُدُوا لِلَّهِ وَاعْبُدُوا‏}‏",
+      "en": "\"So, fall you down in prostration to Allah, and worship Him (Alone) .\" (V.53:62)"
+    },
+    "4863": {
+      "ar": "باب ‏{‏فَاسْجُدُوا لِلَّهِ وَاعْبُدُوا‏}‏",
+      "en": "\"So, fall you down in prostration to Allah, and worship Him (Alone) .\" (V.53:62)"
+    },
+    "4864": {
+      "ar": "باب ‏{‏وَانْشَقَّ الْقَمَرُ * وَإِنْ يَرَوْا آيَةً يُعْرِضُوا‏}‏",
+      "en": "\"...And the moon has been cleft asunder (the people of Makkah requested Prophet Muḥammad pbuh to show them a miracle, so he showed them the splitting of the moon). And if they see a sign, they turn away...\" (V.54:1,2)"
+    },
+    "4865": {
+      "ar": "باب ‏{‏وَانْشَقَّ الْقَمَرُ * وَإِنْ يَرَوْا آيَةً يُعْرِضُوا‏}‏",
+      "en": "\"...And the moon has been cleft asunder (the people of Makkah requested Prophet Muḥammad pbuh to show them a miracle, so he showed them the splitting of the moon). And if they see a sign, they turn away...\" (V.54:1,2)"
+    },
+    "4866": {
+      "ar": "باب ‏{‏وَانْشَقَّ الْقَمَرُ * وَإِنْ يَرَوْا آيَةً يُعْرِضُوا‏}‏",
+      "en": "\"...And the moon has been cleft asunder (the people of Makkah requested Prophet Muḥammad pbuh to show them a miracle, so he showed them the splitting of the moon). And if they see a sign, they turn away...\" (V.54:1,2)"
+    },
+    "4867": {
+      "ar": "باب ‏{‏وَانْشَقَّ الْقَمَرُ * وَإِنْ يَرَوْا آيَةً يُعْرِضُوا‏}‏",
+      "en": "\"...And the moon has been cleft asunder (the people of Makkah requested Prophet Muḥammad pbuh to show them a miracle, so he showed them the splitting of the moon). And if they see a sign, they turn away...\" (V.54:1,2)"
+    },
+    "4868": {
+      "ar": "باب ‏{‏وَانْشَقَّ الْقَمَرُ * وَإِنْ يَرَوْا آيَةً يُعْرِضُوا‏}‏",
+      "en": "\"...And the moon has been cleft asunder (the people of Makkah requested Prophet Muḥammad pbuh to show them a miracle, so he showed them the splitting of the moon). And if they see a sign, they turn away...\" (V.54:1,2)"
+    },
+    "4869": {
+      "ar": "باب ‏{‏تَجْرِي بِأَعْيُنِنَا جَزَاءً لِمَنْ كَانَ كُفِرَ* وَلَقَدْ تَرَكْنَاهَا آيَةً فَهَلْ مِنْ مُدَّكِرٍ‏}‏",
+      "en": "\"Floating under Our Eyes, a reward for him who had been rejected! \" (V.54:14)"
+    },
+    "4870": {
+      "ar": "باب ‏{‏وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِنْ مُدَّكِرٍ‏}‏",
+      "en": "\"And We have indeed made the Qur'an easy to understand and remember; then is there any one who will remember (or receive admonition)?\" (V.54:17)"
+    },
+    "4871": {
+      "ar": "باب ‏{‏أَعْجَازُ نَخْلٍ مُنْقَعِرٍ * فَكَيْفَ كَانَ عَذَابِي وَنُذُرِ‏}‏",
+      "en": "\"... As if they were uprooted stems of date-palms. Then, how (terrible) was My Torment and My Warnings?\" (V.54: 20, 21)"
+    },
+    "4872": {
+      "ar": "باب ‏{‏فَكَانُوا كَهَشِيمِ الْمُحْتَظِرِ * وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِنْ مُدَّكِرٍ‏}‏",
+      "en": "\"... And they became like the dry stubble of a fold-builder. And indeed, We have made the Qur'an easy to understand and remember; then is there any that will remember (or receive admonition) .\" (V.54:31,32)"
+    },
+    "4873": {
+      "ar": "باب ‏{‏وَلَقَدْ صَبَّحَهُمْ بُكْرَةً عَذَابٌ مُسْتَقِرٌّ * فَذُوقُوا عَذَابِي وَنُذُرِ‏}",
+      "en": "\"And verily, an abiding torment seized them early in the morning. Then, taste you My Torment and My Warnings.\" (V.54:38,39)"
+    },
+    "4874": {
+      "ar": "باب ‏{‏وَلَقَدْ أَهْلَكْنَا أَشْيَاعَكُمْ فَهَلْ مِنْ مُدَّكِرٍ‏}‏",
+      "en": "\"And We have already destroyed your kinds, so is there any who will remember?\""
+    },
+    "4875": {
+      "ar": "باب قَوْلِهِ ‏{‏سَيُهْزَمُ الْجَمْعُ وَيُوَلُّونَ الدُّبُرَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"Their multitude will be put to flight.\" (V.54:45)"
+    },
+    "4876": {
+      "ar": "باب قَوْلِهِ ‏{‏بَلِ السَّاعَةُ مَوْعِدُهُمْ وَالسَّاعَةُ أَدْهَى وَأَمَرُّ‏}‏ يَعْنِي مِنَ الْمَرَارَةِ",
+      "en": "The Statement of Allah the Most High: \"Nay, but the Hour is their appointed time (for their full recompense), and the Hour will be more grievous and more bitter.\" (V.54:46)"
+    },
+    "4877": {
+      "ar": "باب قَوْلِهِ ‏{‏بَلِ السَّاعَةُ مَوْعِدُهُمْ وَالسَّاعَةُ أَدْهَى وَأَمَرُّ‏}‏ يَعْنِي مِنَ الْمَرَارَةِ",
+      "en": "The Statement of Allah the Most High: \"Nay, but the Hour is their appointed time (for their full recompense), and the Hour will be more grievous and more bitter.\" (V.54:46)"
+    },
+    "4878": {
+      "ar": "باب قَوْلِهِ ‏{‏وَمِنْ دُونِهِمَا جَنَّتَانِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"And besides these two, there are two other gardens (i.e., in Paradise) .\" (V.55:62)"
+    },
+    "4880": {
+      "ar": "باب ‏{‏حُورٌ مَقْصُورَاتٌ فِي الْخِيَامِ‏}‏",
+      "en": "\"Ḥūr (beautiful fair females) guarded in pavilions.\" (V.55:72)"
+    },
+    "4881": {
+      "ar": "باب قَوْلِهِ ‏{‏وَظِلٍّ مَمْدُودٍ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And in shade long extended.\" (V.56:30)"
+    },
+    "4882": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4883": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4884": {
+      "ar": "باب ‏{‏مَا قَطَعْتُمْ مِنْ لِينَةٍ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"What you (O Muslims) cut down of the palm-trees (of the enemy)...\" (V.59:5)"
+    },
+    "4885": {
+      "ar": "باب قَوْلُهُ ‏{‏مَا أَفَاءَ اللَّهُ عَلَى رَسُولِهِ‏}‏",
+      "en": "The Statement of Allah the Most High: \"What Allah gave as booty (Fai') to His Messenger . . .\" (V.59:7)"
+    },
+    "4886": {
+      "ar": "باب ‏{‏وَمَا آتَاكُمُ الرَّسُولُ فَخُذُوهُ‏}‏",
+      "en": "\"And whatsoever the Messenger (Muḥammad pbuh) gives you take it...\" (V.59:7)"
+    },
+    "4887": {
+      "ar": "باب ‏{‏وَمَا آتَاكُمُ الرَّسُولُ فَخُذُوهُ‏}‏",
+      "en": "\"And whatsoever the Messenger (Muḥammad pbuh) gives you take it...\" (V.59:7)"
+    },
+    "4888": {
+      "ar": "باب ‏{‏وَالَّذِينَ تَبَوَّءُوا الدَّارَ وَالإِيمَانَ‏}‏",
+      "en": "\"And (it is also for) those who, before them, had homes (in Al-Madīna) and had adopted the Faith...\" (V.59:9)"
+    },
+    "4889": {
+      "ar": "باب قَوْلِهِ ‏{‏وَيُؤْثِرُونَ عَلَى أَنْفُسِهِمْ‏}‏ الآيَةَ",
+      "en": "The Statement of Allah the Exalted: \"...And give them (emigrants) preference over themselves...\" (V.59:9)"
+    },
+    "4890": {
+      "ar": "باب ‏{‏لاَ تَتَّخِذُوا عَدُوِّي وَعَدُوَّكُمْ أَوْلِيَاءَ‏}‏",
+      "en": "\"(O you who believe!) Take not My enemies and your enemies (i.e., disbelievers and polytheists) as friends...\" (V.60:1)"
+    },
+    "4891": {
+      "ar": "باب ‏{‏إِذَا جَاءَكُمُ الْمُؤْمِنَاتُ مُهَاجِرَاتٍ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"...When believing women come to you as emigrants...\" (V.60:10)"
+    },
+    "4892": {
+      "ar": "باب ‏{‏إِذَا جَاءَكَ الْمُؤْمِنَاتُ يُبَايِعْنَكَ‏}‏",
+      "en": "\"O Prophet! When believing women come to you to give you the Bai'a (pledge).. .\" (V.60:12)"
+    },
+    "4893": {
+      "ar": "باب ‏{‏إِذَا جَاءَكَ الْمُؤْمِنَاتُ يُبَايِعْنَكَ‏}‏",
+      "en": "\"O Prophet! When believing women come to you to give you the Bai'a (pledge).. .\" (V.60:12)"
+    },
+    "4894": {
+      "ar": "باب ‏{‏إِذَا جَاءَكَ الْمُؤْمِنَاتُ يُبَايِعْنَكَ‏}‏",
+      "en": "\"O Prophet! When believing women come to you to give you the Bai'a (pledge).. .\" (V.60:12)"
+    },
+    "4895": {
+      "ar": "باب ‏{‏إِذَا جَاءَكَ الْمُؤْمِنَاتُ يُبَايِعْنَكَ‏}‏",
+      "en": "\"O Prophet! When believing women come to you to give you the Bai'a (pledge).. .\" (V.60:12)"
+    },
+    "4896": {
+      "ar": "باب قَوْلُهُ تَعَالَى ‏{‏مِنْ بَعْدِي اسْمُهُ أَحْمَدُ‏}‏",
+      "en": "\"[And (remember) when 'Isā (Jesus a.s.), son of Mary said: \"O Children of Israel! I am the Messenger of Allāh unto you, confirming the Torah (which came) before me, and giving glad tidings of a Messenger to come] after me, whose name shall be Ahmad.\" (61:6)"
+    },
+    "4897": {
+      "ar": "باب قَوْلُهُ ‏{‏وَآخَرِينَ مِنْهُمْ لَمَّا يَلْحَقُوا بِهِمْ‏}‏‏.‏ وَقَرَأَ عُمَرُ فَامْضُوا إِلَى ذِكْرِ اللَّهِ",
+      "en": "The Statement of Allah ta'ala: \"And [He has sent him (Prophet Muḥammad pbuh) also to] others among them (Muslims) who have not yet joined them...\" (V.62:3)"
+    },
+    "4898": {
+      "ar": "باب قَوْلُهُ ‏{‏وَآخَرِينَ مِنْهُمْ لَمَّا يَلْحَقُوا بِهِمْ‏}‏‏.‏ وَقَرَأَ عُمَرُ فَامْضُوا إِلَى ذِكْرِ اللَّهِ",
+      "en": "The Statement of Allah ta'ala: \"And [He has sent him (Prophet Muḥammad pbuh) also to] others among them (Muslims) who have not yet joined them...\" (V.62:3)"
+    },
+    "4899": {
+      "ar": "باب ‏{‏وَإِذَا رَأَوْا تِجَارَةً‏}‏",
+      "en": "\"And when they see some merchandise or some amusement...\" (V.62:11)"
+    },
+    "4900": {
+      "ar": "باب قَوْلِهِ ‏{‏إِذَا جَاءَكَ الْمُنَافِقُونَ قَالُوا نَشْهَدُ إِنَّكَ لَرَسُولُ اللَّهِ‏}‏ إِلَى ‏{‏لَكَاذِبُونَ‏}‏‏.‏",
+      "en": "The Statement of Allāh the Most High:  \"When the hypocrites come to you (O Muḥammad pbuh) they say: 'We bear witness that you are indeed the Messenger of Allah...\" (V.63:1)"
+    },
+    "4901": {
+      "ar": "باب ‏{‏اتَّخَذُوا أَيْمَانَهُمْ جُنَّةً‏}‏ يَجْتَنُّونَ بِهَا",
+      "en": "\"They have made their oaths a screen (for their hypocrisy).\" (1)  (63:2)                                (1): (Ch. 2) \"An-Nifāq\": (Hypocrisy is of two types, namely: A - Hypocrisy in Belief B - Hypocrisy in deeds and actions. )"
+    },
+    "4902": {
+      "ar": "باب قَوْلِهِ ‏{‏ذَلِكَ بِأَنَّهُمْ آمَنُوا ثُمَّ كَفَرُوا فَطُبِعَ عَلَى قُلُوبِهِمْ فَهُمْ لاَ يَفْقَهُونَ‏}‏",
+      "en": "The Statement of Allah ta'ala: \"That is because they believed, then disbelieved, therefore their hearts are sealed, so they understand not.\" (V.63:3)"
+    },
+    "4903": {
+      "ar": "باب قَوْلِهِ ‏{‏ذَلِكَ بِأَنَّهُمْ آمَنُوا ثُمَّ كَفَرُوا فَطُبِعَ عَلَى قُلُوبِهِمْ فَهُمْ لاَ يَفْقَهُونَ‏}‏",
+      "en": "The Statement of Allah ta'ala: \"That is because they believed, then disbelieved, therefore their hearts are sealed, so they understand not.\" (V.63:3)"
+    },
+    "4904": {
+      "ar": "باب قَوْلِهِ ‏{‏وَإِذَا قِيلَ لَهُمْ تَعَالَوْا يَسْتَغْفِرْ لَكُمْ رَسُولُ اللَّهِ لَوَّوْا رُءُوسَهُمْ وَرَأَيْتَهُمْ يَصُدُّونَ وَهُمْ مُسْتَكْبِرُونَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"And when it is said to them: 'Come, so that the Messenger of Allah may ask forgiveness from Allah for you,' they turn aside their heads, and you would see them turning away their faces in pride.\" (V.63:5)"
+    },
+    "4905": {
+      "ar": "باب قَوْلِهِ ‏{‏سَوَاءٌ عَلَيْهِمْ أَسْتَغْفَرْتَ لَهُمْ أَمْ لَمْ تَسْتَغْفِرْ لَهُمْ لَنْ يَغْفِرَ اللَّهُ لَهُمْ إِنَّ اللَّهَ لاَ يَهْدِي الْقَوْمَ الْفَاسِقِينَ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"It is equal to them whether you (Muḥammad pbuh) ask for their forgiveness.. .\" (V.63:6)"
+    },
+    "4906": {
+      "ar": "باب {‏وَلِلَّهِ خَزَائِنُ السَّمَوَاتِ وَالأَرْضِ وَلَكِنَّ الْمُنَافِقِينَ لاَ يَفْقَهُونَ‏}",
+      "en": "\"And to Allah belong the treasures of the heavens and the earth, but the hypocrites comprehend not.\" (63:7)"
+    },
+    "4907": {
+      "ar": "باب {‏وَلِلَّهِ خَزَائِنُ السَّمَوَاتِ وَالأَرْضِ وَلَكِنَّ الْمُنَافِقِينَ لاَ يَفْقَهُونَ‏}",
+      "en": "\"And to Allah belong the treasures of the heavens and the earth, but the hypocrites comprehend not.\" (63:7)"
+    },
+    "4908": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4909": {
+      "ar": "باب ‏{‏وَأُولاَتُ الأَحْمَالِ أَجَلُهُنَّ أَنْ يَضَعْنَ حَمْلَهُنَّ وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مِنْ أَمْرِهِ يُسْرًا‏}‏‏.‏ وَأُولاَتُ الأَحْمَالِ وَاحِدُهَا ذَاتُ حَمْلٍ",
+      "en": ". \"... And for those who are pregnant (whether they are divorced or their husbands are dead), their 'Idda (prescribed period) is until they lay down their burdens, and whoever keeps his duty to Allah and fears Him, He will make his matter easy for him.\" (V.65:4)"
+    },
+    "4910": {
+      "ar": "باب ‏{‏وَأُولاَتُ الأَحْمَالِ أَجَلُهُنَّ أَنْ يَضَعْنَ حَمْلَهُنَّ وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مِنْ أَمْرِهِ يُسْرًا‏}‏‏.‏ وَأُولاَتُ الأَحْمَالِ وَاحِدُهَا ذَاتُ حَمْلٍ",
+      "en": ". \"... And for those who are pregnant (whether they are divorced or their husbands are dead), their 'Idda (prescribed period) is until they lay down their burdens, and whoever keeps his duty to Allah and fears Him, He will make his matter easy for him.\" (V.65:4)"
+    },
+    "4911": {
+      "ar": "باب ‏{‏يَا أَيُّهَا النَّبِيُّ لِمَ تُحَرِّمُ مَا أَحَلَّ اللَّهُ لَكَ تَبْتَغِي مَرْضَاةَ أَزْوَاجِكَ وَاللَّهُ غَفُورٌ رَحِيمٌ‏}‏",
+      "en": "\"O Prophet! Why do you forbid (for yourself) that which Allah has allowed to you?...\" (V.66:1)"
+    },
+    "4912": {
+      "ar": "باب ‏{‏يَا أَيُّهَا النَّبِيُّ لِمَ تُحَرِّمُ مَا أَحَلَّ اللَّهُ لَكَ تَبْتَغِي مَرْضَاةَ أَزْوَاجِكَ وَاللَّهُ غَفُورٌ رَحِيمٌ‏}‏",
+      "en": "\"O Prophet! Why do you forbid (for yourself) that which Allah has allowed to you?...\" (V.66:1)"
+    },
+    "4913": {
+      "ar": "باب ‏{‏تَبْتَغِي مَرْضَاةَ أَزْوَاجِكَ‏}‏ ‏{‏قَدْ فَرَضَ اللَّهُ لَكُمْ تَحِلَّةَ أَيْمَانِكُمْ‏}‏",
+      "en": "\"... seeking to please your wives...\" (V.66:1) \"Allah has already ordained for you (O men), the dissolution of your oaths.. .\" (V.66:2)"
+    },
+    "4914": {
+      "ar": "باب ‏{‏وَإِذْ أَسَرَّ النَّبِيُّ إِلَى بَعْضِ أَزْوَاجِهِ حَدِيثًا فَلَمَّا نَبَّأَتْ بِهِ وَأَظْهَرَهُ اللَّهُ عَلَيْهِ عَرَّفَ بَعْضَهُ وَأَعْرَضَ عَنْ بَعْضٍ فَلَمَّا نَبَّأَهَا بِهِ قَالَتْ مَنْ أَنْبَأَكَ هَذَا قَالَ نَبَّأَنِيَ الْعَلِيمُ الْخَبِيرُ‏}‏",
+      "en": "\"And (remember) when the Prophet pbuh disclosed a matter in confidence to one of his wives (Ḥafsa) (up to) ... The All-Aware.\" (V.66:3)"
+    },
+    "4915": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنْ تَتُوبَا إِلَى اللَّهِ فَقَدْ صَغَتْ قُلُوبُكُمَا‏}‏",
+      "en": "The Statement of Allah the Most High: \"If you two (wives of the Prophet, namely, 'Aishah and Hafsa) turn in repentance to Allah, (it will be better for you), your hearts are indeed so inclined (to oppose what the Prophet likes).\" (V.66:4)"
+    },
+    "4916": {
+      "ar": "باب قَوْلِهِ ‏{‏عَسَى رَبُّهُ إِنْ طَلَّقَكُنَّ أَنْ يُبَدِّلَهُ أَزْوَاجًا خَيْرًا مِنْكُنَّ مُسْلِمَاتٍ مُؤْمِنَاتٍ قَانِتَاتٍ تَائِبَاتٍ عَابِدَاتٍ سَائِحَاتٍ ثَيِّبَاتٍ وَأَبْكَارًا‏}‏",
+      "en": "\"It may be, if he divorced you (all), that his Lord (Allah) will give him instead of you, wives better than you... (V.66:5)"
+    },
+    "4917": {
+      "ar": "باب ‏{‏عُتُلٍّ بَعْدَ ذَلِكَ زَنِيمٍ‏}‏",
+      "en": "\"Cruel, and moreover base-born (of illegitimate birth) .\" (V.68:13)"
+    },
+    "4918": {
+      "ar": "باب ‏{‏عُتُلٍّ بَعْدَ ذَلِكَ زَنِيمٍ‏}‏",
+      "en": "\"Cruel, and moreover base-born (of illegitimate birth) .\" (V.68:13)"
+    },
+    "4919": {
+      "ar": "باب ‏{‏يَوْمَ يُكْشَفُ عَنْ سَاقٍ‏}‏",
+      "en": "\"(Remember) the Day when the Shin shalt be laid bare...\" (V.68:42)"
+    },
+    "4920": {
+      "ar": "باب ‏{‏وَدًّا وَلاَ سُوَاعًا وَلاَ يَغُوثَ وَيَعُوقَ‏}‏",
+      "en": "\"Nor shall you leave Wadd nor Suwā' nor Yagūth nor Ya'ūq nor Nasr'. . .\" (V.71:23)"
+    },
+    "4921": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4922": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4923": {
+      "ar": "باب قَوْلُهُ ‏{‏قُمْ فَأَنْذِرْ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Arise and warn.\" (V.74:3)"
+    },
+    "4924": {
+      "ar": "باب قَوْلِهِ ‏{‏وَرَبَّكَ فَكَبِّرْ‏}‏",
+      "en": "The Statement of Allah the Most High: \"And magnify your Lord (Allah)!\" (V.74:3)"
+    },
+    "4925": {
+      "ar": "باب قَوْلِهِ ‏{‏وَثِيَابَكَ فَطَهِّرْ‏}‏",
+      "en": "\"And purify your garments!\" (V.74:4)"
+    },
+    "4926": {
+      "ar": "باب قَوْلِهِ ‏{‏وَالرِّجْزَ فَاهْجُرْ‏}‏",
+      "en": "\"And keep away from Ar-Rujz (the idols)\" (V.74:5)"
+    },
+    "4927": {
+      "ar": "باب وَقَوْلُهُ ‏{‏لاَ تُحَرِّكْ بِهِ لِسَانَكَ لِتَعْجَلَ بِهِ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Move not your tongue concerning (the Qur'an, O Muḥammad pbuh) to make haste therewith.\" (V.75:16)"
+    },
+    "4928": {
+      "ar": "باب ‏{‏إِنَّ عَلَيْنَا جَمْعَهُ وَقُرْآنَهُ‏}‏",
+      "en": "\"It is for Us to collect it and to give you (O Muḥammad pbuh), the ability to recite it (the Qur'ān) .\" (V.75:17)"
+    },
+    "4929": {
+      "ar": "باب قَوْلِهِ ‏{‏فَإِذَا قَرَأْنَاهُ فَاتَّبِعْ قُرْآنَهُ‏}‏",
+      "en": "\"And when We have recited it to you [O Muḥammad PBUH through Jibril (Gabriel) a.s.], then follow its (the Qur'an's) recital.\" (V.75:18)"
+    },
+    "4930": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4931": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4932": {
+      "ar": "باب قَوْلِهِ ‏{‏إِنَّهَا تَرْمِي بِشَرَرٍ كَالْقَصْرِ‏}‏",
+      "en": "The Statement of Allah ta'ala: \"Verily! It (Hell) throws sparks (huge) as Al-Qasr (a fort or a huge log of wood) .\" (V.77:32)"
+    },
+    "4933": {
+      "ar": "باب قَوْلِهِ ‏{‏كَأَنَّهُ جِمَالاَتٌ صُفْرٌ‏}‏",
+      "en": "The Statement of Allah the Most High: \"As if they were yellow camels or bundles of ropes.\" (V.77:33)"
+    },
+    "4934": {
+      "ar": "باب قَوْلِهِ ‏{‏هَذَا يَوْمُ لاَ يَنْطِقُونَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"That will be a Day when they shall not speak (during some part of it) .\" (V.77:35)"
+    },
+    "4935": {
+      "ar": "باب ‏{‏يَوْمَ يُنْفَخُ فِي الصُّورِ فَتَأْتُونَ أَفْوَاجًا‏}‏ زُمَرًا",
+      "en": "\"The Day when the Trumpet will be blown, and you shall come forth in crowds (groups after groups) .\" (V.78:18)"
+    },
+    "4936": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4937": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4938": {
+      "ar": "بَابٌ {يَوْمَ يَقُومُ النَّاسُ لِرَبِّ الْعَالَمِينَ}",
+      "en": "\"The Day when (all) mankind will stand before the Lord of the 'Alamīn (mankind, jinn and all that exists)\" (V.83:6)"
+    },
+    "4939": {
+      "ar": "باب {فَسَوْفَ يُحَاسَبُ حِسَابًا يَسِيرًا}",
+      "en": "\"He surely will receive an easy reckoning.\" (V.84:8)"
+    },
+    "4940": {
+      "ar": "باب ‏{‏لَتَرْكَبُنَّ طَبَقًا عَنْ طَبَقٍ‏}‏",
+      "en": "\"You shall certainly travel from stage to stage (in this life and in the Hereafter)\" (V.84:19)"
+    },
+    "4941": {
+      "ar": "باب ‏{‏لَتَرْكَبُنَّ طَبَقًا عَنْ طَبَقٍ‏}‏",
+      "en": "\"You shall certainly travel from stage to stage (in this life and in the Hereafter)\" (V.84:19)"
+    },
+    "4942": {
+      "ar": "باب ‏{‏لَتَرْكَبُنَّ طَبَقًا عَنْ طَبَقٍ‏}‏",
+      "en": "\"You shall certainly travel from stage to stage (in this life and in the Hereafter)\" (V.84:19)"
+    },
+    "4943": {
+      "ar": "باب ‏{‏وَالنَّهَارِ إِذَا تَجَلَّى‏}‏",
+      "en": "\"By the day as it appears in brightness.\" (V.92:2)"
+    },
+    "4944": {
+      "ar": "باب ‏{‏وَمَا خَلَقَ الذَّكَرَ وَالأُنْثَى‏}‏",
+      "en": "\"By Him Who created male and female.\" (V.92:3)"
+    },
+    "4945": {
+      "ar": "باب قَوْلُهُ ‏{‏فَأَمَّا مَنْ أَعْطَى وَاتَّقَى‏}‏",
+      "en": "The Statement of Allah the Exalted: \"As for him who gives (in charity) and keeps his duty to Allah and fears Him.\" (V.92:5)"
+    },
+    "4946": {
+      "ar": "باب ‏{‏فَسَنُيَسِّرُهُ لِلْيُسْرَى‏}‏",
+      "en": "\"We will make smooth for him the path of ease (goodness) .\" (V.92:7)"
+    },
+    "4947": {
+      "ar": "باب قَوْلِهِ ‏{‏وَأَمَّا مَنْ بَخِلَ وَاسْتَغْنَى‏}‏",
+      "en": "The Statement of Allah the Most High: \"But he who is [a] greedy miser and thinks himself self-sufficient.\" (V.92:8)"
+    },
+    "4948": {
+      "ar": "باب قَوْلِهِ ‏{‏وَكَذَّبَ بِالْحُسْنَى‏}‏",
+      "en": "The Statement of Allah the Most High: \"And belies Al-Ḥusnā ...\" (V.92:9)."
+    },
+    "4949": {
+      "ar": "باب ‏{‏فَسَنُيَسِّرُهُ لِلْعُسْرَى‏}‏",
+      "en": "\"We will make smooth for him the path for evil.\" (V.92:10)"
+    },
+    "4950": {
+      "ar": "باب قَوْلُهُ ‏{‏مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَى‏}‏",
+      "en": "The Statement of Allah the Most High: \"Your Lord (O Muḥammad pbuh) has neither forsaken you nor hates you.\" (V.93:3)"
+    },
+    "4951": {
+      "ar": "باب قَوْلُهُ ‏{‏مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَى‏}‏",
+      "en": "The Statement of Allah the Exalted: \"Your Lord (O Muḥammad pbuh) has neither forsaken you nor hates you.\" (V.93:1-3)"
+    },
+    "4952": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4953": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4954": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4955": {
+      "ar": "باب قَوْلِهِ ‏{‏خَلَقَ الإِنْسَانَ مِنْ عَلَقٍ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"He has created man from a clot.\" (V.96:2)"
+    },
+    "4956": {
+      "ar": "باب قَوْلِهِ ‏{‏اقْرَأْ وَرَبُّكَ الأَكْرَمُ‏}‏",
+      "en": "The Statement of Allah the Most High: \"Read! And your Lord is the Most Generous.\" (V.96:3)"
+    },
+    "4957": {
+      "ar": "باب ‏{‏الَّذِي عَلَّمَ بِالْقَلَمِ‏}‏",
+      "en": "\"Who has taught (the writing) by the pen.\" (V.96:4)"
+    },
+    "4958": {
+      "ar": "باب ‏{‏كَلاَّ لَئِنْ لَمْ يَنْتَهِ لَنَسْفَعَنْ بِالنَّاصِيَةِ * نَاصِيَةٍ كَاذِبَةٍ خَاطِئَةٍ‏}‏",
+      "en": "The Statement of Allah the Most High: \"Nay! If he (Abu Jahl) ceases not, We will catch him by the forelock, a lying sinful forelock!\" (V.96:15,16)"
+    },
+    "4959": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4960": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4961": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4962": {
+      "ar": "باب قَوْلِهِ ‏{‏فَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ‏}‏",
+      "en": "The Statement of Allah the Exalted: \"So whosoever does good equal to the weight of an atom (or a small ant), shall see it.\" (V.99:7)"
+    },
+    "4963": {
+      "ar": "باب ‏{‏وَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُ‏}‏",
+      "en": "\"And whosoever does evil equal to the weight of an atom (or a small ant), shall see it.\" (V.99:8)"
+    },
+    "4964": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4965": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4966": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4967": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4968": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4969": {
+      "ar": "باب ‏{‏وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا‏}‏",
+      "en": "The Statement of Allah the Most High: \"And you see that the people enter Allah's religion (Islām) in crowds.\" (V.110:2)"
+    },
+    "4970": {
+      "ar": "باب ‏{‏فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا‏}‏",
+      "en": "The Statement of Allah the Exalted: \"So, glorify the praises of your Lord, and ask His forgiveness. Verily! He is the One Who accepts the repentance and forgives.\" (V.110:3)"
+    },
+    "4971": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4972": {
+      "ar": "باب قَوْلِهِ ‏{‏وَتَبَّ * مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ‏}‏",
+      "en": "The Statement of Allah the Most High: \"... and perish he! His wealth and his children will not benefit him!\" (V.111:1-2)"
+    },
+    "4973": {
+      "ar": "باب قَوْلِهِ ‏{‏سَيَصْلَى نَارًا ذَاتَ لَهَبٍ‏}‏",
+      "en": "The Statement of Allah the Most High: \"He (Abu Lahab) will be burnt in a Fire of blazing flames!\" (V.111:3)"
+    },
+    "4974": {
+      "ar": "باب",
+      "en": ""
+    },
+    "4975": {
+      "ar": "باب قَوْلِهِ ‏{‏اللَّهُ الصَّمَدُ‏}‏",
+      "en": "The Statement of Allah ta'ala: \"Allāh-uṣ-Ṣamad (The Self-Sufficient Master, Whom all creatures need, He neither eats nor drinks) .\" (V.112:2)"
+    },
+    "4976": {
+      "ar": "باب قَوْلِهِ ‏{‏اللَّهُ الصَّمَدُ‏}‏",
+      "en": "The Statement of Allah ta'ala: \"Allāh-uṣ-Ṣamad (The Self-Sufficient Master, Whom all creatures need, He neither eats nor drinks) .\" (V.112:2)"
+    },
+    "4977": {
+      "ar": "باب قَوْلِهِ ‏{‏اللَّهُ الصَّمَدُ‏}‏",
+      "en": "The Statement of Allah ta'ala: \"Allāh-uṣ-Ṣamad (The Self-Sufficient Master, Whom all creatures need, He neither eats nor drinks) .\" (V.112:2)"
+    }
+  }
+}
