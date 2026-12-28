@@ -877,148 +877,129 @@ class SpatialOccupancy:
         raise ValidationError(f"could not place generated node {node_id} in layout {layout} without overlap")
 
 
+# Phase 24 — dedicated outer orbital ring for the hadith layer.
+# All hadiths sit in concentric lanes just outside the outermost Quranic node,
+# ordered around the circle by (bookNo, hadithNo); narrators form a fainter
+# halo one band further out so the Quranic center stays fully unobstructed.
+HADITH_RING_LANES = 9
+HADITH_BAND_MIN_FACTOR = 1.18
+HADITH_BAND_MAX_FACTOR = 1.31
+NARRATOR_HALO_LANES = 5
+NARRATOR_HALO_MIN_FACTOR = 1.36
+NARRATOR_HALO_MAX_FACTOR = 1.45
+BOOK_ARC_GAP_RAD = math.radians(0.35)
+NARRATOR_ANGLE_OFFSET = 0.19
+
+
+def _quran_outer_radius(base_nodes: dict, layout: str) -> float:
+    """Return the outermost 3D radius of any Quranic/base-graph node in a layout."""
+    radius = 0.0
+    for node in base_nodes.values():
+        if node.get("type") in ("hadith", "narrator"):
+            continue
+        p = node["pos"][layout]
+        r = math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])
+        if r > radius:
+            radius = r
+    if radius <= 0:
+        raise ValidationError(f"could not compute Quranic outer radius for layout {layout}")
+    return radius
+
+
+def _outer_band_y(layout: str, theta: float, lane: int, lanes: int) -> float:
+    """Gentle, flattened orbital undulation on Y for elegant perspective."""
+    if layout == "firmament":
+        center, amplitude, phase = 0.0, 4.5, 0.35
+    elif layout == "spiral":
+        center, amplitude, phase = 16.0, 7.0, 0.2
+    else:  # sphere: flattened equatorial halo around the celestial sphere
+        center, amplitude, phase = 0.0, 5.0, 0.0
+    lane_offset = (lane - (lanes - 1) / 2.0) * 0.16
+    return center + amplitude * math.sin(2.0 * theta + phase) + lane_offset
+
+
 def compute_positions(ctx: dict) -> dict[str, dict]:
     """
-    Deterministic positions for curated + automated hadith and narrator nodes.
+    Deterministic outer-orbit positions for every hadith and narrator node.
 
-    Curated seed positions are computed first with the exact original formula so
-    they never shift when automated records are merged. Automated nodes are then
-    placed with overlap avoidance against every already-placed node.
+    The Quranic nodes in firmament-graph.json are never moved. Every hadith is
+    placed on a dedicated concentric band outside the outermost Quranic radius
+    in all three layouts, with angular order grouped sequentially by
+    (bookNo, hadithNo) so each Bukhari book forms one coherent arc. Narrators
+    sit on a fainter halo just beyond the hadith band.
     """
     base_nodes = ctx["base_nodes"]
-    seed = ctx["seed"]
     merged = ctx["merged"]
-    curated_hadiths = seed["hadiths"]
-    curated_narrator_ids = [n["id"] for n in seed["narrators"]]
-    curated_narrator_set = set(curated_narrator_ids)
-    auto_hadiths = [h for h in merged["hadiths"] if h.get("origin") == "automated"]
-    auto_narrator_ids = [n["id"] for n in merged["narrators"] if n["id"] not in curated_narrator_set]
-    links = ctx["raw_hadith_links"]
+
+    hadiths_sorted = sorted(
+        merged["hadiths"],
+        key=lambda h: (int(h["bookNo"]), int(h["hadithNo"]), str(h["id"])),
+    )
+    narrators_sorted = sorted(merged["narrators"], key=lambda n: str(n["id"]))
+
+    # Pre-compute each book's angular arc: proportional to its hadith count,
+    # separated by a small breathing gap, giving even visual density around 360°.
+    per_book: dict[int, list[dict]] = defaultdict(list)
+    for h in hadiths_sorted:
+        per_book[int(h["bookNo"])].append(h)
+    book_nos = sorted(per_book)
+    total_hadiths = len(hadiths_sorted)
+    usable_angle = max(0.0, 2.0 * math.pi - BOOK_ARC_GAP_RAD * len(book_nos))
+    book_spans: dict[int, tuple[float, float]] = {}
+    cursor = 0.0
+    for book_no in book_nos:
+        count = len(per_book[book_no])
+        span = usable_angle * (count / total_hadiths) if total_hadiths else 0.0
+        book_spans[book_no] = (cursor, span)
+        cursor += span + BOOK_ARC_GAP_RAD
 
     positions: dict[str, dict] = {hid: {} for hid in ctx["hadith_by_id"]}
     positions.update({nid: {} for nid in ctx["narrator_by_id"]})
 
     for layout in LAYOUTS:
-        occupied = SpatialOccupancy(min_distance=2.5, bound=319.0)
+        max_quran_radius = _quran_outer_radius(base_nodes, layout)
 
-        # ── 1. Curated seed hadiths: exact legacy formula (positions preserved) ──
-        for hi, h in enumerate(curated_hadiths):
-            hid = h["id"]
-            targets = links.get(hid) or [r["target"] for r in h["related"]]
-            pts = [base_nodes[t]["pos"][layout] for t in targets if t in base_nodes]
-            ax = sum(p[0] for p in pts) / len(pts)
-            ay = sum(p[1] for p in pts) / len(pts)
-            az = sum(p[2] for p in pts) / len(pts)
-            direction = _normalize((ax, ay if abs(ay) > 4 else 0.0, az))
-            up = (0.0, 1.0, 0.0)
-            tangent = _normalize(_cross(direction, up))
-            bitangent = _normalize(_cross(direction, tangent))
-            angle = hi * GOLDEN_ANGLE + 0.65
-            radius = 13.0 + (hi % 4) * 3.0
-            lift = 9.0 + (hi % 3) * 3.0
-            px = ax + direction[0] * lift + (tangent[0] * math.cos(angle) + bitangent[0] * math.sin(angle)) * radius
-            py = ay + direction[1] * lift + (tangent[1] * math.cos(angle) + bitangent[1] * math.sin(angle)) * radius + 3.5
-            pz = az + direction[2] * lift + (tangent[2] * math.cos(angle) + bitangent[2] * math.sin(angle)) * radius
-            p = [round(px, 2), round(py, 2), round(pz, 2)]
-            positions[hid][layout] = p
-            occupied.insert_existing(hid, tuple(p), layout)
+        hadith_inner = max_quran_radius * HADITH_BAND_MIN_FACTOR
+        hadith_outer = max_quran_radius * HADITH_BAND_MAX_FACTOR
+        hadith_lane_step = (
+            (hadith_outer - hadith_inner) / (HADITH_RING_LANES - 1)
+            if HADITH_RING_LANES > 1
+            else 0.0
+        )
 
-        # ── 2. Curated seed narrators: exact legacy formula (positions preserved) ──
-        curated_narrator_hadiths: dict[str, list[str]] = defaultdict(list)
-        for h in curated_hadiths:
-            for ch in h["chains"]:
-                for nid in ch["narratorIds"]:
-                    curated_narrator_hadiths[nid].append(h["id"])
-        for ni, nid in enumerate(curated_narrator_ids):
-            hids = curated_narrator_hadiths.get(nid, [])
-            if hids:
-                pts = [positions[hid][layout] for hid in hids]
-                cx = sum(p[0] for p in pts) / len(pts)
-                cy = sum(p[1] for p in pts) / len(pts)
-                cz = sum(p[2] for p in pts) / len(pts)
-            else:
-                cx, cy, cz = 0.0, 0.0, 0.0
-            direction = _normalize((cx, cy, cz))
-            up = (0.0, 1.0, 0.0)
-            tangent = _normalize(_cross(direction, up))
-            bitangent = _normalize(_cross(direction, tangent))
-            angle = ni * GOLDEN_ANGLE + 0.25
-            ring = 19.0 + (ni % 5) * 4.0
-            px = cx + tangent[0] * math.cos(angle) * ring + bitangent[0] * math.sin(angle) * ring * 0.72 + direction[0] * 5.0
-            py = cy + tangent[1] * math.cos(angle) * ring + bitangent[1] * math.sin(angle) * ring * 0.72 + direction[1] * 5.0 + ((ni % 3) - 1) * 4.0
-            pz = cz + tangent[2] * math.cos(angle) * ring + bitangent[2] * math.sin(angle) * ring * 0.72 + direction[2] * 5.0
-            p = [round(px, 2), round(py, 2), round(pz, 2)]
-            positions[nid][layout] = p
-            occupied.insert_existing(nid, tuple(p), layout)
+        global_hidx = 0
+        for book_no in book_nos:
+            book_list = per_book[book_no]
+            start, span = book_spans[book_no]
+            count = len(book_list)
+            for j, h in enumerate(book_list):
+                hid = h["id"]
+                theta = start + span * ((j + 0.5) / count)
+                lane = global_hidx % HADITH_RING_LANES
+                radius = hadith_inner + lane * hadith_lane_step
+                x = radius * math.cos(theta)
+                z = radius * math.sin(theta)
+                y = _outer_band_y(layout, theta, lane, HADITH_RING_LANES)
+                positions[hid][layout] = [round(x, 2), round(y, 2), round(z, 2)]
+                global_hidx += 1
 
-        # ── 3. Automated hadiths ────────────────────────────────────────────
-        anchorless: list[dict] = []
-        anchored: list[tuple[int, dict, tuple[float, float, float]]] = []
-        for ai, h in enumerate(auto_hadiths):
-            hid = h["id"]
-            targets = links.get(hid) or [r["target"] for r in h.get("related", [])]
-            pts = [base_nodes[t]["pos"][layout] for t in targets if t in base_nodes]
-            if pts:
-                ax = sum(p[0] for p in pts) / len(pts)
-                ay = sum(p[1] for p in pts) / len(pts)
-                az = sum(p[2] for p in pts) / len(pts)
-                anchored.append((ai, h, (ax, ay, az)))
-            else:
-                anchorless.append(h)
-
-        total_curated = len(curated_hadiths)
-        for ai, h, (ax, ay, az) in anchored:
-            hid = h["id"]
-            idx = total_curated + ai
-            direction = _normalize((ax, ay if abs(ay) > 4 else 0.0, az))
-            up = (0.0, 1.0, 0.0)
-            tangent = _normalize(_cross(direction, up))
-            bitangent = _normalize(_cross(direction, tangent))
-            angle = idx * GOLDEN_ANGLE + 0.65
-            radius = 13.0 + (idx % 4) * 3.0
-            lift = 9.0 + (idx % 3) * 3.0
-            px = ax + direction[0] * lift + (tangent[0] * math.cos(angle) + bitangent[0] * math.sin(angle)) * radius
-            py = ay + direction[1] * lift + (tangent[1] * math.cos(angle) + bitangent[1] * math.sin(angle)) * radius + 3.5
-            pz = az + direction[2] * lift + (tangent[2] * math.cos(angle) + bitangent[2] * math.sin(angle)) * radius
-            positions[hid][layout] = occupied.place(hid, (px, py, pz), layout)
-
-        n_anchorless = max(1, len(anchorless))
-        for ui, h in enumerate(anchorless):
-            hid = h["id"]
-            radius = 106.0 + (ui % 5) * 5.0
-            y = 1.0 - 2.0 * (ui + 0.5) / n_anchorless
-            r_xy = math.sqrt(max(0.0, 1.0 - y * y))
-            theta = GOLDEN_ANGLE * (ui + 0.5)
-            px = radius * r_xy * math.cos(theta)
-            py = radius * y
-            pz = radius * r_xy * math.sin(theta)
-            positions[hid][layout] = occupied.place(hid, (px, py, pz), layout)
-
-        # ── 4. Automated narrators ──────────────────────────────────────────
-        auto_narrator_hadiths: dict[str, list[str]] = defaultdict(list)
-        for h in auto_hadiths:
-            for ch in h["chains"]:
-                for nid in ch["narratorIds"]:
-                    auto_narrator_hadiths[nid].append(h["id"])
-        for ni, nid in enumerate(auto_narrator_ids):
-            hids = auto_narrator_hadiths.get(nid, [])
-            if hids:
-                pts = [positions[hid][layout] for hid in hids]
-                cx = sum(p[0] for p in pts) / len(pts)
-                cy = sum(p[1] for p in pts) / len(pts)
-                cz = sum(p[2] for p in pts) / len(pts)
-            else:
-                cx, cy, cz = 0.0, 0.0, 0.0
-            direction = _normalize((cx, cy, cz))
-            up = (0.0, 1.0, 0.0)
-            tangent = _normalize(_cross(direction, up))
-            bitangent = _normalize(_cross(direction, tangent))
-            angle = ni * GOLDEN_ANGLE + 0.25
-            ring = 19.0 + (ni % 5) * 4.0
-            px = cx + tangent[0] * math.cos(angle) * ring + bitangent[0] * math.sin(angle) * ring * 0.72 + direction[0] * 5.0
-            py = cy + tangent[1] * math.cos(angle) * ring + bitangent[1] * math.sin(angle) * ring * 0.72 + direction[1] * 5.0 + ((ni % 3) - 1) * 4.0
-            pz = cz + tangent[2] * math.cos(angle) * ring + bitangent[2] * math.sin(angle) * ring * 0.72 + direction[2] * 5.0
-            positions[nid][layout] = occupied.place(nid, (px, py, pz), layout)
+        narrator_inner = max_quran_radius * NARRATOR_HALO_MIN_FACTOR
+        narrator_outer = max_quran_radius * NARRATOR_HALO_MAX_FACTOR
+        narrator_lane_step = (
+            (narrator_outer - narrator_inner) / (NARRATOR_HALO_LANES - 1)
+            if NARRATOR_HALO_LANES > 1
+            else 0.0
+        )
+        narrator_count = len(narrators_sorted)
+        for ni, n in enumerate(narrators_sorted):
+            nid = n["id"]
+            theta = (2.0 * math.pi * (ni + 0.5) / max(1, narrator_count)) + NARRATOR_ANGLE_OFFSET
+            lane = ni % NARRATOR_HALO_LANES
+            radius = narrator_inner + lane * narrator_lane_step
+            x = radius * math.cos(theta)
+            z = radius * math.sin(theta)
+            y = _outer_band_y(layout, theta, lane, NARRATOR_HALO_LANES) * 1.15
+            positions[nid][layout] = [round(x, 2), round(y, 2), round(z, 2)]
 
         missing = [
             nid for nid, layouts in positions.items()

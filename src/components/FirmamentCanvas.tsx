@@ -392,7 +392,7 @@ export default function FirmamentCanvas({
     scene.fog = new THREE.FogExp2(0x040711, 0.0011);
 
     const camera = new THREE.PerspectiveCamera(52, width / height, 0.5, 2200);
-    camera.position.set(0, 125, 255);
+    camera.position.set(0, 140, 300);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -481,6 +481,22 @@ export default function FirmamentCanvas({
     ringGroup.add(makeRing(96, 0x5bc0f8, 0.16, -0.04)); // Medinan inner ring
     ringGroup.add(makeRing(78, 0x4ef2d2, 0.08, 0));     // Root shell
     ringGroup.add(makeRing(44, 0xff7b72, 0.07, 0));     // Prophet shell
+
+    // Phase 24 — guide rings for the dedicated outer hadith band and the
+    // faint narrator halo beyond it, derived from the Quranic outer radius.
+    let quranOuterRadius = 0;
+    for (const n of nodes) {
+      if (n.type === "hadith" || n.type === "narrator") continue;
+      const p = n.pos.firmament;
+      const r = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+      if (r > quranOuterRadius) quranOuterRadius = r;
+    }
+    if (quranOuterRadius > 0) {
+      ringGroup.add(makeRing(quranOuterRadius * 1.18, 0x34d399, 0.1, 0.02));
+      ringGroup.add(makeRing(quranOuterRadius * 1.245, 0x34d399, 0.055, 0));
+      ringGroup.add(makeRing(quranOuterRadius * 1.31, 0x34d399, 0.08, -0.02));
+      ringGroup.add(makeRing(quranOuterRadius * 1.405, 0xc4b5fd, 0.05, 0));
+    }
     scene.add(ringGroup);
 
     // 3. Main 6,516+ Star Particle System
@@ -693,7 +709,15 @@ export default function FirmamentCanvas({
         const vb = new THREE.Vector3(pb[0], pb[1], pb[2]);
         const mid = new THREE.Vector3().addVectors(va, vb).multiplyScalar(0.5);
         const dist = va.distanceTo(vb);
-        mid.y += Math.min(34, dist * arcLift);
+        const isHadithAyahArc =
+          (a.type === "hadith" && b.type === "ayah") ||
+          (a.type === "ayah" && b.type === "hadith");
+        // Phase 24 — outer-ring hadith → inner-ayah provenance arcs arch a
+        // little higher so they read as graceful bridges, not flat chords.
+        const lift = isHadithAyahArc
+          ? Math.min(68, Math.max(16, dist * Math.max(0.26, arcLift)))
+          : Math.min(34, dist * arcLift);
+        mid.y += lift;
 
         const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
         const pts = curve.getPoints(dashed ? 36 : 24);
@@ -857,23 +881,23 @@ export default function FirmamentCanvas({
         }
       }
 
-      // Phase 16 — Book isolation arcs: map the selected book's hadiths onto
-      // their directly linked Quranic nodes. Capped for a steady 60 FPS.
-      if (bookActiveNow && bIso && bIso.isolateLinked && layers.has("hadith")) {
-        let bookArcBudget = 160;
+      // Phase 16/24 — Book isolation arcs: always map the selected book's
+      // hadiths inward onto their linked Quranic ayahs (asbab_nuzul / explains
+      // / confirms), evenly sampled so the fan stays clean and readable rather
+      // than over-saturating; when linked isolation is enabled also draw the
+      // other linked concept/person arcs. Capped for a steady 60 FPS.
+      if (bookActiveNow && bIso && layers.has("hadith")) {
+        type BookArc = { hid: string; neighbor: string; edge: GraphEdge };
+        const ayahArcs: BookArc[] = [];
+        const relatedArcs: BookArc[] = [];
         for (const hid of bIso.hadithIds) {
-          if (bookArcBudget <= 0) break;
           if (hid === selId || hid === hovId) continue;
           const hIdx = nodeIndexMap.get(hid);
           if (hIdx === undefined || filterRef.current.visibleMask[hIdx] === 0) {
             continue;
           }
-          const hNode = nMap.get(hid);
-          if (!hNode) continue;
-          const list = adj.get(hid) || [];
-          for (const { neighbor, edge } of list) {
-            if (bookArcBudget <= 0) break;
-            if (!bIso.linkedIds.has(neighbor)) continue;
+          if (!nMap.get(hid)) continue;
+          for (const { neighbor, edge } of adj.get(hid) || []) {
             if (!layers.has(edge.l)) continue;
             const dst = nMap.get(neighbor);
             if (!dst) continue;
@@ -884,8 +908,38 @@ export default function FirmamentCanvas({
             ) {
               continue;
             }
-            drawEdgeArc(hNode, dst, edge, 0.48);
-            bookArcBudget--;
+            const isAyahLink =
+              dst.type === "ayah" &&
+              (edge.kind === "asbab_nuzul" ||
+                edge.kind === "explains" ||
+                edge.kind === "confirms");
+            if (isAyahLink) {
+              ayahArcs.push({ hid, neighbor, edge });
+            } else if (
+              bIso.isolateLinked &&
+              bIso.linkedIds.has(neighbor)
+            ) {
+              relatedArcs.push({ hid, neighbor, edge });
+            }
+          }
+        }
+        const ayahBudget = bIso.isolateLinked ? 110 : 48;
+        const ayahStride = Math.max(1, Math.ceil(ayahArcs.length / ayahBudget));
+        for (let i = 0; i < ayahArcs.length; i += ayahStride) {
+          const { hid, neighbor, edge } = ayahArcs[i];
+          const hNode = nMap.get(hid);
+          const dst = nMap.get(neighbor);
+          if (!hNode || !dst) continue;
+          drawEdgeArc(hNode, dst, edge, bIso.isolateLinked ? 0.56 : 0.5);
+        }
+        if (bIso.isolateLinked) {
+          const relatedStride = Math.max(1, Math.ceil(relatedArcs.length / 80));
+          for (let i = 0; i < relatedArcs.length; i += relatedStride) {
+            const { hid, neighbor, edge } = relatedArcs[i];
+            const hNode = nMap.get(hid);
+            const dst = nMap.get(neighbor);
+            if (!hNode || !dst) continue;
+            drawEdgeArc(hNode, dst, edge, 0.36);
           }
         }
       }
@@ -993,8 +1047,13 @@ export default function FirmamentCanvas({
         bookTargetIds: pickBookTargets,
       } = filterRef.current;
 
-      let bestId: string | null = null;
-      let bestDistSq = 18 * 18;
+      // Phase 24 — two-tier hit testing: inner Quranic nodes always win over
+      // the outer hadith/narrator bands so those rings can never steal hover or
+      // click hits from ayahs, concepts, persons or stories.
+      let bestPrimaryId: string | null = null;
+      let bestPrimaryScore = 18 * 18;
+      let bestOuterId: string | null = null;
+      let bestOuterScore = 12 * 12;
 
       for (let i = 0; i < count; i++) {
         if (mask[i] === 0) continue;
@@ -1011,18 +1070,39 @@ export default function FirmamentCanvas({
         const dx = sx - px;
         const dy = sy - py;
         const dSq = dx * dx + dy * dy;
+        const node = nodes[i];
+        const isOuterBand =
+          node.type === "hadith" || node.type === "narrator";
+        // In book isolation mode the selected book's bright hadiths stay
+        // directly selectable; everything else in the outer bands stays
+        // strictly lower priority than the inner Quranic constellation.
+        const isPrimary =
+          !isOuterBand ||
+          (pickBookActive && node.type === "hadith" && pickBookTargets.has(node.id));
         // Prefer non-ayah hubs slightly on tight overlap.
-        const hubBonus = nodes[i].type === "ayah" ? 1.0 : 0.65;
+        const hubBonus = node.type === "ayah" ? 1.0 : 0.65;
         // In book isolation mode bright targets win over dimmed background stars.
         const bookBonus =
-          pickBookActive && !pickBookTargets.has(nodes[i].id) ? 6.0 : 1.0;
-        const weighted = dSq * hubBonus * bookBonus;
-        if (weighted < bestDistSq) {
-          bestDistSq = weighted;
-          bestId = nodes[i].id;
+          pickBookActive && !pickBookTargets.has(node.id) ? 6.0 : 1.0;
+
+        if (isPrimary) {
+          const weighted = dSq * hubBonus * bookBonus;
+          if (weighted < bestPrimaryScore) {
+            bestPrimaryScore = weighted;
+            bestPrimaryId = node.id;
+          }
+        } else if (dSq < 12 * 12) {
+          const outerPenalty =
+            node.type === "narrator" ? 1.15 : 1.0;
+          const outerScore =
+            dSq * outerPenalty * (pickBookActive && !pickBookTargets.has(node.id) ? 2.0 : 1.0);
+          if (outerScore < bestOuterScore) {
+            bestOuterScore = outerScore;
+            bestOuterId = node.id;
+          }
         }
       }
-      return bestId;
+      return bestPrimaryId ?? bestOuterId;
     };
 
     const forceReleaseControls = (pointerId?: number) => {
@@ -1367,7 +1447,9 @@ export default function FirmamentCanvas({
     };
   }, [highlightedNodeIds, layoutMode, nodesById]);
 
-  // Fly camera to focused node
+  // Fly camera to focused node. For ayah/hadith selections, frame the outer
+  // hadith ring together with its linked Quranic ayah(s) so the inward
+  // asbab_nuzul / explains / confirms arcs are clearly visible.
   useEffect(() => {
     const refs = sceneRefs.current;
     if (!refs || !selectedNodeId || focusSeq === 0) return;
@@ -1380,20 +1462,63 @@ export default function FirmamentCanvas({
       .normalize();
     if (offsetDir.lengthSq() < 0.01) offsetDir.set(0, 0.45, 0.9).normalize();
 
-    const zoomDist =
-      node.type === "ayah" ? 42 : node.type === "narrator" ? 68 : 76;
-    const endPos = target.clone().addScaledVector(offsetDir, zoomDist);
-    endPos.y += 8;
+    let endTarget = target.clone();
+    let endPos: THREE.Vector3;
+    let framedArc = false;
+
+    if (node.type === "ayah" || node.type === "hadith") {
+      const arcPoints: THREE.Vector3[] = [target.clone()];
+      for (const { neighbor, edge } of adjacency.get(node.id) || []) {
+        if (
+          edge.kind !== "asbab_nuzul" &&
+          edge.kind !== "explains" &&
+          edge.kind !== "confirms"
+        ) {
+          continue;
+        }
+        const linked = nodesById.get(neighbor);
+        if (!linked) continue;
+        if (
+          (node.type === "ayah" && linked.type !== "hadith") ||
+          (node.type === "hadith" && linked.type !== "ayah")
+        ) {
+          continue;
+        }
+        const lp = linked.pos[layoutMode];
+        arcPoints.push(new THREE.Vector3(lp[0], lp[1], lp[2]));
+      }
+      if (arcPoints.length > 1) {
+        const box = new THREE.Box3().setFromPoints(arcPoints);
+        const sphere = box.getBoundingSphere(new THREE.Sphere());
+        const vFov = THREE.MathUtils.degToRad(refs.camera.fov);
+        const hFov = 2 * Math.atan(Math.tan(vFov / 2) * refs.camera.aspect);
+        const fitFov = Math.min(vFov, hFov);
+        const radius = Math.max(sphere.radius, 20);
+        const fitDist = (radius / Math.sin(fitFov / 2)) * 1.1;
+        const framedDist = THREE.MathUtils.clamp(fitDist, 44, 460);
+        endTarget = sphere.center.clone();
+        endPos = endTarget.clone().addScaledVector(offsetDir, framedDist);
+        endPos.y += 6;
+        framedArc = true;
+      }
+    }
+
+    if (!framedArc) {
+      const zoomDist =
+        node.type === "ayah" ? 42 : node.type === "narrator" ? 68 : 76;
+      endPos = target.clone().addScaledVector(offsetDir, zoomDist);
+      endPos.y += 8;
+    }
 
     cameraAnimRef.current = {
       active: true,
       startPos: refs.camera.position.clone(),
-      endPos,
+      endPos: endPos!,
       startTarget: refs.controls.target.clone(),
-      endTarget: target,
+      endTarget,
       progress: 0,
     };
-  }, [focusSeq, selectedNodeId, nodesById, layoutMode]);
+  }, [focusSeq, selectedNodeId, nodesById, adjacency, layoutMode]);
 
   // Reset camera view
   useEffect(() => {
@@ -1402,7 +1527,7 @@ export default function FirmamentCanvas({
     cameraAnimRef.current = {
       active: true,
       startPos: refs.camera.position.clone(),
-      endPos: new THREE.Vector3(0, 125, 255),
+      endPos: new THREE.Vector3(0, 140, 300),
       startTarget: refs.controls.target.clone(),
       endTarget: new THREE.Vector3(0, 0, 0),
       progress: 0,
