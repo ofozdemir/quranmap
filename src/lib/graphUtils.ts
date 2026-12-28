@@ -10,6 +10,7 @@ import type {
   NodeType,
   PathStep,
   ProvenanceLayer,
+  SearchFilters,
   SupplementaryHadith,
   VersesMap,
 } from "@/types/firmament";
@@ -44,6 +45,40 @@ export interface SearchHit {
   badge?: string;
   /** Optional paired label such as “Mâide 5:3 ↔ Buhârî 45”. */
   pairLabel?: string;
+}
+
+/**
+ * Apply the Omni-Search advanced filter chips to a single graph node.
+ * Period applies to nodes carrying revelation metadata (ayah/surah); the
+ * surah selector narrows ayah results only, and "figure" covers person/story.
+ */
+export function matchesSearchFilters(
+  node: GraphNode,
+  filters?: SearchFilters | null
+): boolean {
+  if (!filters) return true;
+
+  if (filters.nodeType !== "all") {
+    if (filters.nodeType === "figure") {
+      if (node.type !== "person" && node.type !== "story") return false;
+    } else if (node.type !== filters.nodeType) {
+      return false;
+    }
+  }
+
+  if (filters.period !== "all" && node.rev && node.rev !== filters.period) {
+    return false;
+  }
+
+  if (
+    filters.surah != null &&
+    node.type === "ayah" &&
+    node.surah !== filters.surah
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 const ASBAB_NUZUL_QUERY_TERMS = [
@@ -280,9 +315,12 @@ function getRepresentativeHadithHits(
   edges: GraphEdge[] | null | undefined,
   locale: Locale,
   limit: number,
-  hadithSearch?: HadithSearchIndex | null
+  hadithSearch?: HadithSearchIndex | null,
+  filters?: SearchFilters | null
 ): SearchHit[] {
-  const hadiths = nodes.filter((n) => n.type === "hadith");
+  const hadiths = nodes.filter(
+    (n) => n.type === "hadith" && matchesSearchFilters(n, filters)
+  );
   if (hadiths.length === 0) return [];
 
   const stats = new Map<string, HadithEdgeStats>();
@@ -350,11 +388,13 @@ export function searchFirmament(
   locale: Locale,
   limit = 24,
   hadithSearch: HadithSearchIndex | null = null,
-  edges: GraphEdge[] | null = null
+  edges: GraphEdge[] | null = null,
+  filters: SearchFilters | null = null
 ): SearchHit[] {
   const raw = query.trim();
   if (!raw) return [];
   const norm = normalizeText(raw);
+  const matches = (node: GraphNode) => matchesSearchFilters(node, filters);
 
   // Asbab al-Nuzul keyword lookup: return every linked ayah + hadith node
   // deterministically ordered by surah/ayah and hadith number.
@@ -365,20 +405,24 @@ export function searchFirmament(
       const asbabHits: SearchHit[] = [];
       for (const entry of entries) {
         const snippet = locale === "tr" ? entry.edge.tr : entry.edge.en;
-        asbabHits.push({
-          node: entry.ayah,
-          score: 900,
-          snippet,
-          badge,
-          pairLabel: entry.pairLabel,
-        });
-        asbabHits.push({
-          node: entry.hadith,
-          score: 890,
-          snippet,
-          badge,
-          pairLabel: entry.pairLabel,
-        });
+        if (matches(entry.ayah)) {
+          asbabHits.push({
+            node: entry.ayah,
+            score: 900,
+            snippet,
+            badge,
+            pairLabel: entry.pairLabel,
+          });
+        }
+        if (matches(entry.hadith)) {
+          asbabHits.push({
+            node: entry.hadith,
+            score: 890,
+            snippet,
+            badge,
+            pairLabel: entry.pairLabel,
+          });
+        }
       }
       return asbabHits.slice(0, limit);
     }
@@ -392,7 +436,7 @@ export function searchFirmament(
   if (coordMatch) {
     const targetId = `a:${parseInt(coordMatch[1], 10)}:${parseInt(coordMatch[2], 10)}`;
     const exact = nodes.find((n) => n.id === targetId);
-    if (exact) {
+    if (exact && matches(exact)) {
       const v = exact.key && verses ? verses[exact.key] : undefined;
       hits.push({
         node: exact,
@@ -408,7 +452,7 @@ export function searchFirmament(
   if (hadithNum !== null) {
     const targetId = `h:bukhari:${hadithNum}`;
     const exact = nodes.find((n) => n.id === targetId);
-    if (exact) {
+    if (exact && matches(exact)) {
       hits.push({
         node: exact,
         score: 1400,
@@ -427,7 +471,8 @@ export function searchFirmament(
       edges,
       locale,
       limit,
-      hadithSearch
+      hadithSearch,
+      filters
     );
     if (rep.length > 0) return rep;
   }
@@ -436,6 +481,7 @@ export function searchFirmament(
   // nations, hadiths, narrators) + exact ayah names.
   for (const node of nodes) {
     if (seenIds.has(node.id)) continue;
+    if (!matches(node)) continue;
     if (node.type === "ayah" && !coordMatch) continue;
 
     let score = 0;
@@ -482,14 +528,16 @@ export function searchFirmament(
     const nodesById = new Map(nodes.map((n) => [n.id, n]));
     const hadithHits = findHadithMatches(norm, nodesById, hadithSearch, locale);
     for (const h of hadithHits) {
-      if (seenIds.has(h.node.id)) continue;
+      if (seenIds.has(h.node.id) || !matches(h.node)) continue;
       hits.push(h);
       seenIds.add(h.node.id);
     }
   }
 
   // Third pass: full-text search across all 6,236 verses if query >= 3 chars
-  if (verses && norm.length >= 3 && hits.length < limit) {
+  const mayIncludeAyahs =
+    !filters || filters.nodeType === "all" || filters.nodeType === "ayah";
+  if (verses && norm.length >= 3 && hits.length < limit && mayIncludeAyahs) {
     const nodeById = new Map<string, GraphNode>();
     for (const n of nodes) {
       if (n.type === "ayah") nodeById.set(n.id, n);
@@ -501,6 +549,7 @@ export function searchFirmament(
       const v = verses[key];
       const nid = `a:${key}`;
       if (seenIds.has(nid)) continue;
+      if (filters?.surah != null && v.s !== filters.surah) continue;
 
       const trNorm = normalizeText(v.tr);
       const enNorm = normalizeText(v.en);
@@ -508,7 +557,7 @@ export function searchFirmament(
 
       if (trNorm.includes(norm) || enNorm.includes(norm) || arNorm.includes(norm)) {
         const node = nodeById.get(nid);
-        if (!node) continue;
+        if (!node || !matches(node)) continue;
         hits.push({
           node,
           score: 30,

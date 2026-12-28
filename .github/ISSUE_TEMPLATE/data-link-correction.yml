@@ -34,6 +34,12 @@ body:
       label: "Hadith reference"
       description: "Use the Sahih al-Bukhari numbering shown in the app, e.g. `Bukhari 8` (or `Bukhari 4786`)."
       placeholder: "Bukhari 8"
+  - type: input
+    id: node-id
+    attributes:
+      label: "Graph node ID"
+      description: "Optional internal node ID, e.g. `a:2:255` or `h:bukhari:4810`."
+      placeholder: "a:2:255"
   - type: dropdown
     id: current-link-kind
     attributes:

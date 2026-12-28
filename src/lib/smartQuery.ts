@@ -3,11 +3,13 @@ import type {
   GraphNode,
   HadithSearchIndex,
   Locale,
+  SearchFilters,
   VersesMap,
 } from "@/types/firmament";
 import {
   collectAsbabNuzulEntries,
   isAsbabNuzulQuery,
+  matchesSearchFilters,
   normalizeText,
   searchFirmament,
 } from "./graphUtils";
@@ -305,6 +307,54 @@ function findHadithTopicMatches(
     targetIds: [...targetIds],
     targetLabel: targets[0].nameEn,
     hadithIds,
+  };
+}
+
+/**
+ * Restrict a smart-query result to nodes matching the active Omni-Search
+ * filter chips. Connect queries require both endpoints to pass.
+ */
+export function filterSmartQueryResult(
+  result: SmartQueryResult | null,
+  nodesById: Map<string, GraphNode>,
+  filters: SearchFilters,
+  locale: Locale
+): SmartQueryResult | null {
+  if (!result) return null;
+  if (
+    filters.period === "all" &&
+    filters.nodeType === "all" &&
+    filters.surah == null
+  ) {
+    return result;
+  }
+
+  if (result.kind === "connect") {
+    return matchesSearchFilters(result.fromNode, filters) &&
+      matchesSearchFilters(result.toNode, filters)
+      ? result
+      : null;
+  }
+
+  const nodeIds = result.nodeIds.filter((id) => {
+    const n = nodesById.get(id);
+    return Boolean(n && matchesSearchFilters(n, filters));
+  });
+  if (nodeIds.length === 0) return null;
+  if (nodeIds.length === result.nodeIds.length) return result;
+
+  const allowed = new Set(nodeIds);
+  const subtitle = /^\d+/.test(result.subtitle)
+    ? result.subtitle.replace(/^\d+/, String(nodeIds.length))
+    : locale === "tr"
+      ? `${nodeIds.length} eşleşen düğüm filtreye göre vurgulandı`
+      : `${nodeIds.length} matching nodes highlighted after filters`;
+
+  return {
+    ...result,
+    subtitle,
+    nodeIds,
+    chips: result.chips?.filter((chip) => allowed.has(chip.nodeId)),
   };
 }
 

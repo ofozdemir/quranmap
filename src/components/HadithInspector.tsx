@@ -28,6 +28,7 @@ import {
 import { TEXTS } from "@/lib/i18n";
 import VerificationBadge from "./VerificationBadge";
 import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
+import SuggestCorrectionButton from "./SuggestCorrectionButton";
 
 interface HadithInspectorProps {
   node: GraphNode;
@@ -394,6 +395,9 @@ export default function HadithInspector({
             <span>{t.muallaqBadgeHint}.</span>
           </div>
         )}
+        <div className="mt-2.5 flex justify-end">
+          <SuggestCorrectionButton node={node} locale={locale} />
+        </div>
       </div>
 
       {/* Hadith text (lazy-loaded chunk) */}

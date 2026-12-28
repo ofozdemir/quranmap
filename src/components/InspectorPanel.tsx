@@ -28,6 +28,7 @@ import { LAYER_COLORS, TEXTS } from "@/lib/i18n";
 import SurahDnaChart from "./SurahDnaChart";
 import HadithInspector from "./HadithInspector";
 import NarratorInspector from "./NarratorInspector";
+import SuggestCorrectionButton from "./SuggestCorrectionButton";
 import VerificationBadge from "./VerificationBadge";
 import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
 
@@ -481,6 +482,9 @@ export default function InspectorPanel({
                 {t.loadingVerses}
               </div>
             )}
+            <div className="flex justify-end">
+              <SuggestCorrectionButton node={node} locale={locale} />
+            </div>
           </div>
         )}
 

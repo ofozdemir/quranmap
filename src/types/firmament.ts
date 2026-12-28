@@ -34,6 +34,22 @@ export type RevelationFilter = "all" | "meccan" | "medinan";
 export type Authenticity = "sahih" | "muallak";
 export type AuthenticityFilter = "all" | Authenticity;
 
+export type SearchPeriodFilter = "all" | "meccan" | "medinan";
+export type SearchNodeTypeFilter =
+  | "all"
+  | "ayah"
+  | "hadith"
+  | "concept"
+  | "root"
+  | "figure";
+
+export interface SearchFilters {
+  period: SearchPeriodFilter;
+  nodeType: SearchNodeTypeFilter;
+  /** Optional surah number restricting ayah results only. */
+  surah: number | null;
+}
+
 /** How an asbab_nuzul / explains / confirms link was verified. */
 export type VerificationStatus = "curated" | "cross_verified" | "machine_linked";
 
