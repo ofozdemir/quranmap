@@ -1,17 +1,31 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ArrowRight, Compass, GitCompare, RotateCcw, X } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Compass,
+  GitCompare,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import type {
+  ConnectPathMode,
+  EvidenceAyah,
   GraphNode,
   GuidedJourney,
   Locale,
   PathStep,
+  SupplementaryHadith,
   VersesMap,
 } from "@/types/firmament";
 import { searchFirmament } from "@/lib/graphUtils";
 import { getEdgeColor, getNodeColorHex } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
+
+type Texts = (typeof TEXTS)[Locale];
 
 interface ConnectPanelProps {
   nodes: GraphNode[];
@@ -21,14 +35,217 @@ interface ConnectPanelProps {
   fromId: string | null;
   toId: string | null;
   pathSteps: PathStep[] | null;
+  pathMode: ConnectPathMode;
   pathNotFound: boolean;
   journeys: GuidedJourney[];
   onChangeFrom: (id: string | null) => void;
   onChangeTo: (id: string | null) => void;
+  onChangePathMode: (mode: ConnectPathMode) => void;
   onTracePath: (fromId: string, toId: string) => void;
   onClearPath: () => void;
   onSelectNode: (id: string) => void;
   onClose: () => void;
+}
+
+function AsbabHadithCard({
+  sup,
+  locale,
+  t,
+  onSelectNode,
+}: {
+  sup: SupplementaryHadith;
+  locale: Locale;
+  t: Texts;
+  onSelectNode: (id: string) => void;
+}) {
+  const hadithLabel =
+    sup.node.hadithRef?.reference ??
+    (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectNode(sup.node.id)}
+      title={t.asbabNuzulHint}
+      className="flex w-full items-start gap-1.5 rounded-lg border border-amber-300/25 bg-gradient-to-r from-amber-400/[0.08] to-rose-400/[0.05] px-2 py-1.5 text-left text-[10px] leading-snug text-amber-100/90 transition hover:border-rose-300/50 hover:from-amber-400/15 hover:to-rose-400/10"
+    >
+      <span className="mt-[1px] shrink-0 text-amber-300/90">↳</span>
+      <span className="min-w-0">
+        <span>
+          <span className="font-medium text-amber-200">
+            {t.asbabNuzulTitle}:{" "}
+          </span>
+          <span>{hadithLabel}</span>
+        </span>
+        <span className="mt-0.5 block text-[9px] leading-snug text-amber-100/55">
+          {locale === "tr" ? sup.edge.tr : sup.edge.en}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function NestedHadithCard({
+  sup,
+  locale,
+  t,
+  onSelectNode,
+}: {
+  sup: SupplementaryHadith;
+  locale: Locale;
+  t: Texts;
+  onSelectNode: (id: string) => void;
+}) {
+  const hadithLabel =
+    sup.node.hadithRef?.reference ??
+    (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
+  const relationLabel = sup.edge.kind ? t.edgeKinds[sup.edge.kind] : "";
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectNode(sup.node.id)}
+      title={t.supplementaryApplicationHint}
+      className="flex w-full items-start gap-1.5 rounded-lg border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-left text-[10px] leading-snug text-emerald-100/90 transition hover:border-emerald-300/45 hover:bg-emerald-400/15"
+    >
+      <span className="mt-[1px] shrink-0 text-emerald-300/80">↳</span>
+      <span className="min-w-0">
+        <span className="font-medium text-emerald-200">
+          {t.practicalApplication}:{" "}
+        </span>
+        <span>{hadithLabel}</span>
+        {relationLabel && (
+          <span className="text-emerald-300/70"> · {relationLabel}</span>
+        )}
+      </span>
+    </button>
+  );
+}
+
+function EvidenceAyahList({
+  evidenceAyahs,
+  verses,
+  locale,
+  t,
+  onSelectNode,
+}: {
+  evidenceAyahs: EvidenceAyah[];
+  verses: VersesMap | null;
+  locale: Locale;
+  t: Texts;
+  onSelectNode: (id: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(true);
+  if (evidenceAyahs.length === 0) return null;
+
+  return (
+    <div className="ml-3 rounded-xl border border-amber-300/25 bg-amber-400/[0.04] p-1.5">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        title={t.evidenceAyahsHint}
+        aria-expanded={expanded}
+        className="flex w-full items-center justify-between gap-2 px-1 py-0.5 text-left text-[10px] font-semibold uppercase tracking-wide text-amber-200/90 transition hover:text-amber-100"
+      >
+        <span className="flex items-center gap-1.5">
+          <BookOpen className="h-3 w-3 shrink-0 text-amber-300" />
+          <span>{t.evidenceAyahsTitle}</span>
+        </span>
+        <span className="flex items-center gap-1 text-[9px] font-medium normal-case text-amber-100/60">
+          <span>{evidenceAyahs.length}</span>
+          {expanded ? (
+            <ChevronDown className="h-3 w-3" />
+          ) : (
+            <ChevronRight className="h-3 w-3" />
+          )}
+        </span>
+      </button>
+
+      {expanded && (
+        <div className="mt-1 space-y-1">
+          {evidenceAyahs.map((ev) => {
+            const verse = ev.node.key ? verses?.[ev.node.key] : undefined;
+            const refLabel = ev.node.key ?? ev.node.nameTr;
+            const verseText = verse
+              ? locale === "tr"
+                ? verse.tr
+                : verse.en
+              : locale === "tr"
+                ? ev.node.descTr ?? ev.node.nameTr
+                : ev.node.descEn ?? ev.node.nameEn;
+            const supplementary = ev.supplementaryHadiths ?? [];
+            const asbabHadiths = supplementary.filter(
+              (sup) => sup.edge.kind === "asbab_nuzul"
+            );
+            const nestedHadiths = supplementary.filter(
+              (sup) =>
+                sup.edge.kind === "explains" || sup.edge.kind === "confirms"
+            );
+            return (
+              <div key={ev.node.id} className="space-y-1">
+                {asbabHadiths.length > 0 && (
+                  <div className="space-y-1 border-l border-amber-300/35 pl-2">
+                    {asbabHadiths.map((sup) => (
+                      <AsbabHadithCard
+                        key={`${ev.node.id}-${sup.node.id}-${sup.edge.kind}`}
+                        sup={sup}
+                        locale={locale}
+                        t={t}
+                        onSelectNode={onSelectNode}
+                      />
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onSelectNode(ev.node.id)}
+                  title={t.evidenceAyahsHint}
+                  className="flex w-full items-start gap-2 rounded-lg border border-amber-300/20 bg-slate-900/75 px-2 py-1.5 text-left transition hover:border-amber-300/55 hover:bg-slate-900"
+                >
+                  <span className="mt-0.5 shrink-0 rounded bg-amber-300/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-amber-200">
+                    {refLabel}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate text-[10px] font-medium text-amber-50/90">
+                        {locale === "tr" ? ev.node.nameTr : ev.node.nameEn}
+                      </span>
+                      {ev.fromLabel && (
+                        <span className="shrink-0 rounded border border-amber-300/25 px-1 text-[8px] font-medium text-amber-200/75">
+                          {t.evidenceFromLabel}
+                        </span>
+                      )}
+                      {ev.shared && (
+                        <span className="shrink-0 rounded border border-cyan-300/25 px-1 text-[8px] font-medium text-cyan-200/75">
+                          {t.evidenceShared}
+                        </span>
+                      )}
+                    </span>
+                    {verseText && (
+                      <span className="mt-0.5 line-clamp-2 block text-[9px] leading-snug text-slate-400">
+                        {verseText}
+                      </span>
+                    )}
+                  </span>
+                </button>
+                {nestedHadiths.length > 0 && (
+                  <div className="space-y-1 border-l border-emerald-300/25 pl-2">
+                    {nestedHadiths.map((sup) => (
+                      <NestedHadithCard
+                        key={`${ev.node.id}-${sup.node.id}-${sup.edge.kind}`}
+                        sup={sup}
+                        locale={locale}
+                        t={t}
+                        onSelectNode={onSelectNode}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function NodePicker({
@@ -139,10 +356,12 @@ export default function ConnectPanel({
   fromId,
   toId,
   pathSteps,
+  pathMode,
   pathNotFound,
   journeys,
   onChangeFrom,
   onChangeTo,
+  onChangePathMode,
   onTracePath,
   onClearPath,
   onSelectNode,
@@ -168,6 +387,45 @@ export default function ConnectPanel({
 
       <div className="space-y-4 overflow-y-auto p-4 text-xs">
         <p className="leading-relaxed text-slate-400">{t.connectDesc}</p>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
+            <span>{t.pathModeLabel}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-900/70 p-1">
+            <button
+              type="button"
+              aria-pressed={pathMode === "concise"}
+              title={t.pathModeConciseHint}
+              onClick={() => onChangePathMode("concise")}
+              className={`rounded-lg px-2 py-1.5 text-[10px] font-semibold transition ${
+                pathMode === "concise"
+                  ? "bg-gradient-to-r from-cyan-500/25 to-blue-500/20 text-cyan-100 ring-1 ring-cyan-300/45"
+                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+              }`}
+            >
+              {t.pathModeConcise}
+            </button>
+            <button
+              type="button"
+              aria-pressed={pathMode === "verse-rich"}
+              title={t.pathModeVerseRichHint}
+              onClick={() => onChangePathMode("verse-rich")}
+              className={`rounded-lg px-2 py-1.5 text-[10px] font-semibold transition ${
+                pathMode === "verse-rich"
+                  ? "bg-gradient-to-r from-amber-400/25 to-emerald-400/20 text-amber-100 ring-1 ring-amber-300/45"
+                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+              }`}
+            >
+              {t.pathModeVerseRich}
+            </button>
+          </div>
+          <p className="text-[10px] leading-snug text-slate-500">
+            {pathMode === "concise"
+              ? t.pathModeConciseHint
+              : t.pathModeVerseRichHint}
+          </p>
+        </div>
 
         <div className="space-y-2.5">
           <NodePicker
@@ -236,8 +494,15 @@ export default function ConnectPanel({
         {/* Result Chain */}
         {pathSteps && pathSteps.length > 0 && (
           <div className="space-y-2 rounded-xl border border-cyan-300/25 bg-cyan-950/20 p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-              {pathSteps.length - 1} {t.pathFoundSteps} {t.quranicBackbone}
+            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+              <span>
+                {pathSteps.length - 1} {t.pathFoundSteps} {t.quranicBackbone}
+              </span>
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[8px] font-medium normal-case tracking-normal text-slate-300">
+                {pathMode === "verse-rich"
+                  ? t.pathModeVerseRich
+                  : t.pathModeConcise}
+              </span>
             </div>
             <div className="space-y-1.5">
               {pathSteps.map((step, i) => {
@@ -253,6 +518,8 @@ export default function ConnectPanel({
                     sup.edge.kind === "explains" ||
                     sup.edge.kind === "confirms"
                 );
+                const evidenceAyahs =
+                  step.node.type !== "ayah" ? step.evidenceAyahs ?? [] : [];
                 return (
                 <div key={`${step.node.id}-${i}`} className="space-y-1">
                   {step.viaEdge && (
@@ -283,38 +550,26 @@ export default function ConnectPanel({
                   )}
                   {asbabHadiths.length > 0 && (
                     <div className="ml-3 space-y-1 border-l border-amber-300/35 pl-2">
-                      {asbabHadiths.map((sup) => {
-                        const hadithLabel =
-                          sup.node.hadithRef?.reference ??
-                          (locale === "tr"
-                            ? sup.node.nameTr
-                            : sup.node.nameEn);
-                        return (
-                          <button
-                            key={sup.node.id}
-                            type="button"
-                            onClick={() => onSelectNode(sup.node.id)}
-                            title={t.asbabNuzulHint}
-                            className="flex w-full items-start gap-1.5 rounded-lg border border-amber-300/25 bg-gradient-to-r from-amber-400/[0.08] to-rose-400/[0.05] px-2 py-1.5 text-left text-[10px] leading-snug text-amber-100/90 transition hover:border-rose-300/50 hover:from-amber-400/15 hover:to-rose-400/10"
-                          >
-                            <span className="mt-[1px] shrink-0 text-amber-300/90">
-                              ↳
-                            </span>
-                            <span className="min-w-0">
-                              <span>
-                                <span className="font-medium text-amber-200">
-                                  {t.asbabNuzulTitle}:{" "}
-                                </span>
-                                <span>{hadithLabel}</span>
-                              </span>
-                              <span className="mt-0.5 block text-[9px] leading-snug text-amber-100/55">
-                                {locale === "tr" ? sup.edge.tr : sup.edge.en}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
+                      {asbabHadiths.map((sup) => (
+                        <AsbabHadithCard
+                          key={`${step.node.id}-${sup.node.id}-${sup.edge.kind}`}
+                          sup={sup}
+                          locale={locale}
+                          t={t}
+                          onSelectNode={onSelectNode}
+                        />
+                      ))}
                     </div>
+                  )}
+                  {evidenceAyahs.length > 0 && (
+                    <EvidenceAyahList
+                      key={`evidence-${step.node.id}-${i}`}
+                      evidenceAyahs={evidenceAyahs}
+                      verses={verses}
+                      locale={locale}
+                      t={t}
+                      onSelectNode={onSelectNode}
+                    />
                   )}
                   <button
                     type="button"
@@ -331,39 +586,15 @@ export default function ConnectPanel({
                   </button>
                   {nestedHadiths.length > 0 && (
                     <div className="ml-3 space-y-1 border-l border-emerald-300/25 pl-2">
-                      {nestedHadiths.map((sup) => {
-                        const hadithLabel =
-                          sup.node.hadithRef?.reference ??
-                          (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
-                        const relationLabel = sup.edge.kind
-                          ? t.edgeKinds[sup.edge.kind]
-                          : "";
-                        return (
-                          <button
-                            key={sup.node.id}
-                            type="button"
-                            onClick={() => onSelectNode(sup.node.id)}
-                            title={t.supplementaryApplicationHint}
-                            className="flex w-full items-start gap-1.5 rounded-lg border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-left text-[10px] leading-snug text-emerald-100/90 transition hover:border-emerald-300/45 hover:bg-emerald-400/15"
-                          >
-                            <span className="mt-[1px] shrink-0 text-emerald-300/80">
-                              ↳
-                            </span>
-                            <span className="min-w-0">
-                              <span className="font-medium text-emerald-200">
-                                {t.practicalApplication}:{" "}
-                              </span>
-                              <span>{hadithLabel}</span>
-                              {relationLabel && (
-                                <span className="text-emerald-300/70">
-                                  {" "}
-                                  · {relationLabel}
-                                </span>
-                              )}
-                            </span>
-                          </button>
-                        );
-                      })}
+                      {nestedHadiths.map((sup) => (
+                        <NestedHadithCard
+                          key={`${step.node.id}-${sup.node.id}-${sup.edge.kind}`}
+                          sup={sup}
+                          locale={locale}
+                          t={t}
+                          onSelectNode={onSelectNode}
+                        />
+                      ))}
                     </div>
                   )}
                 </div>

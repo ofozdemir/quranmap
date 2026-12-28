@@ -14,6 +14,7 @@ import {
 import type {
   AuthenticityFilter,
   BookIsolation,
+  ConnectPathMode,
   FirmamentGraphData,
   GraphEdge,
   GraphNode,
@@ -32,7 +33,11 @@ import type {
   RevelationFilter,
   VersesMap,
 } from "@/types/firmament";
-import { attachSupplementaryHadiths, findShortestPath } from "@/lib/graphUtils";
+import {
+  attachEvidenceAyahs,
+  attachSupplementaryHadiths,
+  findShortestPath,
+} from "@/lib/graphUtils";
 import { EMPTY_NARRATOR_LOD, resolveNarratorLod } from "@/lib/narratorLod";
 import {
   formatBookNumber,
@@ -127,6 +132,7 @@ export default function QuranFirmamentApp() {
   const [fromId, setFromId] = useState<string | null>("p:adem");
   const [toId, setToId] = useState<string | null>("p:muhammed");
   const [pathSteps, setPathSteps] = useState<PathStep[] | null>(null);
+  const [pathMode, setPathMode] = useState<ConnectPathMode>("concise");
   const [pathNotFound, setPathNotFound] = useState(false);
   const [queryHighlight, setQueryHighlight] = useState<{
     title: string;
@@ -423,7 +429,8 @@ export default function QuranFirmamentApp() {
   }, []);
 
   const handleTracePath = useCallback(
-    (start: string, end: string) => {
+    (start: string, end: string, modeOverride?: ConnectPathMode) => {
+      const mode = modeOverride ?? pathMode;
       const result = findShortestPath(
         start,
         end,
@@ -437,13 +444,24 @@ export default function QuranFirmamentApp() {
           authenticityFilter,
           visibleTypes,
           narratorGenerationFilter,
+          pathMode: mode,
         }
       );
       if (result) {
         // Resolve the Quran-only backbone first, then attach directly linked
         // hadiths to path ayahs as supplementary bayan / tatbik context.
-        const enriched = attachSupplementaryHadiths(
+        const withHadiths = attachSupplementaryHadiths(
           result,
+          nodesById,
+          adjacency,
+          activeLayers,
+          { authenticityFilter, visibleTypes }
+        );
+        // On concise concept-to-concept steps, expand evidence verses inline
+        // (with the same supplementary hadith ordering) without lengthening
+        // the main backbone.
+        const enriched = attachEvidenceAyahs(
+          withHadiths,
           nodesById,
           adjacency,
           activeLayers,
@@ -465,8 +483,21 @@ export default function QuranFirmamentApp() {
       showIsnadChains,
       visibleTypes,
       narratorGenerationFilter,
+      pathMode,
       handleSelectNode,
     ]
+  );
+
+  const handlePathModeChange = useCallback(
+    (mode: ConnectPathMode) => {
+      setPathMode(mode);
+      // Re-trace the current path immediately under the new weighting when a
+      // path is already on screen; otherwise the next Trace Path uses the mode.
+      if (pathSteps && fromId && toId) {
+        handleTracePath(fromId, toId, mode);
+      }
+    },
+    [pathSteps, fromId, toId, handleTracePath]
   );
 
   // A traced path is only valid under the filters it was computed with.
@@ -811,10 +842,12 @@ export default function QuranFirmamentApp() {
             fromId={fromId}
             toId={toId}
             pathSteps={pathSteps}
+            pathMode={pathMode}
             pathNotFound={pathNotFound}
             journeys={graph.journeys}
             onChangeFrom={setFromId}
             onChangeTo={setToId}
+            onChangePathMode={handlePathModeChange}
             onTracePath={handleTracePath}
             onClearPath={() => {
               setPathSteps(null);

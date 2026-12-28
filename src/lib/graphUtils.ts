@@ -1,5 +1,7 @@
 import type {
   AuthenticityFilter,
+  ConnectPathMode,
+  EvidenceAyah,
   GraphEdge,
   GraphNode,
   HadithSearchIndex,
@@ -377,6 +379,8 @@ export interface PathOptions {
   activeLayers?: Set<ProvenanceLayer>;
   /** Optional narrator tabaqah filter; explicit narrator endpoints still resolve. */
   narratorGenerationFilter?: NarratorGenerationFilter;
+  /** Concise concept backbone or ayah-routed verse-rich path (default: concise). */
+  pathMode?: ConnectPathMode;
 }
 
 export interface SupplementaryPathOptions {
@@ -384,6 +388,97 @@ export interface SupplementaryPathOptions {
   visibleTypes?: Set<NodeType>;
   /** Maximum hadiths attached per ayah (default: 3). */
   maxPerAyah?: number;
+}
+
+/** Extra Dijkstra cost applied to direct non-ayah shortcuts in verse-rich mode. */
+export const VERSE_RICH_DIRECT_EDGE_COST = 12;
+
+/**
+ * Parse explicit `surah:ayah` references from a provenance label.
+ * Supports single references (`3:135`) and same-surah ranges (`3:133-136`).
+ * Returns canonical ayah node ids (`a:surah:ayah`) in first-seen order.
+ */
+export function parseAyahReferenceIds(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const re = /(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    const surah = parseInt(match[1], 10);
+    const start = parseInt(match[2], 10);
+    const end = match[3] ? parseInt(match[3], 10) : start;
+    if (surah < 1 || surah > 114 || start < 1 || end < 1) continue;
+    const lo = Math.min(start, end);
+    const hi = Math.max(start, end);
+    // Guard against malformed labels turning into enormous ranges.
+    if (hi - lo > 30) continue;
+    for (let ayah = lo; ayah <= hi; ayah++) {
+      const id = `a:${surah}:${ayah}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
+}
+
+/**
+ * Shared supplementary-hadith collector for both path ayahs and inline
+ * evidence ayahs. Ordering is critical and preserved everywhere:
+ * `asbab_nuzul` first (leading context), then `explains`, then `confirms`.
+ */
+function collectSupplementaryHadithsForAyah(
+  ayahId: string,
+  nodesById: Map<string, GraphNode>,
+  adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>,
+  activeLayers: Set<ProvenanceLayer>,
+  authFilter: AuthenticityFilter,
+  maxPerAyah: number,
+  excludedHadithIds: Set<string>
+): SupplementaryHadith[] {
+  const candidates: SupplementaryHadith[] = [];
+  const seenHadiths = new Set<string>();
+
+  for (const { neighbor, edge } of adjacency.get(ayahId) || []) {
+    if (
+      edge.kind !== "asbab_nuzul" &&
+      edge.kind !== "explains" &&
+      edge.kind !== "confirms"
+    ) {
+      continue;
+    }
+    if (!activeLayers.has(edge.l)) continue;
+    if (seenHadiths.has(neighbor)) continue;
+    const hadithNode = nodesById.get(neighbor);
+    if (!hadithNode || hadithNode.type !== "hadith") continue;
+    // Never duplicate a hadith that is itself an explicit path endpoint.
+    if (excludedHadithIds.has(hadithNode.id)) continue;
+    if (
+      authFilter !== "all" &&
+      hadithNode.hadithRef?.authenticity !== authFilter
+    ) {
+      continue;
+    }
+    seenHadiths.add(hadithNode.id);
+    candidates.push({ node: hadithNode, edge });
+  }
+
+  if (candidates.length === 0) return [];
+
+  candidates.sort((a, b) => {
+    const ka = a.edge.kind ?? "explains";
+    const kb = b.edge.kind ?? "explains";
+    const pa = EDGE_KIND_PRIORITY[ka] ?? 9;
+    const pb = EDGE_KIND_PRIORITY[kb] ?? 9;
+    if (pa !== pb) return pa - pb;
+    const wa = a.edge.w ?? 1;
+    const wb = b.edge.w ?? 1;
+    if (wa !== wb) return wa - wb;
+    if (a.node.deg !== b.node.deg) return b.node.deg - a.node.deg;
+    return a.node.id.localeCompare(b.node.id);
+  });
+
+  return candidates.slice(0, maxPerAyah);
 }
 
 /**
@@ -418,56 +513,147 @@ export function attachSupplementaryHadiths(
 
   return steps.map((step) => {
     if (step.node.type !== "ayah") return { ...step };
-
-    const candidates: SupplementaryHadith[] = [];
-    const seenHadiths = new Set<string>();
-
-    for (const { neighbor, edge } of adjacency.get(step.node.id) || []) {
-      if (
-        edge.kind !== "asbab_nuzul" &&
-        edge.kind !== "explains" &&
-        edge.kind !== "confirms"
-      ) {
-        continue;
-      }
-      if (!layers.has(edge.l)) continue;
-      if (seenHadiths.has(neighbor)) continue;
-      const hadithNode = nodesById.get(neighbor);
-      if (!hadithNode || hadithNode.type !== "hadith") continue;
-      // Never duplicate a hadith that is itself an explicit path endpoint.
-      if (pathNodeIds.has(hadithNode.id)) continue;
-      if (
-        authFilter !== "all" &&
-        hadithNode.hadithRef?.authenticity !== authFilter
-      ) {
-        continue;
-      }
-      seenHadiths.add(hadithNode.id);
-      candidates.push({ node: hadithNode, edge });
-    }
-
-    if (candidates.length === 0) return { ...step };
-
-    // Critical ordering: asbab_nuzul comes first (leading context above the
-    // ayah), then explanatory (`explains`) hadiths, then corroborating
-    // (`confirms`) ones, then tighter edge weights and richer nodes.
-    candidates.sort((a, b) => {
-      const ka = a.edge.kind ?? "explains";
-      const kb = b.edge.kind ?? "explains";
-      const pa = EDGE_KIND_PRIORITY[ka] ?? 9;
-      const pb = EDGE_KIND_PRIORITY[kb] ?? 9;
-      if (pa !== pb) return pa - pb;
-      const wa = a.edge.w ?? 1;
-      const wb = b.edge.w ?? 1;
-      if (wa !== wb) return wa - wb;
-      if (a.node.deg !== b.node.deg) return b.node.deg - a.node.deg;
-      return a.node.id.localeCompare(b.node.id);
-    });
-
+    const supplementary = collectSupplementaryHadithsForAyah(
+      step.node.id,
+      nodesById,
+      adjacency,
+      layers,
+      authFilter,
+      maxPerAyah,
+      pathNodeIds
+    );
+    if (supplementary.length === 0) return { ...step };
     return {
       ...step,
-      supplementaryHadiths: candidates.slice(0, maxPerAyah),
+      supplementaryHadiths: supplementary,
     };
+  });
+}
+
+/**
+ * Expand evidence verses on direct non-ayah Connect steps (e.g. concept →
+ * concept). Each step parses explicit `surah:ayah` references from its edge
+ * labels and also finds Quranic ayahs directly connected to both endpoints in
+ * the graph. Every evidence ayah gets the same supplementary hadith attachment
+ * (and `asbab_nuzul` → `explains` → `confirms` ordering) as normal path ayahs.
+ */
+export function attachEvidenceAyahs(
+  steps: PathStep[],
+  nodesById: Map<string, GraphNode>,
+  adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>,
+  activeLayers: Set<ProvenanceLayer>,
+  options: SupplementaryPathOptions = {}
+): PathStep[] {
+  if (steps.length < 2) return steps;
+
+  const layers = activeLayers;
+  const authFilter = options.authenticityFilter ?? "all";
+  const visibleTypes = options.visibleTypes;
+  const maxPerAyah = options.maxPerAyah ?? 3;
+  const hadithVisible =
+    layers.has("hadith") && (!visibleTypes || visibleTypes.has("hadith"));
+  const pathNodeIds = new Set(steps.map((step) => step.node.id));
+
+  const findSharedAyahIds = (aId: string, bId: string): string[] => {
+    const aAyahs = new Set<string>();
+    for (const { neighbor, edge } of adjacency.get(aId) || []) {
+      if (!layers.has(edge.l)) continue;
+      if (nodesById.get(neighbor)?.type === "ayah") aAyahs.add(neighbor);
+    }
+    if (aAyahs.size === 0) return [];
+    const shared: string[] = [];
+    const seen = new Set<string>();
+    for (const { neighbor, edge } of adjacency.get(bId) || []) {
+      if (!layers.has(edge.l)) continue;
+      if (!aAyahs.has(neighbor) || seen.has(neighbor)) continue;
+      if (nodesById.get(neighbor)?.type !== "ayah") continue;
+      seen.add(neighbor);
+      shared.push(neighbor);
+    }
+    return shared;
+  };
+
+  return steps.map((step, index) => {
+    if (index === 0 || !step.viaEdge) return step;
+    const prevNode = steps[index - 1]?.node;
+    if (!prevNode) return step;
+    // Only edges joining two non-ayah nodes need inline evidence expansion;
+    // ayah steps already surface their own supplementary hadiths.
+    if (prevNode.type === "ayah" || step.node.type === "ayah") return step;
+
+    const labelRefs = new Set<string>();
+    // Prefer the primary (Turkish) provenance label; fall back to English when
+    // it carries no explicit references. This keeps ranges in the translated
+    // label from duplicating the concise evidence list.
+    const trIds = parseAyahReferenceIds(step.viaEdge.tr ?? "").filter(
+      (id) => nodesById.get(id)?.type === "ayah"
+    );
+    const parsedIds =
+      trIds.length > 0
+        ? trIds
+        : parseAyahReferenceIds(step.viaEdge.en ?? "").filter(
+            (id) => nodesById.get(id)?.type === "ayah"
+          );
+    for (const id of parsedIds) {
+      labelRefs.add(id);
+    }
+    const sharedRefs = new Set(findSharedAyahIds(prevNode.id, step.node.id));
+
+    const orderedIds: string[] = [];
+    for (const id of parsedIds) {
+      if (!labelRefs.has(id) || orderedIds.includes(id)) continue;
+      orderedIds.push(id);
+    }
+    for (const id of sharedRefs) {
+      if (!orderedIds.includes(id)) orderedIds.push(id);
+    }
+    if (orderedIds.length === 0) return step;
+
+    const evidenceAyahs: EvidenceAyah[] = [];
+    for (const ayahId of orderedIds) {
+      const ayahNode = nodesById.get(ayahId);
+      if (!ayahNode || ayahNode.type !== "ayah") continue;
+
+      // Prefer an active edge linking the verse directly to either endpoint.
+      let linkEdge: GraphEdge | undefined;
+      for (const endpointId of [prevNode.id, step.node.id]) {
+        const links = adjacency.get(endpointId) || [];
+        const match =
+          links.find(
+            ({ neighbor, edge }) =>
+              neighbor === ayahId && layers.has(edge.l)
+          ) ?? links.find(({ neighbor }) => neighbor === ayahId);
+        if (match) {
+          linkEdge = match.edge;
+          break;
+        }
+      }
+
+      let supplementaryHadiths: SupplementaryHadith[] | undefined;
+      if (hadithVisible) {
+        const list = collectSupplementaryHadithsForAyah(
+          ayahId,
+          nodesById,
+          adjacency,
+          layers,
+          authFilter,
+          maxPerAyah,
+          pathNodeIds
+        );
+        if (list.length > 0) supplementaryHadiths = list;
+      }
+
+      evidenceAyahs.push({
+        node: ayahNode,
+        viaEdge: linkEdge,
+        fromLabel: labelRefs.has(ayahId),
+        shared: sharedRefs.has(ayahId),
+        supplementaryHadiths,
+      });
+    }
+
+    if (evidenceAyahs.length === 0) return step;
+    return { ...step, evidenceAyahs };
   });
 }
 
@@ -513,6 +699,7 @@ export function findShortestPath(
   const authFilter = options.authenticityFilter ?? "all";
   const visibleTypes = options.visibleTypes;
   const narratorGenFilter = options.narratorGenerationFilter ?? "all";
+  const pathMode: ConnectPathMode = options.pathMode ?? "concise";
 
   const isNodeAllowed = (node: GraphNode, isEndpoint: boolean): boolean => {
     if (isEndpoint) return true;
@@ -575,6 +762,7 @@ export function findShortestPath(
       return steps;
     }
 
+    const srcNode = nodesById.get(cur.id);
     const neighbors = adjacency.get(cur.id) || [];
     for (const { neighbor, edge } of neighbors) {
       if (!layers.has(edge.l) || visited.has(neighbor)) continue;
@@ -599,6 +787,26 @@ export function findShortestPath(
         stepCost = 1.8;
       } else if (edge.l === "narrative" && dstNode.type === "person") {
         stepCost = 0.85;
+      }
+
+      if (
+        pathMode === "verse-rich" &&
+        srcNode &&
+        !isHadithOrNarrator(srcNode) &&
+        !isHadithOrNarrator(dstNode) &&
+        srcNode.type !== "ayah" &&
+        dstNode.type !== "ayah"
+      ) {
+        // Verse-rich mode strongly penalizes direct ontology shortcuts
+        // (concept → concept, concept → place, root → concept, ...). Routing
+        // through a shared/direct Quranic ayah becomes cheaper, so the path
+        // surfaces ayah nodes and their linked asbab_nuzul / explains /
+        // confirms hadiths. Applied even when the target is an endpoint so a
+        // direct concept → concept finish cannot bypass an available ayah.
+        stepCost = Math.max(
+          stepCost,
+          VERSE_RICH_DIRECT_EDGE_COST * (edge.w || 1)
+        );
       }
 
       const nextCost = cur.cost + stepCost;

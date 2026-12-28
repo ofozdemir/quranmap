@@ -2,6 +2,15 @@ export type Locale = "tr" | "en";
 
 export type LayoutMode = "firmament" | "spiral" | "sphere";
 
+/**
+ * Connect pathfinding mode:
+ *  - "concise": shortest concept backbone, with evidence verses expanded inline
+ *    on direct non-ayah edges.
+ *  - "verse-rich": penalizes direct non-ayah shortcuts so Dijkstra routes
+ *    through Quranic ayah nodes and surfaces their linked hadiths.
+ */
+export type ConnectPathMode = "concise" | "verse-rich";
+
 export type NodeType =
   | "ayah"
   | "surah"
@@ -176,6 +185,26 @@ export interface SupplementaryHadith {
   edge: GraphEdge;
 }
 
+/**
+ * A Quranic verse surfaced inline on a direct non-ayah Connect step.
+ * Evidence comes from explicit `surah:ayah` references in the edge label or
+ * from ayahs directly connected to both endpoints in the graph.
+ */
+export interface EvidenceAyah {
+  node: GraphNode;
+  /** Direct graph edge linking the verse to either endpoint, when present. */
+  viaEdge?: GraphEdge;
+  /** True when a surah:ayah reference was parsed from the edge label. */
+  fromLabel: boolean;
+  /** True when the verse is directly connected to both edge endpoints. */
+  shared: boolean;
+  /**
+   * Supplementary hadiths attached with the same `asbab_nuzul` → `explains`
+   * → `confirms` ranking used for ayah path steps.
+   */
+  supplementaryHadiths?: SupplementaryHadith[];
+}
+
 export interface PathStep {
   node: GraphNode;
   viaEdge?: GraphEdge;
@@ -185,6 +214,11 @@ export interface PathStep {
    * (`asbab_nuzul`) or nested practical-application cards.
    */
   supplementaryHadiths?: SupplementaryHadith[];
+  /**
+   * Populated on steps whose viaEdge connects two non-ayah nodes (for example
+   * concept → concept): inline evidence verses expanded between the cards.
+   */
+  evidenceAyahs?: EvidenceAyah[];
 }
 
 /* ───────────────────────── Phase 9: Hadith provenance layer ───────────────────────── */
