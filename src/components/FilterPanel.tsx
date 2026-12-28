@@ -25,6 +25,7 @@ import {
 import type { NarratorLodResult } from "@/lib/narratorLod";
 import { LAYER_COLORS, NODE_COLORS, TEXTS } from "@/lib/i18n";
 import BookExplorer from "./BookExplorer";
+import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
 
 interface FilterPanelProps {
   locale: Locale;
@@ -474,12 +475,14 @@ export default function FilterPanel({
                 >
                   <div className="flex items-center gap-2">
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{
-                        backgroundColor: NODE_COLORS[nt],
-                        opacity: active ? 1 : 0.25,
-                      }}
-                    />
+                      className="inline-flex shrink-0 items-center justify-center"
+                      style={{ opacity: active ? 1 : 0.25 }}
+                    >
+                      <NodeMarker
+                        shape={markerShapeForNodeType(nt)}
+                        color={NODE_COLORS[nt]}
+                      />
+                    </span>
                     <span>{t.nodeTypes[nt]}</span>
                   </div>
                   <span className="text-[10px] text-slate-400">

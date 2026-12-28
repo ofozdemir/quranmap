@@ -28,6 +28,7 @@ import SurahDnaChart from "./SurahDnaChart";
 import HadithInspector from "./HadithInspector";
 import NarratorInspector from "./NarratorInspector";
 import VerificationBadge from "./VerificationBadge";
+import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
 
 interface InspectorPanelProps {
   node: GraphNode;
@@ -204,9 +205,10 @@ export default function InspectorPanel({
                 color: badgeColor,
               }}
             >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: badgeColor }}
+              <NodeMarker
+                shape={markerShapeForNodeType(node.type)}
+                color={badgeColor}
+                className="h-2.5 w-2.5"
               />
               {t.nodeTypes[node.type]}
             </span>
@@ -570,11 +572,9 @@ export default function InspectorPanel({
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="flex min-w-0 items-center gap-2">
-                                    <span
-                                      className="h-2 w-2 shrink-0 rounded-full"
-                                      style={{
-                                        backgroundColor: getNodeColorHex(neighbor),
-                                      }}
+                                    <NodeMarker
+                                      shape="dot"
+                                      color={getNodeColorHex(neighbor)}
                                     />
                                     <span className="truncate text-[11px] font-semibold text-amber-100">
                                       {hadithLabel}
@@ -623,9 +623,9 @@ export default function InspectorPanel({
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <span
-                                  className="h-2 w-2 shrink-0 rounded-full"
-                                  style={{ backgroundColor: nColor }}
+                                <NodeMarker
+                                  shape={markerShapeForNodeType(neighbor.type)}
+                                  color={nColor}
                                 />
                                 <span className="truncate font-medium text-slate-100">
                                   {locale === "tr" ? neighbor.nameTr : neighbor.nameEn}

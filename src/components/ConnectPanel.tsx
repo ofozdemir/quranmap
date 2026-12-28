@@ -24,6 +24,7 @@ import type {
 import { searchFirmament } from "@/lib/graphUtils";
 import { getEdgeColor, getNodeColorHex } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
+import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
 
 type Texts = (typeof TEXTS)[Locale];
 
@@ -292,9 +293,9 @@ function NodePicker({
             }}
             className="flex min-w-0 flex-1 items-center gap-2 text-left"
           >
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: getNodeColorHex(selectedNode) }}
+            <NodeMarker
+              shape={markerShapeForNodeType(selectedNode.type)}
+              color={getNodeColorHex(selectedNode)}
             />
             <span className="truncate font-semibold text-amber-100">
               {locale === "tr" ? selectedNode.nameTr : selectedNode.nameEn}
@@ -334,9 +335,9 @@ function NodePicker({
               }}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-slate-200 hover:bg-white/10"
             >
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: getNodeColorHex(h.node) }}
+              <NodeMarker
+                shape={markerShapeForNodeType(h.node.type)}
+                color={getNodeColorHex(h.node)}
               />
               <span className="truncate">
                 {locale === "tr" ? h.node.nameTr : h.node.nameEn}
@@ -577,9 +578,9 @@ export default function ConnectPanel({
                     onClick={() => onSelectNode(step.node.id)}
                     className="flex w-full items-center gap-2 rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-1.5 text-left transition hover:border-amber-300/40 hover:bg-slate-900"
                   >
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: getNodeColorHex(step.node) }}
+                    <NodeMarker
+                      shape={markerShapeForNodeType(step.node.type)}
+                      color={getNodeColorHex(step.node)}
                     />
                     <span className="truncate font-medium text-slate-100">
                       {locale === "tr" ? step.node.nameTr : step.node.nameEn}

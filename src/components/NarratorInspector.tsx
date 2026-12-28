@@ -19,6 +19,7 @@ import {
   getNodeColorHex,
 } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
+import NodeMarker from "./NodeMarker";
 
 interface NarratorInspectorProps {
   node: GraphNode;
@@ -172,9 +173,9 @@ export default function NarratorInspector({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: getNodeColorHex(hadith) }}
+                      <NodeMarker
+                        shape="dot"
+                        color={getNodeColorHex(hadith)}
                       />
                       <span className="truncate text-[12px] font-semibold text-slate-100 group-hover:text-emerald-100">
                         {locale === "tr" ? hadith.nameTr : hadith.nameEn}

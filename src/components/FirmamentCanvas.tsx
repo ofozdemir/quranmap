@@ -104,7 +104,7 @@ const STAR_FRAGMENT_SHADER = `
     float d = length(uv) * 2.0;
     if (d > 1.0) discard;
 
-    // Shape 1 — hadith: eight-pointed marker (two interlocked squares).
+    // Shape 1 — ayah: eight-pointed geometric rosette (two interlocked squares).
     if (vShape > 0.5 && vShape < 1.5) {
       float angle = atan(uv.y, uv.x);
       float edge = 0.56 + 0.4 * abs(cos(4.0 * angle));
@@ -129,7 +129,7 @@ const STAR_FRAGMENT_SHADER = `
       return;
     }
 
-    // Shape 0 — legacy star: sharp glowing core + soft atmospheric halo.
+    // Shape 0 — hadith & other nodes: minimal soft glowing dot.
     float core = exp(-d * d * 9.5);
     float halo = exp(-d * 3.1) * (0.55 + 0.45 * vHighlight);
     float intensity = core + halo;
@@ -512,8 +512,8 @@ export default function FirmamentCanvas({
       colors[i * 3] = tmpColor.r;
       colors[i * 3 + 1] = tmpColor.g;
       colors[i * 3 + 2] = tmpColor.b;
-      // 0 = legacy star, 1 = hadith 8-point marker, 2 = narrator hollow ring
-      shapes[i] = n.type === "hadith" ? 1 : n.type === "narrator" ? 2 : 0;
+      // 0 = soft glowing dot, 1 = ayah 8-point rosette, 2 = narrator hollow ring
+      shapes[i] = n.type === "ayah" ? 1 : n.type === "narrator" ? 2 : 0;
     }
 
     const starGeo = new THREE.BufferGeometry();
@@ -580,9 +580,11 @@ export default function FirmamentCanvas({
         else if (n.type === "concept" || n.type === "person") baseSize = 5.6 + Math.min(3.5, n.deg * 0.08);
         else if (n.type === "story" || n.type === "place" || n.type === "nation") baseSize = 4.8;
         else if (n.type === "root") baseSize = 4.4;
-        else if (n.type === "hadith") baseSize = 5.4 + Math.min(1.8, n.deg * 0.12);
+        // Phase 23 — Quran-first hierarchy: ayah rosettes are the luminous
+        // backbone; hadiths are restrained supporting dots until emphasized.
+        else if (n.type === "hadith") baseSize = 2.4 + Math.min(0.6, n.deg * 0.08);
         else if (n.type === "narrator") baseSize = 2.5;
-        else if (n.type === "ayah") baseSize = n.deg > 2 ? 2.8 : 1.7;
+        else if (n.type === "ayah") baseSize = n.deg > 2 ? 3.2 : 2.1;
 
         if (isSel || isPath) baseSize *= 1.85;
         else if (isSupplement) baseSize *= 1.25;
@@ -593,9 +595,11 @@ export default function FirmamentCanvas({
         if (isBookActive) {
           if (isBookTarget) {
             baseSize *=
-              n.type === "ayah" || n.type === "person" || n.type === "concept"
-                ? 1.35
-                : 1.22;
+              n.type === "hadith"
+                ? 1.5
+                : n.type === "ayah" || n.type === "person" || n.type === "concept"
+                  ? 1.35
+                  : 1.22;
           } else {
             baseSize *= 0.82;
           }
@@ -622,17 +626,17 @@ export default function FirmamentCanvas({
           targetAlphas[i] =
             isNeighbor || isRevealedNarrator ? 0.96 : 0.12;
         } else if (n.type === "hadith") {
-          // Phase 20 — Quran-first startup glow: thousands of hadith markers
-          // stay discoverable but recede behind golden/blue ayah rings until
-          // selected, searched, isolated or highlighted by a smart query.
-          targetAlphas[i] = 0.58;
-          sizes[i] *= 0.82;
+          // Phase 23 — Quran-first startup glow: thousands of hadith dots
+          // stay discoverable but recede behind golden/blue ayah rosettes
+          // until selected, searched, isolated or highlighted by a query.
+          targetAlphas[i] = 0.36;
+          sizes[i] *= 0.85;
         } else {
           targetAlphas[i] =
             n.type === "ayah"
               ? n.deg > 2
-                ? 0.72
-                : 0.48
+                ? 0.82
+                : 0.58
               : n.type === "narrator"
                 ? 0.86
                 : 0.94;

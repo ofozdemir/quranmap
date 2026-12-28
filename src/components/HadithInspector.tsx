@@ -27,6 +27,7 @@ import {
 } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
 import VerificationBadge from "./VerificationBadge";
+import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
 
 interface HadithInspectorProps {
   node: GraphNode;
@@ -313,9 +314,9 @@ export default function HadithInspector({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: getNodeColorHex(neighbor) }}
+                    <NodeMarker
+                      shape={markerShapeForNodeType(neighbor.type)}
+                      color={getNodeColorHex(neighbor)}
                     />
                     <span className="truncate text-[12px] font-medium text-slate-100">
                       {locale === "tr" ? neighbor.nameTr : neighbor.nameEn}
@@ -483,9 +484,9 @@ export default function HadithInspector({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: getNodeColorHex(neighbor) }}
+                    <NodeMarker
+                      shape={markerShapeForNodeType(neighbor.type)}
+                      color={getNodeColorHex(neighbor)}
                     />
                     <span className="truncate text-[12px] font-medium text-slate-100">
                       {locale === "tr" ? neighbor.nameTr : neighbor.nameEn}

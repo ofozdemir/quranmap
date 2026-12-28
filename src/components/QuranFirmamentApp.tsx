@@ -56,6 +56,7 @@ import SearchBar from "./SearchBar";
 import FilterPanel from "./FilterPanel";
 import ConnectPanel from "./ConnectPanel";
 import InspectorPanel from "./InspectorPanel";
+import NodeMarker from "./NodeMarker";
 
 const ALL_NODE_TYPES: NodeType[] = [
   "ayah",
@@ -82,28 +83,6 @@ const ALL_LAYERS: ProvenanceLayer[] = [
 const EMPTY_CHAINS: IsnadChain[] = [];
 
 const LAYOUT_MODES: LayoutMode[] = ["firmament", "spiral", "sphere"];
-
-/** Mini 8-pointed hadith marker matching the 3D shader shape. */
-function HadithLegendMarker({ color }: { color: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className="h-2.5 w-2.5 shrink-0"
-      style={{ filter: `drop-shadow(0 0 3px ${color}aa)` }}
-    >
-      <rect x="4" y="4" width="8" height="8" fill={color} />
-      <rect
-        x="4"
-        y="4"
-        width="8"
-        height="8"
-        fill={color}
-        transform="rotate(45 8 8)"
-      />
-    </svg>
-  );
-}
 
 export default function QuranFirmamentApp() {
   const [locale, setLocale] = useState<Locale>("tr");
@@ -1138,19 +1117,19 @@ export default function QuranFirmamentApp() {
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/10 bg-slate-950/65 px-4 py-1 text-[11px] text-slate-400 backdrop-blur-md sm:rounded-full">
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#f0c15a]" />
+            <NodeMarker shape="star" color="#f0c15a" />
             {t.meccanRingLabel}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#5bc0f8]" />
+            <NodeMarker shape="star" color="#5bc0f8" />
             {t.medinanRingLabel}
           </span>
           <span className="flex items-center gap-1.5">
-            <HadithLegendMarker color="#34d399" />
+            <NodeMarker shape="dot" color="#34d399" />
             {t.hadithSahihLegend}
           </span>
           <span className="flex items-center gap-1.5">
-            <HadithLegendMarker color="#fbbf24" />
+            <NodeMarker shape="dot" color="#fbbf24" />
             {t.hadithMuallaqLegend}
           </span>
           <span
@@ -1163,7 +1142,7 @@ export default function QuranFirmamentApp() {
                 : t.narratorLegendHintDisabled
             }
           >
-            <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[#c4b5fd] shadow-[0_0_6px_rgba(196,181,253,0.45)]" />
+            <NodeMarker shape="ring" color="#c4b5fd" />
             {t.narratorLegend}
           </span>
           <span className="hidden text-slate-500 sm:inline">•</span>
