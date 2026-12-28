@@ -61,6 +61,9 @@ function AsbabHadithCard({
   const hadithLabel =
     sup.node.hadithRef?.reference ??
     (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
+  const relationLabel =
+    (sup.edge.kind && t.supplementaryHadithLabels[sup.edge.kind]) ??
+    t.asbabNuzulTitle;
   return (
     <button
       type="button"
@@ -72,7 +75,7 @@ function AsbabHadithCard({
       <span className="min-w-0">
         <span>
           <span className="font-medium text-amber-200">
-            {t.asbabNuzulTitle}:{" "}
+            {relationLabel}:{" "}
           </span>
           <span>{hadithLabel}</span>
         </span>
@@ -98,7 +101,8 @@ function NestedHadithCard({
   const hadithLabel =
     sup.node.hadithRef?.reference ??
     (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
-  const relationLabel = sup.edge.kind ? t.edgeKinds[sup.edge.kind] : "";
+  const relationLabel =
+    (sup.edge.kind && t.supplementaryHadithLabels[sup.edge.kind]) ?? "";
   return (
     <button
       type="button"
@@ -109,12 +113,9 @@ function NestedHadithCard({
       <span className="mt-[1px] shrink-0 text-emerald-300/80">↳</span>
       <span className="min-w-0">
         <span className="font-medium text-emerald-200">
-          {t.practicalApplication}:{" "}
+          {relationLabel}:{" "}
         </span>
         <span>{hadithLabel}</span>
-        {relationLabel && (
-          <span className="text-emerald-300/70"> · {relationLabel}</span>
-        )}
       </span>
     </button>
   );
