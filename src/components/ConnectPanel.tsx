@@ -240,7 +240,20 @@ export default function ConnectPanel({
               {pathSteps.length - 1} {t.pathFoundSteps} {t.quranicBackbone}
             </div>
             <div className="space-y-1.5">
-              {pathSteps.map((step, i) => (
+              {pathSteps.map((step, i) => {
+                const supplementary =
+                  step.node.type === "ayah"
+                    ? step.supplementaryHadiths ?? []
+                    : [];
+                const asbabHadiths = supplementary.filter(
+                  (sup) => sup.edge.kind === "asbab_nuzul"
+                );
+                const nestedHadiths = supplementary.filter(
+                  (sup) =>
+                    sup.edge.kind === "explains" ||
+                    sup.edge.kind === "confirms"
+                );
+                return (
                 <div key={`${step.node.id}-${i}`} className="space-y-1">
                   {step.viaEdge && (
                     <div className="ml-3 flex items-start gap-2 text-[11px] text-slate-400">
@@ -268,6 +281,41 @@ export default function ConnectPanel({
                       )}
                     </div>
                   )}
+                  {asbabHadiths.length > 0 && (
+                    <div className="ml-3 space-y-1 border-l border-amber-300/35 pl-2">
+                      {asbabHadiths.map((sup) => {
+                        const hadithLabel =
+                          sup.node.hadithRef?.reference ??
+                          (locale === "tr"
+                            ? sup.node.nameTr
+                            : sup.node.nameEn);
+                        return (
+                          <button
+                            key={sup.node.id}
+                            type="button"
+                            onClick={() => onSelectNode(sup.node.id)}
+                            title={t.asbabNuzulHint}
+                            className="flex w-full items-start gap-1.5 rounded-lg border border-amber-300/25 bg-gradient-to-r from-amber-400/[0.08] to-rose-400/[0.05] px-2 py-1.5 text-left text-[10px] leading-snug text-amber-100/90 transition hover:border-rose-300/50 hover:from-amber-400/15 hover:to-rose-400/10"
+                          >
+                            <span className="mt-[1px] shrink-0 text-amber-300/90">
+                              ↳
+                            </span>
+                            <span className="min-w-0">
+                              <span>
+                                <span className="font-medium text-amber-200">
+                                  {t.asbabNuzulTitle}:{" "}
+                                </span>
+                                <span>{hadithLabel}</span>
+                              </span>
+                              <span className="mt-0.5 block text-[9px] leading-snug text-amber-100/55">
+                                {locale === "tr" ? sup.edge.tr : sup.edge.en}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => onSelectNode(step.node.id)}
@@ -281,47 +329,46 @@ export default function ConnectPanel({
                       {locale === "tr" ? step.node.nameTr : step.node.nameEn}
                     </span>
                   </button>
-                  {step.node.type === "ayah" &&
-                    step.supplementaryHadiths &&
-                    step.supplementaryHadiths.length > 0 && (
-                      <div className="ml-3 space-y-1 border-l border-emerald-300/25 pl-2">
-                        {step.supplementaryHadiths.map((sup) => {
-                          const hadithLabel =
-                            sup.node.hadithRef?.reference ??
-                            (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
-                          const relationLabel = sup.edge.kind
-                            ? t.edgeKinds[sup.edge.kind]
-                            : "";
-                          return (
-                            <button
-                              key={sup.node.id}
-                              type="button"
-                              onClick={() => onSelectNode(sup.node.id)}
-                              title={t.supplementaryApplicationHint}
-                              className="flex w-full items-start gap-1.5 rounded-lg border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-left text-[10px] leading-snug text-emerald-100/90 transition hover:border-emerald-300/45 hover:bg-emerald-400/15"
-                            >
-                              <span className="mt-[1px] shrink-0 text-emerald-300/80">
-                                ↳
+                  {nestedHadiths.length > 0 && (
+                    <div className="ml-3 space-y-1 border-l border-emerald-300/25 pl-2">
+                      {nestedHadiths.map((sup) => {
+                        const hadithLabel =
+                          sup.node.hadithRef?.reference ??
+                          (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
+                        const relationLabel = sup.edge.kind
+                          ? t.edgeKinds[sup.edge.kind]
+                          : "";
+                        return (
+                          <button
+                            key={sup.node.id}
+                            type="button"
+                            onClick={() => onSelectNode(sup.node.id)}
+                            title={t.supplementaryApplicationHint}
+                            className="flex w-full items-start gap-1.5 rounded-lg border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-left text-[10px] leading-snug text-emerald-100/90 transition hover:border-emerald-300/45 hover:bg-emerald-400/15"
+                          >
+                            <span className="mt-[1px] shrink-0 text-emerald-300/80">
+                              ↳
+                            </span>
+                            <span className="min-w-0">
+                              <span className="font-medium text-emerald-200">
+                                {t.practicalApplication}:{" "}
                               </span>
-                              <span className="min-w-0">
-                                <span className="font-medium text-emerald-200">
-                                  {t.practicalApplication}:{" "}
+                              <span>{hadithLabel}</span>
+                              {relationLabel && (
+                                <span className="text-emerald-300/70">
+                                  {" "}
+                                  · {relationLabel}
                                 </span>
-                                <span>{hadithLabel}</span>
-                                {relationLabel && (
-                                  <span className="text-emerald-300/70">
-                                    {" "}
-                                    · {relationLabel}
-                                  </span>
-                                )}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

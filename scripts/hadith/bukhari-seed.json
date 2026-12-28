@@ -963,7 +963,8 @@
       "bioTr": "Mısır’ın büyük fıkıh ve hadis imamıdır; İbn Şihâb ez-Zührî’den rivayet etmiştir. 175/791 yılında vefat etmiştir.",
       "bioEn": "The great imam of jurisprudence and hadith in Egypt, who narrated from al-Zuhri. Died 175 AH.",
       "isnadMatchForms": [
-        "الليث"
+        "الليث",
+        "ليث"
       ]
     },
     {
@@ -1021,6 +1022,172 @@
       "bioEn": "A Basran hadith scholar and teacher of al-Bukhari. He died around 223 AH.",
       "isnadMatchForms": [
         "عثمان بن الهيثم"
+      ]
+    },
+    {
+      "id": "n:qutayba",
+      "nameTr": "Kuteybe b. Saîd",
+      "nameEn": "Qutayba ibn Sa'id",
+      "nameAr": "قتيبة بن سعيد الثقفي",
+      "generation": "other",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "deathAh": "240",
+      "aliases": [
+        "Kutayba",
+        "Qutaybah ibn Sa'id"
+      ],
+      "bioTr": "Belihli büyük hâfız muhaddis ve İmam Buhârî’nin en çok rivayet ettiği hocalarından biridir. 240/854 yılında vefat etmiştir.",
+      "bioEn": "A celebrated Balkh-born hadith scholar with a strong memory and one of al-Bukhari’s most frequently used teachers. Died 240 AH.",
+      "isnadMatchForms": [
+        "قتيبة"
+      ]
+    },
+    {
+      "id": "n:nafi",
+      "nameTr": "Nâfi‘ (İbn Ömer'in mevlâsı)",
+      "nameEn": "Nafi (mawla of Ibn Umar)",
+      "nameAr": "نافع مولى ابن عمر",
+      "generation": "tabiin",
+      "reliability": "Thiqah faqīh (trustworthy jurist)",
+      "reliabilityTr": "Sika fakih (güvenilir, fıkıh bilgini)",
+      "deathAh": "117",
+      "aliases": [
+        "Nafi",
+        "Nafi' mawla Ibn Umar"
+      ],
+      "bioTr": "Medineli meşhur tâbiî ve fakih; Hz. Ömer’in oğlu Abdullah b. Ömer’in en güvenilir talebelerindendir. 117/735 yılında vefat etmiştir.",
+      "bioEn": "A famous Medinan Successor and jurist, and the foremost student and freedman of Abdullah ibn Umar. Died 117 AH.",
+      "isnadMatchForms": [
+        "نافع"
+      ]
+    },
+    {
+      "id": "n:ali_ibn_salama",
+      "nameTr": "Ali b. Selâme",
+      "nameEn": "Ali ibn Salama",
+      "nameAr": "علي بن سلمة اللبقي",
+      "generation": "other",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "aliases": [
+        "Ali b. Salama"
+      ],
+      "bioTr": "Bağdatlı güvenilir muhaddis ve İmam Buhârî’nin hocalarındandır.",
+      "bioEn": "A trustworthy Baghdadi hadith narrator and one of al-Bukhari’s teachers.",
+      "isnadMatchForms": [
+        "علي بن سلمة"
+      ]
+    },
+    {
+      "id": "n:malik_suayr",
+      "nameTr": "Mâlik b. Suayr",
+      "nameEn": "Malik ibn Su'ayr",
+      "nameAr": "مالك بن سعير بن الخمس",
+      "generation": "other",
+      "reliability": "Ṣadūq (truthful, acceptable)",
+      "reliabilityTr": "Sadûk (doğru sözlü, rivayeti kabul edilir)",
+      "aliases": [
+        "Malik b. Su'ayr"
+      ],
+      "bioTr": "Kûfeli râvi; Hişâm b. Urve’den rivayet etmiştir. Rivayeti makbul kabul edilir.",
+      "bioEn": "A Kufan narrator who transmitted from Hisham ibn Urwa; his narration is accepted as truthful.",
+      "isnadMatchForms": [
+        "مالك بن سعير"
+      ]
+    },
+    {
+      "id": "n:hisham_urwa",
+      "nameTr": "Hişâm b. Urve",
+      "nameEn": "Hisham ibn Urwa",
+      "nameAr": "هشام بن عروة بن الزبير",
+      "generation": "etbaut-tabiin",
+      "reliability": "Thiqah ḥāfiẓ imām (trustworthy, strong memory, imam)",
+      "reliabilityTr": "Sika hâfız imam (güvenilir, güçlü hafıza, imam)",
+      "deathAh": "145-146",
+      "aliases": [
+        "Hisham b. Urwa",
+        "Hişam b. Urve"
+      ],
+      "bioTr": "Medineli meşhur hâfız muhaddis; babası Urve b. Zübeyr’den ve tâbiîlerden genişçe rivayet etmiştir. 145/146 yılında vefat etmiştir.",
+      "bioEn": "A celebrated Medinan hadith scholar with a strong memory who narrated extensively from his father Urwa ibn al-Zubayr and other Successors. Died 145–146 AH.",
+      "isnadMatchForms": [
+        "هشام"
+      ]
+    },
+    {
+      "id": "n:urwa_zubayr",
+      "nameTr": "Urve b. Zübeyr",
+      "nameEn": "Urwa ibn al-Zubayr",
+      "nameAr": "عروة بن الزبير بن العوام",
+      "generation": "tabiin",
+      "reliability": "Thiqah faqīh (trustworthy jurist)",
+      "reliabilityTr": "Sika fakih (güvenilir, fıkıh bilgini)",
+      "deathAh": "94",
+      "aliases": [
+        "Urwa",
+        "Urwah ibn az-Zubayr"
+      ],
+      "bioTr": "Medineli büyük tâbiî, fakih ve Hz. Âişe’nin önde gelen talebelerindendir. 94/713 yılında vefat etmiştir.",
+      "bioEn": "A leading Medinan Successor, jurist, and principal student of Aisha. Died 94 AH.",
+      "isnadMatchForms": [
+        "عروة",
+        "أبيه"
+      ]
+    },
+    {
+      "id": "n:ishaq_ibrahim",
+      "nameTr": "İshâk b. İbrâhîm",
+      "nameEn": "Ishaq ibn Ibrahim",
+      "nameAr": "إسحاق بن إبراهيم الحنظلي",
+      "generation": "other",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "deathAh": "238",
+      "aliases": [
+        "Ishaq b. Ibrahim",
+        "İshak b. İbrahim"
+      ],
+      "bioTr": "Mervli büyük hâfız muhaddis ve İmam Buhârî’nin önde gelen hocalarındandır. 238/853 yılında vefat etmiştir.",
+      "bioEn": "A great Marw-born hadith scholar with a strong memory and one of al-Bukhari’s foremost teachers. Died 238 AH.",
+      "isnadMatchForms": [
+        "إسحاق بن إبراهيم"
+      ]
+    },
+    {
+      "id": "n:muhammad_bishr",
+      "nameTr": "Muhammed b. Bişr",
+      "nameEn": "Muhammad ibn Bishr",
+      "nameAr": "محمد بن بشر العبدي",
+      "generation": "other",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "deathAh": "203",
+      "aliases": [
+        "Muhammad b. Bishr"
+      ],
+      "bioTr": "Kûfeli hâfız muhaddis olup hadis rivayetinde güvenilirliğiyle tanınır. 203/818 yılında vefat etmiştir.",
+      "bioEn": "A Kufan hadith scholar with a strong memory, known for his reliability in narration. Died 203 AH.",
+      "isnadMatchForms": [
+        "محمد بن بشر"
+      ]
+    },
+    {
+      "id": "n:abdulaziz_umar",
+      "nameTr": "Abdülazîz b. Ömer b. Abdülazîz",
+      "nameEn": "Abd al-Aziz ibn Umar ibn Abd al-Aziz",
+      "nameAr": "عبد العزيز بن عمر بن عبد العزيز",
+      "generation": "other",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "aliases": [
+        "Abd al-Aziz b. Umar",
+        "Abdülaziz b. Ömer"
+      ],
+      "bioTr": "Emevî hanedanına mensup Medineli güvenilir râvi ve fakih; Nâfi‘den rivayet etmiştir.",
+      "bioEn": "A trustworthy Medinan narrator and jurist of the Umayyad family who narrated from Nafi.",
+      "isnadMatchForms": [
+        "عبد العزيز بن عمر"
       ]
     }
   ],
@@ -1158,7 +1325,7 @@
       "links": [
         {
           "target": "a:6:82",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Ayetteki “zulüm”ü şirk olarak açıklar; nüzul sebebini bildirir.",
           "noteEn": "Explains “wrong” in 6:82 as shirk and gives the occasion of revelation."
         },
@@ -1235,7 +1402,7 @@
       "links": [
         {
           "target": "a:5:3",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Ayeti metin içinde nakleder ve iniş zamanı hakkında bağlam bilgisi verir.",
           "noteEn": "Quotes the verse and supplies context about the time and place of its revelation."
         }
@@ -1300,13 +1467,13 @@
       "links": [
         {
           "target": "a:2:144",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Kıblenin Kâbe’ye çevrilmesini bu ayetin inişiyle açıklar.",
           "noteEn": "Explains the change of qiblah through the revelation of this verse."
         },
         {
           "target": "a:2:142",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Kıble değişimine yönelik itiraza verilen ayet cevabını nakleder.",
           "noteEn": "Quotes the verse answering the objection to the change of qiblah."
         }
@@ -1383,7 +1550,7 @@
       "links": [
         {
           "target": "a:2:125",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "İbrahim Makamı’nın namaz yeri edinilmesi emrinin iniş sebebini Hz. Ömer’in sözüne bağlar.",
           "noteEn": "Gives the occasion of revelation for taking Maqam Ibrahim as a place of prayer."
         }
@@ -1459,7 +1626,7 @@
       "links": [
         {
           "target": "a:2:275",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Bakara’daki ribâ ayetlerinin inişini ve topluma ilan edilişini bağlamlandırır.",
           "noteEn": "Contextualizes the revelation and public proclamation of the riba verses in al-Baqarah."
         }
@@ -1609,7 +1776,7 @@
       "links": [
         {
           "target": "a:2:238",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Ayetin inişini, namazda konuşmanın sona ermesi ve susmanın emredilmesiyle açıklar.",
           "noteEn": "Explains the revelation of the verse as ending speech in prayer and enjoining silence."
         }
@@ -1676,7 +1843,7 @@
       "links": [
         {
           "target": "a:11:114",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Ayetin iniş sebebini (bir günah sonrası tevbe) ve “ümmetimden bunu yapan herkes” kapsamını açıklar.",
           "noteEn": "Explains the occasion of revelation after a sin and its scope for all who act accordingly."
         }
@@ -1833,13 +2000,13 @@
       "links": [
         {
           "target": "a:33:28",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Ayetin iniş sebebini ve Peygamber’in eşlerine tanıdığı seçimi açıklar.",
           "noteEn": "Explains the occasion of revelation and the choice given to the Prophet’s wives."
         },
         {
           "target": "a:33:29",
-          "kind": "explains",
+          "kind": "asbab_nuzul",
           "noteTr": "Âişe’nin “Allah’ı, Resûlü’nü ve âhiret yurdunu istiyorum” cevabıyla ayetin devamını açıklar.",
           "noteEn": "Explains the continuation of the verse through Aisha’s choice of Allah, His Messenger, and the Hereafter."
         }
@@ -1931,6 +2098,214 @@
       ],
       "sourceEdits": [
         "Turkish: Fethu’l-Bari commentary and takhrij footnote removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:4613",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4613,
+      "inBookNo": 135,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا عَلِيُّ بْنُ سَلَمَةَ، حَدَّثَنَا مَالِكُ بْنُ سُعَيْرٍ، حَدَّثَنَا هِشَامٌ، عَنِ أَبِيهِ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ أُنْزِلَتْ هَذِهِ الآيَةُ ‏{‏لاَ يُؤَاخِذُكُمُ اللَّهُ بِاللَّغْوِ فِي أَيْمَانِكُمْ‏}‏ فِي قَوْلِ الرَّجُلِ لاَ وَاللَّهِ، وَبَلَى وَاللَّهِ‏.‏",
+      "turkishText": "Hz. Aişe'den (r.anhâ) rivayet edildiğine göre, \"Allah, kasıtsız olarak ağzınızdan çıkıveren yeminlerinizden dolayı sizi sorumlu tutmaz ... \" ayeti, [yemin kastı olmaksızın] insanların \"Hayır, vallahi; evet, vallahi\" demeleri üzerine inmiştir.",
+      "englishText": "Narrated `Aisha: This Verse: \"Allah will not punish you for what is unintentional in your oaths.\" (5.89) was revealed about a man's statement (during his talk), \"No, by Allah,\" and \"Yes, by Allah.\"",
+      "summaryTr": "Mâide 89 ayetinin, kasıtsız yemin sözleri üzerine indiğini bildiren rivayet.",
+      "summaryEn": "Reports that Qur'an 5:89 was revealed regarding casual statements in oaths.",
+      "topics": [
+        "yemin",
+        "lağv yemin",
+        "maide 89",
+        "tefsir",
+        "oaths",
+        "vain oath",
+        "maida 89",
+        "revelation"
+      ],
+      "aliases": [
+        "Bukhari 4613",
+        "Buhari 4613",
+        "Buhârî 4613",
+        "Sahih al-Bukhari 4613",
+        "Maide 89",
+        "Yemin",
+        "Oaths"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4613",
+          "narratorIds": [
+            "n:aisha",
+            "n:urwa_zubayr",
+            "n:hisham_urwa",
+            "n:malik_suayr",
+            "n:ali_ibn_salama",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:5:89",
+          "kind": "asbab_nuzul",
+          "noteTr": "Bu ayetin, insanların “Hayır, vallahi / Evet, vallahi” demeleri üzerine indiğini bildirir.",
+          "noteEn": "States that this verse was revealed regarding people's casual oaths (“No, by Allah” / “Yes, by Allah”)."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:takva",
+          "noteTr": "Yeminlerde kasıt ve Allah’a karşı sorumluluk bilincini konu edinir.",
+          "noteEn": "Concerns intention and God-consciousness in oaths."
+        },
+        {
+          "target": "c:adalet",
+          "noteTr": "Söz ve yeminlerde dürüstlüğün önemine işaret eder.",
+          "noteEn": "Highlights truthfulness in speech and oaths."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: trailing repetition marker removed and language lightly copy-edited.",
+        "English: closing quotation punctuation repaired."
+      ]
+    },
+    {
+      "id": "h:bukhari:4616",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4616,
+      "inBookNo": 138,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا إِسْحَاقُ بْنُ إِبْرَاهِيمَ، أَخْبَرَنَا مُحَمَّدُ بْنُ بِشْرٍ، حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ عُمَرَ بْنِ عَبْدِ الْعَزِيزِ، قَالَ حَدَّثَنِي نَافِعٌ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ نَزَلَ تَحْرِيمُ الْخَمْرِ وَإِنَّ فِي الْمَدِينَةِ يَوْمَئِذٍ لَخَمْسَةَ أَشْرِبَةٍ، مَا فِيهَا شَرَابُ الْعِنَبِ‏.‏",
+      "turkishText": "İbn Ömer'den (r.a.) rivayet edildiğine göre o şöyle demiştir: «Şarabın haram kılındığını gösteren ayet nazil olduğu zaman Medine'de beş çeşit içki vardı; üzüm şarabı bunlar arasında yoktu.»",
+      "englishText": "Narrated Ibn `Umar: (The Verse of) prohibiting alcoholic drinks was revealed when there were in Medina five kinds of (alcoholic) drinks none of which was produced from grapes.",
+      "summaryTr": "İçki yasağının iniş zamanını ve Medine’deki içki çeşitlerini bildiren rivayet.",
+      "summaryEn": "Describes the revelation context of the prohibition of alcohol and the drinks available in Medina.",
+      "topics": [
+        "içki",
+        "hamr",
+        "maide 90",
+        "haram",
+        "tefsir",
+        "alcohol",
+        "khamr",
+        "prohibition",
+        "drinks",
+        "revelation"
+      ],
+      "aliases": [
+        "Bukhari 4616",
+        "Buhari 4616",
+        "Buhârî 4616",
+        "Sahih al-Bukhari 4616",
+        "Maide 90",
+        "İçki",
+        "Khamr"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4616",
+          "narratorIds": [
+            "n:ibn_umar",
+            "n:nafi",
+            "n:abdulaziz_umar",
+            "n:muhammad_bishr",
+            "n:ishaq_ibrahim",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:5:90",
+          "kind": "asbab_nuzul",
+          "noteTr": "İçkinin haram kılınışının iniş bağlamını ve Medine’de bulunan içki çeşitlerini bildirir.",
+          "noteEn": "Supplies the revelation context for the prohibition of alcohol and the drinks present in Medina."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:takva",
+          "noteTr": "İçki yasağının takvâ ve irade terbiyesi boyutuna işaret eder.",
+          "noteEn": "Points to the taqwa and self-discipline dimension of the prohibition of alcohol."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: OCR error in “Medine” corrected and quoted wording normalized."
+      ]
+    },
+    {
+      "id": "h:bukhari:4884",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4884,
+      "inBookNo": 404,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا قُتَيْبَةُ، حَدَّثَنَا لَيْثٌ، عَنْ نَافِعٍ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم حَرَّقَ نَخْلَ بَنِي النَّضِيرِ وَقَطَعَ، وَهْىَ الْبُوَيْرَةُ، فَأَنْزَلَ اللَّهُ تَعَالَى ‏{‏مَا قَطَعْتُمْ مِنْ لِينَةٍ أَوْ تَرَكْتُمُوهَا قَائِمَةً عَلَى أُصُولِهَا فَبِإِذْنِ اللَّهِ وَلِيُخْزِيَ الْفَاسِقِينَ‏}‏",
+      "turkishText": "İbn Ömer'den (r.a.) rivayet edildiğine göre Resûlullah (s.a.v.), Nadiroğullarının Buveyra mevkiindeki hurmalarını yaktırmış ve kestirmişti. Bunun üzerine Allah Teâlâ şu ayeti indirmiştir: «Hurma ağaçlarından herhangi birini kesmeniz veya olduğu gibi bırakmanız hep Allah'ın izniyledir ve O'nun yoldan çıkanları rezil etmesi içindir.»",
+      "englishText": "Narrated Ibn `Umar: Allah's Messenger (ﷺ) burnt and cut down the palm trees of Bani An-Nadir which were at Al-Buwaira (a place near Medina). Thereupon Allah revealed: \"What you (O Muslims) cut down of the palm trees (of the enemy) or you left them standing on their stems, it was by the leave of Allah, so that He might cover with shame the rebellious.\"",
+      "summaryTr": "Benî Nadîr hurmalarının kesilmesi/yakılması üzerine Haşr 5 ayetinin indiğini bildiren rivayet.",
+      "summaryEn": "Relates the revelation of Qur'an 59:5 after the palm trees of Bani al-Nadir were cut down and burnt.",
+      "topics": [
+        "haşr 5",
+        "beni nadir",
+        "hurma",
+        "tefsir",
+        "hashr 5",
+        "bani nadir",
+        "palm trees",
+        "revelation"
+      ],
+      "aliases": [
+        "Bukhari 4884",
+        "Buhari 4884",
+        "Buhârî 4884",
+        "Sahih al-Bukhari 4884",
+        "Haşr 5",
+        "Beni Nadir",
+        "Bani Nadir"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4884",
+          "narratorIds": [
+            "n:ibn_umar",
+            "n:nafi",
+            "n:layth",
+            "n:qutayba",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:59:5",
+          "kind": "asbab_nuzul",
+          "noteTr": "Benî Nadîr hurmalarının kesilip yakılması olayı üzerine bu ayetin indiğini bildirir.",
+          "noteEn": "Relates that this verse was revealed following the burning and cutting of the palm trees of Bani al-Nadir."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:vahiy",
+          "noteTr": "Ayetin inişini ve ilâhî izinle gerçekleşen olayı konu edinir.",
+          "noteEn": "Concerns the revelation of the verse and the event that occurred by divine leave."
+        },
+        {
+          "target": "c:zulm_sirk",
+          "noteTr": "Benî Nadîr’in ahdi bozması ve karşılık görmesi bağlamına işaret eder.",
+          "noteEn": "Points to the context of Bani al-Nadir breaking their covenant and facing its consequence."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: commentary appended in the source edition removed; OCR errors corrected.",
+        "English: source punctuation and opening quotation repaired."
       ]
     }
   ]

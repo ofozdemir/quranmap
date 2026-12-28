@@ -226,7 +226,11 @@ function findHadithTopicMatches(
       const arr = relatedByHadith.get(e.s) ?? [];
       arr.push(e.t);
       relatedByHadith.set(e.s, arr);
-    } else if (e.kind === "explains" || e.kind === "confirms") {
+    } else if (
+      e.kind === "asbab_nuzul" ||
+      e.kind === "explains" ||
+      e.kind === "confirms"
+    ) {
       const arr = linksByHadith.get(e.s) ?? [];
       arr.push({ target: e.t, kind: e.kind });
       linksByHadith.set(e.s, arr);
@@ -237,7 +241,12 @@ function findHadithTopicMatches(
   for (const h of hadithNodes) {
     const directRelated = (relatedByHadith.get(h.id) ?? []).some((t) => targetIds.has(t));
     const linksToTopicAyahs = (linksByHadith.get(h.id) ?? []).filter((l) => targetAyahs.has(l.target));
-    const modeLinks = linksToTopicAyahs.filter((l) => mode === "all" || l.kind === mode);
+    const modeLinks = linksToTopicAyahs.filter(
+      (l) =>
+        mode === "all" ||
+        l.kind === mode ||
+        (mode === "explains" && l.kind === "asbab_nuzul")
+    );
     let score = 0;
     if (directRelated) score += 2;
     if (modeLinks.length > 0) score += 3 + modeLinks.length;
@@ -327,7 +336,9 @@ export function parseAndRunSmartQuery(
                 (e) =>
                   e.s === n.id &&
                   e.t === ayahId &&
-                  (e.kind === "explains" || e.kind === "confirms")
+                  (e.kind === "asbab_nuzul" ||
+                    e.kind === "explains" ||
+                    e.kind === "confirms")
               )
           )
           .map((n) => n.id);

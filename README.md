@@ -4,7 +4,7 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
 
 ## Özellikler
 
-- **Tam Kuran Kapsamı (6.516 Kuran düğümü + 12 hadis + 54 râvi):**
+- **Tam Kuran Kapsamı (6.519 Kuran düğümü + 15 hadis + 63 râvi):**
   - 6.236 ayet (Arapça Uthmani metin, Türkçe Diyanet meali, İngilizce Sahih International meali)
   - 114 Sure (Mekkî / Medenî ayrımı ve Nüzul sırası)
   - Quranic Arabic Corpus morfolojisinden çıkarılan Arapça kökler ve tam geçiş listesi
@@ -21,20 +21,23 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
 - **Omni-Search & TR/EN Çift Dil:**
   - `2:255`, `Ayetel Kürsi`, `Zünnûn`, `رحم`, Türkçe/İngilizce/Arapça tam metin araması
 - **Faz 9 — Sahih al-Bukhari, İsnad & Kuran–Hadis Kanıt Katmanı:**
-  - 12 seçili Sahih al-Bukhari rivayeti (Kitâbü'l-Îmân, Kitâbü's-Salât, Kitâbü't-Tefsîr ve Âyetü'l-Kürsî rivayeti); biri açık boşluklu **muʿallak** (Buhârî 4786)
-  - `hadith` kanıt katmanı ve `explains`, `confirms`, `transmitted_to`, `related_concept` kenar türleri
-  - 3D'de sekiz köşeli zümrüt/kehribar hadis işaretleri, varsayılan gizli râvi halkaları, **İsnad Zincirlerini Göster** anahtarı ve türe özel yay stilleri
+  - 15 seçili Sahih al-Bukhari rivayeti (Kitâbü'l-Îmân, Kitâbü's-Salât, Kitâbü't-Tefsîr ve Âyetü'l-Kürsî rivayeti); biri açık boşluklu **muʿallak** (Buhârî 4786)
+  - `hadith` kanıt katmanı ve `asbab_nuzul`, `explains`, `confirms`, `transmitted_to`, `related_concept` kenar türleri
+  - 3D'de sekiz köşeli zümrüt/kehribar hadis işaretleri, varsayılan gizli râvi halkaları, **İsnad Zincirlerini Göster** anahtarı ve türe özel yay stilleri (`asbab_nuzul` sıcak altın/gül parıltılı)
   - **Tümü / Sahih / Muallak** filtresi; `Bukhari 8`, `Buhari 8`, râvi adı ve AR/TR/EN hadis metni araması
   - Akıllı sorgular: *"Namazı açıklayan hadisler"*, *"Hadiths explaining prayer"*, *"Buhârî'nin 2:255 ile bağlantısı"*, *"Bukhari links to 2:255"*
-  - Hadis Inspector: kaynak künyesi, sıhhat rozeti, Arapça metin + TR/EN tercüme, **Açıklar (Tefsir)** / **Teyit Eder** ayet grupları, ilgili kavramlar ve peygamberden İmam Buhârî'ye isnad zaman çizelgesi
-  - Ayet ve kavram Inspector'larında **Hadis & İsnad Bağlantıları** grubu; Connect'te hadis ve isteğe bağlı râvi geçişli ağırlıklı en kısa yol
+  - Hadis Inspector: kaynak künyesi, sıhhat rozeti, Arapça metin + TR/EN tercüme, **Asbab al-Nuzul (Sebeb-i Nüzul)** / **Açıklar (Tefsir)** / **Teyit Eder** ayet grupları, ilgili kavramlar ve peygamberden İmam Buhârî'ye isnad zaman çizelgesi
+  - Ayet Inspector'ında **Hadis & İsnad Bağlantıları** başında özel **Asbab al-Nuzul** kartı; Connect'te `asbab_nuzul` ayet adımının üstünde bağlam kartı, `explains` / `confirms` altında uygulama kartları olarak sıralanır
+- **Faz 10 — Ontoloji Boşlukları & Esbâb-ı Nüzûl:**
+  - `c:maghfirah`, `c:zikir`, `c:zafer` kavramları ve ayet referanslı kurtuluş/ibadet köprüleri (Tövbe → Cennet, Tövbe → Mağfiret → Cennet, Namaz → Zikir/Takvâ, Sabır → Zafer/Cennet)
+  - `asbab_nuzul` kenar türü; 13 doğrulanmış nüzul sebebi bağlantısı ve 3 yeni Kitâbü't-Tefsîr rivayeti (Buhârî 4613, 4616, 4884)
 
 ### Hadis Verisi ve Kaynak
 
 - Kaynak: [Fawaz Ahmed Hadith API](https://github.com/fawazahmed0/hadith-api), **The Unlicense**; manifest `scripts/hadith/manifest.json` içinde commit `df57907be35291c91ad6a6691180e22ca9920784`, edisyonlar ve 1–7563 numaralandırma şeması sabitlenmiştir.
 - Arapça metin kaynaktan aynen alınır. İngilizce metin Dr. Muhammad Muhsin Khan çevirisidir (Buhârî 32'deki 6:83 baskı hatası 6:82 olarak düzeltilmiştir). Türkçe metinlerde Fethu'l-Bari şerhi ve dipnotlar çıkarılmış, bariz OCR hataları düzeltilmiştir; Buhârî 4786'nın bozuk Türkçe metni Arapça ve İngilizceden yeniden çevrilmiştir.
 - Râvi güvenilirlik etiketleri Taqri'bü't-Tehzîb, Tehzîbü'l-Kemâl ve Siyer gibi temel ricâl kaynaklarındaki değerlendirmelerin kısa özetleridir; ayrıntılı bir isnad tahlilinin yerini tutmaz.
-- `public/data/firmament-graph.json` değiştirilmemiştir. Çalışma zamanında önce temel graf ile `public/data/hadith/bukhari-meta.json` birleştirilir; `bukhari-texts.json` ilk hadis/râvi incelemesinde, `bukhari-search.json` arama odağında tembel yüklenir.
+- `public/data/firmament-graph.json` Faz 10 ontoloji kenarlarıyla güncellenmiştir. Çalışma zamanında temel graf ile `public/data/hadith/bukhari-meta.json` birleştirilir; `bukhari-texts.json` ilk hadis/râvi incelemesinde, `bukhari-search.json` arama odağında tembel yüklenir.
 - Veri katmanını yeniden üretmek/doğrulamak için: `npm run build-hadith` ve `npm run validate:hadith`.
 
 ## Yerel Geliştirme

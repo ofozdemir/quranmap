@@ -37,6 +37,7 @@ SEARCH_PATH = OUT_DIR / "bukhari-search.json"
 LAYOUTS = ("firmament", "spiral", "sphere")
 GENERATIONS = {"sahabe", "tabiin", "etbaut-tabiin", "other"}
 AUTHENTICITIES = {"sahih", "muallak"}
+AYAH_LINK_KINDS = {"asbab_nuzul", "explains", "confirms"}
 RELATED_TYPES = {"concept", "root", "person", "place", "story"}
 GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
 
@@ -125,11 +126,12 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
 
     # ── Hadiths ────────────────────────────────────────────────────────────
     hadiths = seed.get("hadiths", [])
-    require(10 <= len(hadiths) <= 12, f"seed must contain 10-12 hadiths, found {len(hadiths)}")
+    require(10 <= len(hadiths) <= 15, f"seed must contain 10-15 hadiths, found {len(hadiths)}")
     hadith_by_id: dict[str, dict] = {}
     seen_numbers: set[int] = set()
     books_seen: set[int] = set()
     auth_seen: set[str] = set()
+    link_kinds_seen: set[str] = set()
     node_edges: list[dict] = []
     chains_out: list[dict] = []
     chain_ids: set[str] = set()
@@ -183,15 +185,17 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
         require(normalize_text(f"bukhari {num}") in aliases_norm, f"hadith {hid}: alias 'Bukhari {num}' is required")
         require(normalize_text(f"buhari {num}") in aliases_norm, f"hadith {hid}: alias 'Buhari {num}' is required")
 
-        # ── Links (explains / confirms) ────────────────────────────────────
+        # ── Links (asbab_nuzul / explains / confirms) ──────────────────────
         links = h.get("links", [])
-        require(isinstance(links, list) and len(links) >= 1, f"hadith {hid}: at least one explains/confirms link is required")
+        require(isinstance(links, list) and len(links) >= 1, f"hadith {hid}: at least one asbab_nuzul/explains/confirms link is required")
         link_targets: set[str] = set()
         raw_hadith_links[hid] = []
         for link in links:
             kind = link.get("kind")
             target = link.get("target", "")
-            require(kind in {"explains", "confirms"}, f"hadith {hid}: invalid link kind {kind!r}")
+            require(kind in AYAH_LINK_KINDS, f"hadith {hid}: invalid link kind {kind!r}")
+            if kind in AYAH_LINK_KINDS:
+                link_kinds_seen.add(kind)
             require(target in base_nodes, f"hadith {hid}: dangling link target {target}")
             if target in base_nodes:
                 require(base_nodes[target]["type"] == "ayah", f"hadith {hid}: {kind} must target an ayah, got {base_nodes[target]['type']} ({target})")
@@ -199,7 +203,8 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
                 link_targets.add(target)
                 raw_hadith_links[hid].append(target)
             require(bool(str(link.get("noteTr", "")).strip()) and bool(str(link.get("noteEn", "")).strip()), f"hadith {hid}: every {kind} link needs a note in both languages ({target})")
-            add_edge(hid, target, kind, link.get("noteTr", ""), link.get("noteEn", ""), link.get("w", 1.05 if kind == "explains" else 1.0))
+            kind_weight = {"asbab_nuzul": 1.08, "explains": 1.05, "confirms": 1.0}.get(kind, 1.0)
+            add_edge(hid, target, kind, link.get("noteTr", ""), link.get("noteEn", ""), link.get("w", kind_weight))
 
         # ── Related ontology nodes ─────────────────────────────────────────
         related = h.get("related", [])
@@ -295,6 +300,7 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     require({2, 8, 65}.issubset(books_seen), f"seed must cover Books 2, 8 and 65; found books {sorted(books_seen)}")
     require("sahih" in auth_seen, "seed must contain at least one sahih narration")
     require("muallak" in auth_seen, "seed must contain at least one muʿallaq narration with complete: false")
+    require("asbab_nuzul" in link_kinds_seen, "seed must contain at least one asbab_nuzul link (occasion of revelation)")
 
     unused = sorted(set(narrator_by_id) - used_narrators)
     require(not unused, f"unused narrator nodes: {unused}")

@@ -21,7 +21,7 @@ import type {
   SurahMeta,
   VersesMap,
 } from "@/types/firmament";
-import { getNodeColorHex } from "@/lib/hadith";
+import { EDGE_KIND_PRIORITY, getEdgeColor, getNodeColorHex } from "@/lib/hadith";
 import { LAYER_COLORS, TEXTS } from "@/lib/i18n";
 import SurahDnaChart from "./SurahDnaChart";
 import HadithInspector from "./HadithInspector";
@@ -117,8 +117,27 @@ export default function InspectorPanel({
       if (!target) continue;
       groups[item.edge.l].push({ neighbor: target, edge: item.edge });
     }
+    // Hadith ordering when attached to an ayah/entity:
+    // asbab_nuzul → explains → confirms → related_concept → transmitted_to.
+    groups.hadith.sort((a, b) => {
+      const pa = a.edge.kind ? EDGE_KIND_PRIORITY[a.edge.kind] ?? 9 : 9;
+      const pb = b.edge.kind ? EDGE_KIND_PRIORITY[b.edge.kind] ?? 9 : 9;
+      if (pa !== pb) return pa - pb;
+      const wa = a.edge.w ?? 1;
+      const wb = b.edge.w ?? 1;
+      if (wa !== wb) return wa - wb;
+      return a.neighbor.id.localeCompare(b.neighbor.id);
+    });
     return groups;
   }, [node.id, adjacency, activeLayers, nodesById]);
+
+  const ayahAsbab = useMemo(() => {
+    if (node.type !== "ayah") return [];
+    return groupedConnections.hadith.filter(
+      ({ neighbor, edge }) =>
+        neighbor.type === "hadith" && edge.kind === "asbab_nuzul"
+    );
+  }, [node.type, groupedConnections]);
 
   const totalConnections = LAYER_ORDER.reduce(
     (sum, l) => sum + groupedConnections[l].length,
@@ -488,8 +507,15 @@ export default function InspectorPanel({
           ) : (
             <div className="space-y-3">
               {LAYER_ORDER.map((layer) => {
-                const items = groupedConnections[layer];
-                if (items.length === 0) return null;
+                const allItems = groupedConnections[layer];
+                const showAsbabCard =
+                  layer === "hadith" &&
+                  node.type === "ayah" &&
+                  ayahAsbab.length > 0;
+                const items = showAsbabCard
+                  ? allItems.filter(({ edge }) => edge.kind !== "asbab_nuzul")
+                  : allItems;
+                if (allItems.length === 0 && !showAsbabCard) return null;
                 return (
                   <div key={layer} className="space-y-1.5">
                     <div className="flex items-center gap-2 text-[11px] font-semibold">
@@ -498,9 +524,66 @@ export default function InspectorPanel({
                         style={{ backgroundColor: LAYER_COLORS[layer] }}
                       />
                       <span style={{ color: LAYER_COLORS[layer] }}>
-                        {t.provenance[layer]} ({items.length})
+                        {t.provenance[layer]} ({allItems.length})
                       </span>
                     </div>
+
+                    {/* Dedicated Asbab al-Nuzul card at the top of Hadith & Isnad */}
+                    {showAsbabCard && (
+                      <div className="space-y-1.5 rounded-xl border border-amber-300/35 bg-gradient-to-br from-amber-400/[0.1] via-rose-400/[0.05] to-transparent p-2.5 shadow-[0_0_18px_rgba(251,191,36,0.08)]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+                          <span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.75)]" />
+                          <span>{t.asbabNuzulTitle}</span>
+                          <span className="rounded-full bg-amber-300/15 px-1.5 py-0.5 font-mono text-[9px] text-amber-100">
+                            {ayahAsbab.length}
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {ayahAsbab.map(({ neighbor, edge }) => {
+                            const hRef = neighbor.hadithRef;
+                            const hadithLabel =
+                              hRef?.reference ??
+                              (locale === "tr"
+                                ? neighbor.nameTr
+                                : neighbor.nameEn);
+                            return (
+                              <button
+                                key={`asbab-${neighbor.id}-${edge.l}`}
+                                type="button"
+                                onClick={() => onSelectNode(neighbor.id)}
+                                className="group w-full rounded-lg border border-amber-300/20 bg-amber-400/[0.06] px-2.5 py-2 text-left transition hover:border-rose-300/45 hover:bg-amber-400/[0.12]"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="flex min-w-0 items-center gap-2">
+                                    <span
+                                      className="h-2 w-2 shrink-0 rounded-full"
+                                      style={{
+                                        backgroundColor: getNodeColorHex(neighbor),
+                                      }}
+                                    />
+                                    <span className="truncate text-[11px] font-semibold text-amber-100">
+                                      {hadithLabel}
+                                    </span>
+                                  </span>
+                                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-amber-300/60 group-hover:text-amber-100" />
+                                </div>
+                                {hRef && (
+                                  <div className="mt-0.5 pl-4 text-[9px] text-amber-200/65">
+                                    {locale === "tr"
+                                      ? hRef.bookNameTr
+                                      : hRef.bookNameEn}
+                                  </div>
+                                )}
+                                <p className="mt-1 pl-4 text-[10px] leading-relaxed text-amber-100/70">
+                                  {locale === "tr" ? edge.tr : edge.en}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="space-y-1">
                       {items.slice(0, 40).map(({ neighbor, edge }) => {
                         const nColor = getNodeColorHex(neighbor);
@@ -529,7 +612,7 @@ export default function InspectorPanel({
                                 {edge.kind ? (
                                   <span
                                     className="mr-1 font-semibold"
-                                    style={{ color: LAYER_COLORS.hadith }}
+                                    style={{ color: getEdgeColor(edge) }}
                                   >
                                     {t.edgeKinds[edge.kind]} ·
                                   </span>

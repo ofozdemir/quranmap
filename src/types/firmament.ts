@@ -30,6 +30,7 @@ export type AuthenticityFilter = "all" | Authenticity;
 export type NarratorGeneration = "sahabe" | "tabiin" | "etbaut-tabiin" | "other";
 
 export type EdgeKind =
+  | "asbab_nuzul"
   | "explains"
   | "confirms"
   | "transmitted_to"
@@ -165,7 +166,8 @@ export interface PathStep {
   viaEdge?: GraphEdge;
   /**
    * Populated only on ayah nodes of the main path: directly linked hadiths
-   * (via `explains` / `confirms`) shown as nested practical-application cards.
+   * (via `asbab_nuzul` / `explains` / `confirms`) shown as leading context
+   * (`asbab_nuzul`) or nested practical-application cards.
    */
   supplementaryHadiths?: SupplementaryHadith[];
 }

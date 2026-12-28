@@ -61,7 +61,7 @@
       "sahih - connected narration in Sahih al-Bukhari",
       "muallak - narration whose chain from al-Bukhari is explicitly incomplete; the missing link is shown as a gap and never filled speculatively"
     ],
-    "mappingPolicy": "Every explains/confirms edge points to a verse that the narration quotes, comments on, or directly corroborates. related_concept edges use only existing Quran ontology ids. Notes on each edge state the basis of the mapping."
+    "mappingPolicy": "Every asbab_nuzul/explains/confirms edge points to a verse that the narration explicitly narrates as its occasion of revelation, quotes, comments on, or directly corroborates. related_concept edges use only existing Quran ontology ids. Notes on each edge state the basis of the mapping."
   },
   "reliabilityNote": "Narrator reliability labels are concise summaries drawn from standard rijal works (Taqrib al-Tahdhib, Tahdhib al-Kamal and Siyar A'lam al-Nubala). They are educational summaries, not a substitute for a full isnad analysis. Companions are labelled by the accepted principle of 'adalah.",
   "reviewedAt": "2026-12-28"

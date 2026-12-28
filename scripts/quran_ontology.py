@@ -648,6 +648,27 @@ ONTOLOGY_NODES = [
         "aliases": ["Zulüm", "Kibir", "Şirk", "Fesat", "Injustice", "Arrogance"],
         "keyAyahs": ["4:48", "14:42", "17:37", "28:83", "31:13", "31:18", "42:42"]
     },
+    {
+        "id": "c:maghfirah", "type": "concept", "nameTr": "Mağfiret (Bağışlanma)", "nameEn": "Forgiveness (Maghfirah)", "nameAr": "المغفرة",
+        "descTr": "Allah'ın günahları örtüp bağışlaması; tövbe ve istiğfarın karşılığı olan ilâhî af.",
+        "descEn": "Divine pardon and covering of sins, granted in response to repentance and seeking forgiveness.",
+        "aliases": ["Mağfiret", "Maghfirah", "Bağışlanma", "Forgiveness", "Af", "İstiğfar"],
+        "keyAyahs": ["2:173", "2:199", "3:133", "3:135", "4:106", "39:53", "71:10"]
+    },
+    {
+        "id": "c:zikir", "type": "concept", "nameTr": "Zikir (Allah'ı Anma)", "nameEn": "Remembrance of God (Dhikr)", "nameAr": "الذكر",
+        "descTr": "Kalplerin huzur bulduğu Allah'ı anma, tesbih ve Kur'an tilâveti; namazın özü.",
+        "descEn": "Remembrance, glorification, and recitation of God that brings hearts tranquility and forms the essence of prayer.",
+        "aliases": ["Zikir", "Dhikr", "Anma", "Remembrance", "Tesbih"],
+        "keyAyahs": ["2:152", "2:200", "13:28", "20:14", "29:45", "33:41", "62:10", "73:8"]
+    },
+    {
+        "id": "c:zafer", "type": "concept", "nameTr": "Nusret ve Zafer (Allah'ın Yardımı)", "nameEn": "Victory & Divine Help (Nasr)", "nameAr": "النصر والفتح",
+        "descTr": "Allah'ın müminlere yardımı, sabır ve tevekkülle gelen fetih ve zafer.",
+        "descEn": "Divine help and victory granted to believers through patience, trust, and striving in His cause.",
+        "aliases": ["Zafer", "Nusret", "Nasr", "Fetih", "Victory", "Divine Help"],
+        "keyAyahs": ["2:214", "2:249", "3:126", "8:10", "8:46", "47:7", "61:13", "110:1"]
+    },
 ]
 
 # Curated core Arabic roots with Turkish & English semantic glosses.
@@ -866,6 +887,18 @@ CURATED_EDGES = [
     ("c:aile_anne_baba", "p:yahya", "thematic", "Anne-Babaya İyilik (19:14)", "Dutiful to Parents (19:14)"),
     ("c:kardeslik", "n:ensar_muhacir", "thematic", "Tarihî Kardeşlik Örneği", "Living Brotherhood"),
     ("c:infak", "n:muminler", "thematic", "Müminlerin Vasfı", "Mark of Believers"),
+
+    # ---- Phase 10: Salvation & Worship Bridges (each edge cites its Quranic evidence) ----
+    ("c:tovbe", "pl:cennet", "thematic", "Tövbe Edenlere Cennet Vaadi (19:60; 25:70-71; 39:53; 66:8)", "Paradise Promised to the Penitent (19:60; 25:70-71; 39:53; 66:8)"),
+    ("c:tovbe", "c:maghfirah", "thematic", "Tövbe Mağfirete Götürür (3:135; 4:110; 39:53)", "Tawbah Leads to Maghfirah (3:133-136; 4:110; 39:53)"),
+    ("c:maghfirah", "pl:cennet", "thematic", "Mağfiret Cennet Müjdesidir (3:133; 3:136; 9:72)", "Maghfirah Opens the Way to Paradise (3:133; 3:136; 9:72)"),
+    ("c:rahmet", "c:maghfirah", "thematic", "Rahmetin Tezahürü Mağfirettir (7:156; 39:53)", "Mercy Manifests as Forgiveness (7:156; 39:53)"),
+    ("c:salat_dua", "c:zikir", "thematic", "Namaz Allah'ı Zikretmektir (20:14; 29:45)", "Prayer is Remembrance of God (20:14; 29:45)"),
+    ("c:salat_dua", "c:takva", "thematic", "Namaz Takvâya Erdirir (2:21; 29:45; 87:14-15)", "Prayer Nurtures Taqwa (2:21; 29:45; 87:14-15)"),
+    ("c:salat_dua", "pl:cennet", "thematic", "Namaz ve Zikir Cennete Götürür (13:28; 23:1-11; 29:45)", "Salah and Dhikr Lead to Paradise (13:28; 23:1-11; 29:45)"),
+    ("c:takva", "pl:cennet", "thematic", "Takvâ Sahipleri Cennete Mirasçıdır (3:133; 19:63; 25:15)", "The God-Conscious Inherit Paradise (3:133; 19:63; 25:15)"),
+    ("c:sabir", "c:zafer", "thematic", "Sabırla Allah'ın Yardımı Gelir (2:153; 8:46; 47:7)", "Patience Brings Divine Victory (2:153; 8:46; 47:7)"),
+    ("c:sabir", "pl:cennet", "thematic", "Sabredenlerin Mükâfatı Cennettir (3:200; 16:96; 39:10)", "Paradise is the Reward of the Patient (3:200; 16:96; 39:10)"),
 
     # ---- Roots <-> Concepts (linguistic) ----
     ("r:رحم", "c:rahmet", "linguistic", "Kök – Kavram Bağı", "Root – Concept Link"),

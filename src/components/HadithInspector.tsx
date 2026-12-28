@@ -229,7 +229,8 @@ export default function HadithInspector({
   const t = TEXTS[locale];
   const ref = node.hadithRef;
 
-  const { explains, confirms, related } = useMemo(() => {
+  const { asbab, explains, confirms, related } = useMemo(() => {
+    const asb: LinkedGroup[] = [];
     const exp: LinkedGroup[] = [];
     const con: LinkedGroup[] = [];
     const rel: LinkedGroup[] = [];
@@ -237,11 +238,12 @@ export default function HadithInspector({
       const target = nodesById.get(neighbor);
       if (!target || edge.l !== "hadith") continue;
       if (edge.s !== node.id) continue;
-      if (edge.kind === "explains") exp.push({ neighbor: target, edge });
+      if (edge.kind === "asbab_nuzul") asb.push({ neighbor: target, edge });
+      else if (edge.kind === "explains") exp.push({ neighbor: target, edge });
       else if (edge.kind === "confirms") con.push({ neighbor: target, edge });
       else if (edge.kind === "related_concept") rel.push({ neighbor: target, edge });
     }
-    return { explains: exp, confirms: con, related: rel };
+    return { asbab: asb, explains: exp, confirms: con, related: rel };
   }, [node.id, adjacency, nodesById]);
 
   if (!ref) return null;
@@ -417,13 +419,18 @@ export default function HadithInspector({
         )}
       </div>
 
-      {/* Linked verses grouped as Explains / Confirms */}
-      {(explains.length > 0 || confirms.length > 0) && (
+      {/* Linked verses grouped as Asbab al-Nuzul → Explains → Confirms */}
+      {(asbab.length > 0 || explains.length > 0 || confirms.length > 0) && (
         <div className="space-y-3 border-t border-white/10 pt-3">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             <span>{t.linkedVersesTitle}</span>
           </div>
+          {renderLinkedGroup(
+            t.asbabNuzulTitle,
+            EDGE_KIND_COLORS.asbab_nuzul,
+            asbab
+          )}
           {renderLinkedGroup(t.explainsTitle, EDGE_KIND_COLORS.explains, explains)}
           {renderLinkedGroup(t.confirmsTitle, EDGE_KIND_COLORS.confirms, confirms)}
         </div>

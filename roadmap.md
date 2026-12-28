@@ -74,3 +74,10 @@
 - [x] **Inspector:** Kaynak künyesi + sıhhat rozeti, Arapça metin ve dil anahtarına bağlı TR/EN tercüme, **Açıklar (Tefsir)** / **Teyit Eder** ayet grupları, ilgili ontoloji düğümleri, peygamberden İmam Buhârî'ye dikey isnad zaman çizelgesi ve muʿallak boşluk kartı; `Alt + ←/→` geçmişi korunur
 - [x] **Kuran tarafı keşif:** Ayet/kavram Inspector'ında **Hadis & İsnad Bağlantıları** grubu; Connect yollarında `Açıklar`, `Teyit Eder`, `İlgili Kavram`, `Rivayet Silsilesi` rozetleri
 - [x] **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npx tsc --noEmit`, `npm run build` ve tarayıcıda arama, akıllı sorgu, muʿallak zaman çizelgesi, râvi görünümü, dil geçişi, geçmiş ve Connect yolları test edildi
+
+## Faz 10: Ontoloji Boşlukları & Esbâb-ı Nüzûl
+- [x] **Ontoloji köprüleri:** Ayet referanslı yeni kavramlar (`c:maghfirah`, `c:zikir`, `c:zafer`) ve kurtuluş/ibadet bağları — Tövbe → Cennet, Tövbe → Mağfiret → Cennet, Namaz → Zikir/Takvâ/Cennet, Sabır → Zafer/Cennet; her kenarda açık ayet referansı
+- [x] **`asbab_nuzul` kenar türü:** `GraphEdge.kind` genişletildi; 13 doğrulanmış nüzul sebebi bağlantısı ve 3 yeni Kitâbü't-Tefsîr rivayeti (Buhârî 4613, 4616, 4884) eklendi
+- [x] **Kritik sıralama:** Ayete bağlı hadisler her zaman `asbab_nuzul` → `explains` → `confirms` sırasında; Connect'te `asbab_nuzul` ayet adımının üstünde bağlam kartı, `explains`/`confirms` altında
+- [x] **Ayah Inspector & 3D:** Hadis & İsnad bölümünün başında özel **Asbab al-Nuzul (Sebeb-i Nüzul)** kartı; `FirmamentCanvas` içinde `asbab_nuzul` yayları sıcak altın/gül parıltılı
+- [x] **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npx tsc --noEmit`, `npm run build`

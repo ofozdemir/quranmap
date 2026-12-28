@@ -10,7 +10,7 @@ import type {
   SupplementaryHadith,
   VersesMap,
 } from "@/types/firmament";
-import { parseHadithReference } from "./hadith";
+import { EDGE_KIND_PRIORITY, parseHadithReference } from "./hadith";
 
 /** Normalize Turkish/Latin diacritics and Arabic tashkeel for forgiving search. */
 export function normalizeText(input: string): string {
@@ -240,7 +240,7 @@ export interface PathOptions {
 export interface SupplementaryPathOptions {
   authenticityFilter?: AuthenticityFilter;
   visibleTypes?: Set<NodeType>;
-  /** Maximum hadiths attached per ayah (default: 2). */
+  /** Maximum hadiths attached per ayah (default: 3). */
   maxPerAyah?: number;
 }
 
@@ -248,9 +248,11 @@ export interface SupplementaryPathOptions {
  * Attach directly linked hadiths to ayah nodes on a resolved Quranic path.
  *
  * The main path is never rewritten: each ayah keeps its place in the Quranic
- * backbone and receives up to `maxPerAyah` (1–2) supplementary hadiths via
- * `explains` / `confirms` edges. These are bayan / tatbik (commentary and
- * lived application) rendered as nested cards and secondary 3D arcs.
+ * backbone and receives up to `maxPerAyah` (1–3) supplementary hadiths via
+ * `asbab_nuzul` / `explains` / `confirms` edges. `asbab_nuzul` narrations are
+ * ranked first as leading revelation-context cards above the ayah step, while
+ * `explains` / `confirms` (bayan / tatbik) stay nested below it as practical
+ * application and secondary 3D arcs.
  */
 export function attachSupplementaryHadiths(
   steps: PathStep[],
@@ -262,7 +264,7 @@ export function attachSupplementaryHadiths(
   const layers = activeLayers;
   const authFilter = options.authenticityFilter ?? "all";
   const visibleTypes = options.visibleTypes;
-  const maxPerAyah = options.maxPerAyah ?? 2;
+  const maxPerAyah = options.maxPerAyah ?? 3;
   const hadithVisible =
     layers.has("hadith") && (!visibleTypes || visibleTypes.has("hadith"));
 
@@ -279,7 +281,13 @@ export function attachSupplementaryHadiths(
     const seenHadiths = new Set<string>();
 
     for (const { neighbor, edge } of adjacency.get(step.node.id) || []) {
-      if (edge.kind !== "explains" && edge.kind !== "confirms") continue;
+      if (
+        edge.kind !== "asbab_nuzul" &&
+        edge.kind !== "explains" &&
+        edge.kind !== "confirms"
+      ) {
+        continue;
+      }
       if (!layers.has(edge.l)) continue;
       if (seenHadiths.has(neighbor)) continue;
       const hadithNode = nodesById.get(neighbor);
@@ -298,11 +306,14 @@ export function attachSupplementaryHadiths(
 
     if (candidates.length === 0) return { ...step };
 
-    // Prefer explanatory (`explains`) hadiths over corroborating (`confirms`)
-    // ones, then tighter edge weights, then richer provenance nodes.
+    // Critical ordering: asbab_nuzul comes first (leading context above the
+    // ayah), then explanatory (`explains`) hadiths, then corroborating
+    // (`confirms`) ones, then tighter edge weights and richer nodes.
     candidates.sort((a, b) => {
-      const pa = a.edge.kind === "explains" ? 0 : 1;
-      const pb = b.edge.kind === "explains" ? 0 : 1;
+      const ka = a.edge.kind ?? "explains";
+      const kb = b.edge.kind ?? "explains";
+      const pa = EDGE_KIND_PRIORITY[ka] ?? 9;
+      const pb = EDGE_KIND_PRIORITY[kb] ?? 9;
       if (pa !== pb) return pa - pb;
       const wa = a.edge.w ?? 1;
       const wb = b.edge.w ?? 1;
@@ -329,9 +340,9 @@ export function attachSupplementaryHadiths(
  *  - `hadith ↔ concept` (`related_concept`) edges are never traversed: hadiths
  *    are supplementary bayan / tatbik, not conceptual shortcuts.
  *  - Only when the user explicitly selects a `hadith` or `narrator` as the
- *    Start or End point may the search traverse `explains` / `confirms` (and
- *    `transmitted_to` when `allowTransmission` / Show Isnad Chains is on) to
- *    reach the Quranic graph.
+ *    Start or End point may the search traverse `asbab_nuzul` / `explains` /
+ *    `confirms` (and `transmitted_to` when `allowTransmission` / Show Isnad
+ *    Chains is on) to reach the Quranic graph.
  *  - Hadith nodes are filtered by the authenticity setting; narrator traversal
  *    additionally requires the narrator type to be enabled.
  */

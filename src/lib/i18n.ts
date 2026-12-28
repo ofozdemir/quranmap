@@ -1,4 +1,4 @@
-import type { Locale, NodeType, ProvenanceLayer, LayoutMode } from "@/types/firmament";
+import type { Locale, NodeType, ProvenanceLayer, LayoutMode, EdgeKind } from "@/types/firmament";
 
 export const NODE_COLORS: Record<NodeType, string> = {
   ayah: "#f0c15a",
@@ -97,6 +97,8 @@ export const TEXTS = {
     quranicBackbone: "Kur'anî Omurga",
     practicalApplication: "Pratik Uygulama / Açıklayan Hadis",
     supplementaryApplicationHint: "Ayetin bayanı / tatbiki — ana yolun adımı değildir",
+    asbabNuzulTitle: "Asbab al-Nuzul (Sebeb-i Nüzul)",
+    asbabNuzulHint: "Ayetin iniş sebebi / bağlamı — ana yolun adımı değildir",
     selectStartPrompt: "Başlangıç düğümü seçin...",
     selectEndPrompt: "Hedef düğümü seçin...",
     guideHint: "Sürükle: Döndür • Kaydır: Yakınlaş • Sağ tık: Kaydır • Tıkla: İncele",
@@ -155,12 +157,13 @@ export const TEXTS = {
       other: "Sonraki Râviler",
     } as Record<"sahabe" | "tabiin" | "etbaut-tabiin" | "other", string>,
     edgeKinds: {
+      asbab_nuzul: "Sebeb-i Nüzûl",
       explains: "Açıklar (Tefsir)",
       confirms: "Teyit Eder",
       transmitted_to: "Rivayet Silsilesi",
       related_concept: "İlgili Kavram",
-    } as Record<"explains" | "confirms" | "transmitted_to" | "related_concept", string>,
-    hadithCoverageNote: "12 seçili Sahih-i Buhârî rivayeti • Fawaz Ahmed Hadith API (Unlicense)",
+    } as Record<EdgeKind, string>,
+    hadithCoverageNote: "15 seçili Sahih-i Buhârî rivayeti • Fawaz Ahmed Hadith API (Unlicense)",
     muallaqBadgeHint: "Senedin bir kısmı hazfedilmiş rivayet",
     isnadDetailLink: "Râviyi İncele",
     hadithMatnLabel: "Hadis Metni",
@@ -238,6 +241,8 @@ export const TEXTS = {
     quranicBackbone: "Quranic Backbone",
     practicalApplication: "Practical Application / Explanatory Hadith",
     supplementaryApplicationHint: "Bayan / lived application of the verse — not a step of the main path",
+    asbabNuzulTitle: "Asbab al-Nuzul (Occasion of Revelation)",
+    asbabNuzulHint: "Occasion / context of revelation — not a step of the main path",
     selectStartPrompt: "Pick origin node...",
     selectEndPrompt: "Pick target node...",
     guideHint: "Drag: Orbit • Scroll: Zoom • Right-drag: Pan • Click: Inspect",
@@ -296,12 +301,13 @@ export const TEXTS = {
       other: "Later Narrators",
     } as Record<"sahabe" | "tabiin" | "etbaut-tabiin" | "other", string>,
     edgeKinds: {
+      asbab_nuzul: "Asbab al-Nuzul",
       explains: "Explains (Tafsir)",
       confirms: "Confirms",
       transmitted_to: "Isnad Transmission",
       related_concept: "Related Concept",
-    } as Record<"explains" | "confirms" | "transmitted_to" | "related_concept", string>,
-    hadithCoverageNote: "12 curated Sahih al-Bukhari narrations • Fawaz Ahmed Hadith API (Unlicense)",
+    } as Record<EdgeKind, string>,
+    hadithCoverageNote: "15 curated Sahih al-Bukhari narrations • Fawaz Ahmed Hadith API (Unlicense)",
     muallaqBadgeHint: "Narration with an omitted portion in its isnad",
     isnadDetailLink: "Inspect Narrator",
     hadithMatnLabel: "Hadith Text",

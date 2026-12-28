@@ -661,8 +661,14 @@ export default function FirmamentCanvas({
             style.dashSize,
             style.gapSize
           );
-          if (style.glow && multiplier >= 0.8) {
-            addArc(a, b, "#bae6fd", 0.3 * multiplier, style.arcLift + 0.02);
+          if (style.glow && (multiplier >= 0.8 || edge.kind === "asbab_nuzul")) {
+            addArc(
+              a,
+              b,
+              style.glowColor ?? "#bae6fd",
+              (edge.kind === "asbab_nuzul" ? 0.42 : 0.3) * multiplier,
+              style.arcLift + (edge.kind === "asbab_nuzul" ? 0.03 : 0.02)
+            );
           }
           return;
         }
@@ -766,7 +772,11 @@ export default function FirmamentCanvas({
             ) {
               continue;
             }
-            if (sup.edge.kind !== "explains" && sup.edge.kind !== "confirms") {
+            if (
+              sup.edge.kind !== "asbab_nuzul" &&
+              sup.edge.kind !== "explains" &&
+              sup.edge.kind !== "confirms"
+            ) {
               continue;
             }
             const hadithNode = nMap.get(sup.node.id) ?? sup.node;
@@ -775,16 +785,27 @@ export default function FirmamentCanvas({
               continue;
             }
             const style = EDGE_KIND_STYLES[sup.edge.kind];
+            const isAsbab = sup.edge.kind === "asbab_nuzul";
             addArc(
               ayahNode,
               hadithNode,
               style.color,
-              0.4,
+              isAsbab ? 0.55 : 0.4,
               style.arcLift + 0.04,
               style.dashed,
               style.dashSize,
               style.gapSize
             );
+            if (isAsbab) {
+              // Warm gold base arc + rose companion glow for asbab_nuzul.
+              addArc(
+                ayahNode,
+                hadithNode,
+                style.glowColor ?? "#fb7185",
+                0.24,
+                style.arcLift + 0.065
+              );
+            }
           }
         }
       }

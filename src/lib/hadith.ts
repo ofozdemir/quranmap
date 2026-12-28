@@ -20,10 +20,20 @@ export const AUTHENTICITY_COLORS: Record<Authenticity, string> = {
 export const NARRATOR_COLOR = "#c4b5fd";
 
 export const EDGE_KIND_COLORS: Record<EdgeKind, string> = {
+  asbab_nuzul: "#f59e0b",
   explains: "#38bdf8",
   confirms: "#34d399",
   transmitted_to: "#c084fc",
   related_concept: "#93c5fd",
+};
+
+/** Display / ranking order for hadith edges attached to an ayah. */
+export const EDGE_KIND_PRIORITY: Record<EdgeKind, number> = {
+  asbab_nuzul: 0,
+  explains: 1,
+  confirms: 2,
+  related_concept: 3,
+  transmitted_to: 4,
 };
 
 export interface EdgeKindStyle {
@@ -35,9 +45,21 @@ export interface EdgeKindStyle {
   gapSize: number;
   /** Draw a wider, dimmer companion arc for a subtle glow. */
   glow: boolean;
+  /** Optional companion color for the glow arc (defaults to cool white-blue). */
+  glowColor?: string;
 }
 
 export const EDGE_KIND_STYLES: Record<EdgeKind, EdgeKindStyle> = {
+  asbab_nuzul: {
+    color: EDGE_KIND_COLORS.asbab_nuzul,
+    opacity: 0.96,
+    arcLift: 0.24,
+    dashed: false,
+    dashSize: 0,
+    gapSize: 0,
+    glow: true,
+    glowColor: "#fb7185",
+  },
   explains: {
     color: EDGE_KIND_COLORS.explains,
     opacity: 0.9,
