@@ -15681,9 +15681,10 @@
         {
           "target": "a:2:284",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 2:284 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 2:284 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -20321,9 +20322,10 @@
         {
           "target": "a:5:117",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 5:117 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 5:117 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -20863,9 +20865,10 @@
         {
           "target": "a:6:158",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 6:158 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 6:158 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -20979,9 +20982,10 @@
         {
           "target": "a:6:151",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 6:151 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 6:151 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -21204,9 +21208,10 @@
         {
           "target": "a:2:58",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 2:58 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 2:58 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:7:161",
@@ -21559,9 +21564,10 @@
         {
           "target": "a:1:2",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 1:2 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 1:2 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:8:24",
@@ -21639,9 +21645,10 @@
         {
           "target": "a:8:34",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 8:34 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 8:34 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -21696,9 +21703,10 @@
         {
           "target": "a:8:32",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 8:32 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 8:32 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:8:33",
@@ -21710,9 +21718,10 @@
         {
           "target": "a:8:34",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 8:34 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 8:34 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -23411,9 +23420,10 @@
         {
           "target": "a:9:94",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 9:94 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 9:94 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -25030,9 +25040,10 @@
         {
           "target": "a:1:2",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 1:2 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 1:2 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:8:24",
@@ -25554,9 +25565,10 @@
         {
           "target": "a:48:2",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 48:2 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 48:2 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -26368,16 +26380,18 @@
         {
           "target": "a:18:67",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 18:67 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 18:67 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:18:69",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 18:69 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 18:69 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:18:70",
@@ -26552,9 +26566,10 @@
         {
           "target": "a:18:77",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 18:77 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 18:77 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:18:79",
@@ -26764,9 +26779,10 @@
         {
           "target": "a:2:27",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 2:27 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 2:27 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:18:103",
@@ -26895,9 +26911,10 @@
         {
           "target": "a:19:39",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 19:39 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 19:39 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -27009,9 +27026,10 @@
         {
           "target": "a:19:77",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 19:77 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 19:77 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -27068,9 +27086,10 @@
         {
           "target": "a:19:77",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 19:77 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 19:77 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -27127,9 +27146,10 @@
         {
           "target": "a:19:77",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 19:77 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 19:77 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -27194,16 +27214,18 @@
         {
           "target": "a:19:79",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 19:79 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 19:79 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:19:80",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 19:80 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 19:80 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -29464,16 +29486,18 @@
         {
           "target": "a:34:46",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 34:46 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 34:46 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:111:1",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 111:1 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 111:1 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -31755,16 +31779,18 @@
         {
           "target": "a:38:11",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 38:11 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 38:11 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:38:32",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 38:32 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 38:32 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -32907,9 +32933,10 @@
         {
           "target": "a:38:86",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 38:86 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 38:86 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:44:10",
@@ -33672,9 +33699,10 @@
         {
           "target": "a:33:45",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 33:45 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 33:45 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         },
         {
           "target": "a:48:8",
@@ -35766,9 +35794,10 @@
         {
           "target": "a:54:51",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 54:51 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 54:51 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -37458,9 +37487,10 @@
         {
           "target": "a:63:8",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 63:8 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 63:8 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -37522,9 +37552,10 @@
         {
           "target": "a:63:8",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 63:8 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 63:8 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -37579,9 +37610,10 @@
         {
           "target": "a:63:8",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 63:8 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 63:8 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -37694,9 +37726,10 @@
         {
           "target": "a:63:8",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 63:8 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 63:8 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -38698,9 +38731,10 @@
         {
           "target": "a:96:1",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 96:1 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 96:1 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -38961,9 +38995,10 @@
         {
           "target": "a:75:19",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 75:19 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 75:19 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -39019,9 +39054,10 @@
         {
           "target": "a:75:1",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 75:1 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 75:1 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:75:16",
@@ -39040,9 +39076,10 @@
         {
           "target": "a:75:19",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 75:19 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 75:19 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -39720,9 +39757,10 @@
         {
           "target": "a:87:1",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 87:1 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 87:1 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -40623,9 +40661,10 @@
         {
           "target": "a:96:1",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 96:1 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 96:1 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:96:2",
@@ -40633,13 +40672,6 @@
           "noteTr": "Otomatik Arapça eşleşme, İngilizce bâb (chapter) başlığındaki açık Kur'an atfıyla (96:2) doğrulandığı için çapraz doğrulandı.",
           "noteEn": "Automated Arabic match promoted to cross-verified because the English chapter (bab) heading explicitly cites 96:2.",
           "verificationStatus": "cross_verified"
-        },
-        {
-          "target": "a:96:3",
-          "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
         }
       ],
       "related": [],
@@ -40696,16 +40728,18 @@
         {
           "target": "a:96:1",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 96:1 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 96:1 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:96:2",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 96:2 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 96:2 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:96:3",
@@ -40713,13 +40747,6 @@
           "noteTr": "Otomatik Arapça eşleşme, İngilizce bâb (chapter) başlığındaki açık Kur'an atfıyla (96:3) doğrulandığı için çapraz doğrulandı.",
           "noteEn": "Automated Arabic match promoted to cross-verified because the English chapter (bab) heading explicitly cites 96:3.",
           "verificationStatus": "cross_verified"
-        },
-        {
-          "target": "a:96:4",
-          "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
         }
       ],
       "related": [],
@@ -41064,9 +41091,10 @@
         {
           "target": "a:99:8",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 99:8 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 99:8 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],
@@ -41653,9 +41681,10 @@
         {
           "target": "a:34:46",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça eşleşme, bâb bağlamındaki sureden farklı bir sureden 34:46 ayetini doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu.",
+          "noteEn": "Cross-surah citation provenance (cross_surah_citation): automated Arabic match legitimately quotes 34:46 from another surah while inside this chapter (bab) context; retained as an intentional cross-surah citation.",
+          "verificationStatus": "machine_linked",
+          "provenance": "cross_surah_citation"
         }
       ],
       "related": [],
@@ -41819,16 +41848,18 @@
         {
           "target": "a:112:3",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 112:3 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 112:3 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         },
         {
           "target": "a:112:4",
           "kind": "explains",
-          "noteTr": "Arapça metindeki Kur'an iktibasının normalize edilmiş ayet metniyle otomatik eşleşmesi.",
-          "noteEn": "Automated match of a Qur'anic quotation in the Arabic text against normalized verse text.",
-          "verificationStatus": "machine_linked"
+          "noteTr": "Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, bâb bağlamıyla aynı sureden 112:4 ayetini iktibas ediyor; bâb başlığı ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu.",
+          "noteEn": "Same-surah context provenance (same_surah_context): automated Arabic match quotes 112:4 from the same surah as the chapter (bab) context; retained as valid within-surah context rather than a conflict.",
+          "verificationStatus": "machine_linked",
+          "provenance": "same_surah_context"
         }
       ],
       "related": [],

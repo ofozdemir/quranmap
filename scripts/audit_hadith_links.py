@@ -326,14 +326,33 @@ def audit_short_generic(
     }
 
 
+RESOLVED_CITATION_PROVENANCE = ("cross_surah_citation", "same_surah_context")
+
+
+def link_provenance(link: dict) -> str:
+    provenance = str(link.get("provenance", "")).strip()
+    if provenance:
+        return provenance
+    notes = f"{link.get('noteEn', '')} {link.get('noteTr', '')}"
+    for marker in RESOLVED_CITATION_PROVENANCE:
+        if marker in notes:
+            return marker
+    return ""
+
+
 def audit_duplicates_and_conflicts(
     hadiths: list[dict],
     headings: dict[str, dict],
     matcher: ing.VerseMatcher,
     base_nodes: dict[str, dict],
 ) -> dict:
-    rule_groups: dict[tuple, dict] = {}
+    # Duplicate detection is per canonical edge identity
+    # (hadithId, ayahId, kind), so legitimate reuse of the same Qur'anic
+    # quotation across distinct narrations is not flagged as a duplicate.
+    edge_occurrences: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
     chapter_conflicts: list[dict] = []
+    provenance_counts: Counter[str] = Counter()
+    resolved_provenance_counts: Counter[str] = Counter()
     for hadith in hadiths:
         links = [l for l in hadith.get("links", []) if l.get("kind") in AYAH_KINDS]
         heading = headings.get(str(hadith.get("hadithNo"))) if int(hadith.get("bookNo", 0)) == 65 else None
@@ -346,6 +365,9 @@ def audit_duplicates_and_conflicts(
                 base_nodes,
             )
         for link in links:
+            provenance = link_provenance(link)
+            if provenance:
+                provenance_counts[provenance] += 1
             if link.get("verificationStatus") != "machine_linked":
                 continue
             target = str(link.get("target", ""))
@@ -358,7 +380,7 @@ def audit_duplicates_and_conflicts(
                 key,
                 matcher,
             )
-            # Use the strongest/primary rule span for duplicate grouping.
+            # Use the strongest/primary rule span for duplicate/conflict diagnostics.
             primary = None
             if details:
                 quote_details = [d for d in details if d["source"] == "quote"]
@@ -366,24 +388,21 @@ def audit_duplicates_and_conflicts(
                     primary = min(quote_details, key=lambda d: (d["tokenCount"], d["matchKind"], d["spanText"]))
                 else:
                     primary = min(details, key=lambda d: (d["tokenCount"], d["matchKind"], d["spanText"]))
-            if primary:
-                group_key = (
-                    target,
-                    primary["source"],
-                    primary["matchKind"],
-                    primary["spanText"],
-                )
-                group = rule_groups.setdefault(group_key, {
-                    "target": target,
-                    "ruleSource": primary["source"],
-                    "matchKind": primary["matchKind"],
-                    "matchedArabicSpan": primary["spanText"],
-                    "matchedTokens": primary["tokenCount"],
-                    "hadiths": [],
-                })
-                if hadith.get("hadithNo") not in group["hadiths"]:
-                    group["hadiths"].append(hadith.get("hadithNo"))
+            edge_occurrences[(str(hadith.get("id", "")), target, str(link.get("kind", "")))].append({
+                "hadithNo": hadith.get("hadithNo"),
+                "bookNo": hadith.get("bookNo"),
+                "target": target,
+                "kind": link.get("kind"),
+                "verificationStatus": link.get("verificationStatus"),
+                "ruleSource": primary["source"] if primary else "unknown",
+                "matchKind": primary["matchKind"] if primary else "unknown",
+                "matchedArabicSpan": primary["spanText"] if primary else "",
+                "matchedTokens": primary["tokenCount"] if primary else 0,
+            })
             if ctx and ctx["targets"] and key not in ctx["targets"]:
+                if provenance in RESOLVED_CITATION_PROVENANCE:
+                    resolved_provenance_counts[provenance] += 1
+                    continue
                 chapter_conflicts.append({
                     "hadithNo": hadith.get("hadithNo"),
                     "target": target,
@@ -399,17 +418,29 @@ def audit_duplicates_and_conflicts(
                     "babHeadingEn": str(heading.get("en", "")) if heading else "",
                 })
     duplicate_groups = []
-    for group in rule_groups.values():
-        if len(group["hadiths"]) > 1:
-            group["hadiths"].sort()
-            duplicate_groups.append(group)
-    duplicate_groups.sort(
-        key=lambda g: (-len(g["hadiths"]), g["target"], g["ruleSource"], g["matchedArabicSpan"])
-    )
+    for (hadith_id, target, kind), occurrences in edge_occurrences.items():
+        if len(occurrences) > 1:
+            statuses = sorted({str(o.get("verificationStatus", "")) for o in occurrences})
+            duplicate_groups.append({
+                "hadithId": hadith_id,
+                "hadithNo": occurrences[0].get("hadithNo"),
+                "bookNo": occurrences[0].get("bookNo"),
+                "target": target,
+                "kind": kind,
+                "count": len(occurrences),
+                "verificationStatuses": statuses,
+                "ruleSource": occurrences[0].get("ruleSource"),
+                "matchKind": occurrences[0].get("matchKind"),
+                "matchedArabicSpan": occurrences[0].get("matchedArabicSpan"),
+                "matchedTokens": occurrences[0].get("matchedTokens"),
+            })
+    duplicate_groups.sort(key=lambda g: (g["bookNo"] or 0, g["hadithNo"] or 0, g["target"], g["kind"]))
     chapter_conflicts.sort(key=lambda e: (e["hadithNo"], e["target"]))
     return {
         "duplicateRuleGroups": duplicate_groups,
         "chapterContextConflicts": chapter_conflicts,
+        "provenanceCounts": dict(sorted(provenance_counts.items())),
+        "resolvedProvenanceCounts": dict(sorted(resolved_provenance_counts.items())),
     }
 
 

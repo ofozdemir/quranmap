@@ -1735,6 +1735,37 @@ def _link_sort_key(link: dict) -> tuple[int, int]:
     return (999, 999)
 
 
+LINK_STATUS_RANK = {
+    "curated": 3,
+    "cross_verified": 2,
+    "machine_linked": 1,
+}
+
+
+def canonicalize_ayah_links(links: list[dict]) -> list[dict]:
+    """
+    Collapse identical (hadithId, ayahId, kind) edges to one canonical edge.
+
+    The hadith id is fixed for a call, so (target, kind) identifies an edge.
+    When duplicates disagree on verificationStatus, the highest-ranked status
+    wins (curated > cross_verified > machine_linked).
+    """
+    canonical: dict[tuple[str, str], dict] = {}
+    for link in links:
+        target = str(link.get("target", ""))
+        kind = str(link.get("kind", ""))
+        key = (target, kind)
+        existing = canonical.get(key)
+        if existing is None:
+            canonical[key] = dict(link)
+            continue
+        new_rank = LINK_STATUS_RANK.get(str(link.get("verificationStatus", "")), 0)
+        old_rank = LINK_STATUS_RANK.get(str(existing.get("verificationStatus", "")), 0)
+        if new_rank > old_rank:
+            canonical[key] = dict(link)
+    return sorted(canonical.values(), key=lambda l: (_link_sort_key(l), str(l.get("kind", ""))))
+
+
 def refine_automated_links(
     hadith: dict,
     links: list[dict],
@@ -1753,12 +1784,25 @@ def refine_automated_links(
     3. For Book 65 (Tafsir), recover missed links solely from an unambiguous
        chapter-heading (bab) verse context, always as cross_verified.
 
+    Phase 21 cleanup for Book 65 chapter-context conflicts:
+    4. Collapse identical (hadithId, ayahId, kind) edges to a single canonical
+       edge, keeping the highest verificationStatus (cross_verified wins).
+    5. Resolve remaining machine_linked bab-context conflicts: prune short
+       (< SAFE_MIN_QUOTE_TOKENS) weak quotation mismatches, keep valid
+       cross-surah citations with a cross_surah_citation provenance note, and
+       keep valid same-surah context citations with a same_surah_context note.
+
     Curated seed records never pass through this function.
     """
-    result = [dict(link) for link in links]
+    deduplicated_before = len(links)
+    result = canonicalize_ayah_links([dict(link) for link in links])
+    deduplicated = deduplicated_before - len(result)
     upgrades: list[dict] = []
     pruned: list[dict] = []
     recovered: list[dict] = []
+    cross_surah_citations: list[dict] = []
+    same_surah_contexts: list[dict] = []
+    conflict_pruned: list[dict] = []
 
     arabic = str(hadith.get("arabicText", ""))
     turkish = str(hadith.get("turkishText", ""))
@@ -1900,10 +1944,72 @@ def refine_automated_links(
                 recovered.append({"target": target, "context": heading_ctx})
             result.sort(key=_link_sort_key)
 
+    # ── 4. Resolve remaining Book 65 chapter-context conflicts ─────────────
+    if heading_ctx and heading_ctx["targets"] and int(hadith.get("bookNo", 0)) == 65:
+        ctx_targets = set(heading_ctx["targets"])
+        ctx_surahs = {int(key.split(":")[0]) for key in ctx_targets}
+        resolved: list[dict] = []
+        for link in result:
+            target = str(link.get("target", ""))
+            if link.get("verificationStatus") != "machine_linked" or not target.startswith("a:"):
+                resolved.append(link)
+                continue
+            key = target[2:]
+            if key in ctx_targets:
+                resolved.append(link)
+                continue
+            details = machine_link_match_info(arabic, chapter_heading, key, matcher)
+            min_tokens = min((d["tokenCount"] for d in details), default=0)
+            if not details or min_tokens < SAFE_MIN_QUOTE_TOKENS:
+                conflict_pruned.append({
+                    "target": target,
+                    "reason": "short_weak_chapter_context_conflict",
+                    "matchedTokens": min_tokens,
+                    "matches": details,
+                })
+                continue
+            target_surah = int(key.split(":")[0])
+            if target_surah not in ctx_surahs:
+                link["provenance"] = "cross_surah_citation"
+                link["noteTr"] = (
+                    f"Kur'anlar arası atıf kaynağı (cross_surah_citation): otomatik Arapça "
+                    f"eşleşme, bâb bağlamındaki sureden farklı bir sureden {key} ayetini "
+                    f"doğrudan iktibas ettiği için kasıtlı çapraz sure atfı olarak korundu."
+                )
+                link["noteEn"] = (
+                    f"Cross-surah citation provenance (cross_surah_citation): automated "
+                    f"Arabic match legitimately quotes {key} from another surah while inside "
+                    f"this chapter (bab) context; retained as an intentional cross-surah citation."
+                )
+                cross_surah_citations.append({"target": target, "targetSurah": target_surah})
+            else:
+                link["provenance"] = "same_surah_context"
+                link["noteTr"] = (
+                    f"Aynı sure bağlamı kaynağı (same_surah_context): otomatik Arapça eşleşme, "
+                    f"bâb bağlamıyla aynı sureden {key} ayetini iktibas ediyor; bâb başlığı "
+                    f"ayetiyle çelişki değil, geçerli sure içi bağlam olarak korundu."
+                )
+                link["noteEn"] = (
+                    f"Same-surah context provenance (same_surah_context): automated Arabic "
+                    f"match quotes {key} from the same surah as the chapter (bab) context; "
+                    f"retained as valid within-surah context rather than a conflict."
+                )
+                same_surah_contexts.append({"target": target, "targetSurah": target_surah})
+            resolved.append(link)
+        result = resolved
+
+    # ── 5. Final canonical edge pass (Phase 21 dedupe) ─────────────────────
+    deduplicated += len(result) - len(canonicalize_ayah_links(result))
+    result = canonicalize_ayah_links(result)
+
     return result, {
         "upgrades": upgrades,
         "pruned": pruned,
         "recovered": recovered,
+        "deduplicated": deduplicated,
+        "crossSurahCitations": cross_surah_citations,
+        "sameSurahContexts": same_surah_contexts,
+        "conflictPruned": conflict_pruned,
     }
 
 
@@ -2400,6 +2506,10 @@ def ingest(args: argparse.Namespace) -> int:
         "upgraded_links": 0,
         "pruned_links": 0,
         "recovered_links": 0,
+        "deduplicated_links": 0,
+        "conflict_pruned_links": 0,
+        "cross_surah_citations": 0,
+        "same_surah_contexts": 0,
         "links": 0,
         "hadiths_with_links": 0,
         "person_links": 0,
@@ -2495,6 +2605,10 @@ def ingest(args: argparse.Namespace) -> int:
             stats["upgraded_links"] += len(refinement["upgrades"])
             stats["pruned_links"] += len(refinement["pruned"])
             stats["recovered_links"] += len(refinement["recovered"])
+            stats["deduplicated_links"] += int(refinement["deduplicated"])
+            stats["conflict_pruned_links"] += len(refinement["conflictPruned"])
+            stats["cross_surah_citations"] += len(refinement["crossSurahCitations"])
+            stats["same_surah_contexts"] += len(refinement["sameSurahContexts"])
             if book_no == 60:
                 related = link_book60_person_mentions(
                     arabic, raw_turkish, raw_english, person_order, base_nodes
@@ -2749,6 +2863,12 @@ def ingest(args: argparse.Namespace) -> int:
     print(
         f"  Phase 18 link audit refinement: upgraded={stats['upgraded_links']}, "
         f"pruned={stats['pruned_links']}, recovered={stats['recovered_links']}"
+    )
+    print(
+        f"  Phase 21 audit flag cleanup: deduplicated={stats['deduplicated_links']}, "
+        f"conflict_pruned={stats['conflict_pruned_links']}, "
+        f"cross_surah_citation={stats['cross_surah_citations']}, "
+        f"same_surah_context={stats['same_surah_contexts']}"
     )
     print(f"  Book 60 person related_concept links: {stats['person_links']}")
     print(f"  Book 80/97 concept related_concept links: {stats['concept_links']}")
