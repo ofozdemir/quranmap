@@ -26,7 +26,7 @@ import type {
   RevelationFilter,
   VersesMap,
 } from "@/types/firmament";
-import { findShortestPath } from "@/lib/graphUtils";
+import { attachSupplementaryHadiths, findShortestPath } from "@/lib/graphUtils";
 import {
   loadHadithMeta,
   loadHadithSearchIndex,
@@ -291,7 +291,16 @@ export default function QuranFirmamentApp() {
         }
       );
       if (result) {
-        setPathSteps(result);
+        // Resolve the Quran-only backbone first, then attach directly linked
+        // hadiths to path ayahs as supplementary bayan / tatbik context.
+        const enriched = attachSupplementaryHadiths(
+          result,
+          nodesById,
+          adjacency,
+          activeLayers,
+          { authenticityFilter, visibleTypes }
+        );
+        setPathSteps(enriched);
         setPathNotFound(false);
         handleSelectNode(end);
       } else {

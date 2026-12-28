@@ -151,9 +151,23 @@ export interface VerseEntry {
 
 export type VersesMap = Record<string, VerseEntry>;
 
+/**
+ * A hadith attached to an ayah on the primary Quranic path as supplementary
+ * context (bayan / tatbik). It is never a step of the main path itself.
+ */
+export interface SupplementaryHadith {
+  node: GraphNode;
+  edge: GraphEdge;
+}
+
 export interface PathStep {
   node: GraphNode;
   viaEdge?: GraphEdge;
+  /**
+   * Populated only on ayah nodes of the main path: directly linked hadiths
+   * (via `explains` / `confirms`) shown as nested practical-application cards.
+   */
+  supplementaryHadiths?: SupplementaryHadith[];
 }
 
 /* ───────────────────────── Phase 9: Hadith provenance layer ───────────────────────── */

@@ -237,8 +237,7 @@ export default function ConnectPanel({
         {pathSteps && pathSteps.length > 0 && (
           <div className="space-y-2 rounded-xl border border-cyan-300/25 bg-cyan-950/20 p-3">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-              {pathSteps.length - 1} {t.pathFoundSteps}{" "}
-              {locale === "tr" ? "Bağlantı Zinciri" : "Connection Chain"}
+              {pathSteps.length - 1} {t.pathFoundSteps} {t.quranicBackbone}
             </div>
             <div className="space-y-1.5">
               {pathSteps.map((step, i) => (
@@ -282,6 +281,45 @@ export default function ConnectPanel({
                       {locale === "tr" ? step.node.nameTr : step.node.nameEn}
                     </span>
                   </button>
+                  {step.node.type === "ayah" &&
+                    step.supplementaryHadiths &&
+                    step.supplementaryHadiths.length > 0 && (
+                      <div className="ml-3 space-y-1 border-l border-emerald-300/25 pl-2">
+                        {step.supplementaryHadiths.map((sup) => {
+                          const hadithLabel =
+                            sup.node.hadithRef?.reference ??
+                            (locale === "tr" ? sup.node.nameTr : sup.node.nameEn);
+                          const relationLabel = sup.edge.kind
+                            ? t.edgeKinds[sup.edge.kind]
+                            : "";
+                          return (
+                            <button
+                              key={sup.node.id}
+                              type="button"
+                              onClick={() => onSelectNode(sup.node.id)}
+                              title={t.supplementaryApplicationHint}
+                              className="flex w-full items-start gap-1.5 rounded-lg border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-left text-[10px] leading-snug text-emerald-100/90 transition hover:border-emerald-300/45 hover:bg-emerald-400/15"
+                            >
+                              <span className="mt-[1px] shrink-0 text-emerald-300/80">
+                                ↳
+                              </span>
+                              <span className="min-w-0">
+                                <span className="font-medium text-emerald-200">
+                                  {t.practicalApplication}:{" "}
+                                </span>
+                                <span>{hadithLabel}</span>
+                                {relationLabel && (
+                                  <span className="text-emerald-300/70">
+                                    {" "}
+                                    · {relationLabel}
+                                  </span>
+                                )}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                 </div>
               ))}
             </div>

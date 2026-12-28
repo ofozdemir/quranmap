@@ -191,15 +191,28 @@ export default function FirmamentCanvas({
   };
 
   // Precompute filter mask + neighbor highlight + path sets
-  const { visibleMask, neighborIds, pathNodeIds, revealNarratorIds } = useMemo(() => {
+  const {
+    visibleMask,
+    neighborIds,
+    pathNodeIds,
+    supplementaryNodeIds,
+    revealNarratorIds,
+  } = useMemo(() => {
     const mask = new Uint8Array(nodes.length);
     const nSet = new Set<string>();
     const pSet = new Set<string>();
+    const suppSet = new Set<string>();
     const hadithLayerOn = activeLayers.has("hadith");
     const chainById = new Map(chains.map((c) => [c.id, c]));
 
     if (pathSteps) {
-      for (const s of pathSteps) pSet.add(s.node.id);
+      for (const s of pathSteps) {
+        pSet.add(s.node.id);
+        // Supplementary hadiths are attached to path ayahs, never path steps.
+        for (const sup of s.supplementaryHadiths ?? []) {
+          suppSet.add(sup.node.id);
+        }
+      }
     }
 
     if (selectedNodeId) {
@@ -259,6 +272,7 @@ export default function FirmamentCanvas({
       const isExplicit =
         n.id === selectedNodeId ||
         pSet.has(n.id) ||
+        suppSet.has(n.id) ||
         Boolean(highlightedNodeIds?.has(n.id));
       const isNeighbor = nSet.has(n.id);
       let ok = baseOk || isExplicit || isNeighbor;
@@ -278,6 +292,7 @@ export default function FirmamentCanvas({
       visibleMask: mask,
       neighborIds: nSet,
       pathNodeIds: pSet,
+      supplementaryNodeIds: suppSet,
       revealNarratorIds: revealNarrators,
     };
   }, [
@@ -296,8 +311,20 @@ export default function FirmamentCanvas({
     nodesById,
   ]);
 
-  const filterRef = useRef({ visibleMask, neighborIds, pathNodeIds, revealNarratorIds });
-  filterRef.current = { visibleMask, neighborIds, pathNodeIds, revealNarratorIds };
+  const filterRef = useRef({
+    visibleMask,
+    neighborIds,
+    pathNodeIds,
+    supplementaryNodeIds,
+    revealNarratorIds,
+  });
+  filterRef.current = {
+    visibleMask,
+    neighborIds,
+    pathNodeIds,
+    supplementaryNodeIds,
+    revealNarratorIds,
+  };
 
   // Camera fly-to target ref
   const cameraAnimRef = useRef<{
@@ -493,6 +520,7 @@ export default function FirmamentCanvas({
         visibleMask: mask,
         neighborIds: nSet,
         pathNodeIds: pSet,
+        supplementaryNodeIds: suppSet,
         revealNarratorIds: revealedSet,
       } = filterRef.current;
       const hasHighlightSet = Boolean(hSet && hSet.size > 0);
@@ -504,6 +532,7 @@ export default function FirmamentCanvas({
         const isSel = n.id === selId;
         const isHov = n.id === hovId;
         const isPath = pSet.has(n.id);
+        const isSupplement = Boolean(suppSet && suppSet.has(n.id));
         const isQueryHit = Boolean(hSet && hSet.has(n.id));
         const isNeighbor = nSet.has(n.id);
         const isRevealedNarrator = Boolean(revealedSet && revealedSet.has(n.id));
@@ -518,6 +547,7 @@ export default function FirmamentCanvas({
         else if (n.type === "ayah") baseSize = n.deg > 2 ? 2.8 : 1.7;
 
         if (isSel || isPath) baseSize *= 1.85;
+        else if (isSupplement) baseSize *= 1.25;
         else if (isQueryHit) baseSize *= 1.75;
         else if (isHov || isNeighbor) baseSize *= 1.45;
         else if (isRevealedNarrator) baseSize *= 1.3;
@@ -526,7 +556,7 @@ export default function FirmamentCanvas({
 
         if (!vis) {
           alphas[i] = 0.0;
-        } else if (isSel || isPath || isHov || isQueryHit) {
+        } else if (isSel || isPath || isHov || isQueryHit || isSupplement) {
           alphas[i] = 1.0;
         } else if (hasFocus) {
           alphas[i] = isNeighbor || isRevealedNarrator ? 0.96 : 0.12;
@@ -568,6 +598,7 @@ export default function FirmamentCanvas({
         layoutMode: lMode,
         nodesById: nMap,
         showIsnadChains: showIsnad,
+        authenticityFilter: authFilter,
       } = propsRef.current;
 
       const addArc = (
@@ -717,6 +748,43 @@ export default function FirmamentCanvas({
             const edgeLayer = edge?.l || "narrative";
             addArc(a, b, "#ffffff", 0.92, 0.22);
             addArc(a, b, LAYER_COLORS[edgeLayer], 0.85, 0.22);
+          }
+        }
+      }
+
+      // Subtle secondary arcs from path ayahs to their attached supplementary
+      // hadiths (bayan / tatbik). These never replace the Quranic backbone.
+      if (pSteps && layers.has("hadith")) {
+        for (const step of pSteps) {
+          const attached = step.supplementaryHadiths;
+          if (!attached || attached.length === 0) continue;
+          const ayahNode = nMap.get(step.node.id) ?? step.node;
+          for (const sup of attached) {
+            if (
+              authFilter !== "all" &&
+              sup.node.hadithRef?.authenticity !== authFilter
+            ) {
+              continue;
+            }
+            if (sup.edge.kind !== "explains" && sup.edge.kind !== "confirms") {
+              continue;
+            }
+            const hadithNode = nMap.get(sup.node.id) ?? sup.node;
+            const hIdx = nodeIndexMap.get(hadithNode.id);
+            if (hIdx === undefined || filterRef.current.visibleMask[hIdx] === 0) {
+              continue;
+            }
+            const style = EDGE_KIND_STYLES[sup.edge.kind];
+            addArc(
+              ayahNode,
+              hadithNode,
+              style.color,
+              0.4,
+              style.arcLift + 0.04,
+              style.dashed,
+              style.dashSize,
+              style.gapSize
+            );
           }
         }
       }

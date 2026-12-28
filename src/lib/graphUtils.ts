@@ -7,6 +7,7 @@ import type {
   NodeType,
   PathStep,
   ProvenanceLayer,
+  SupplementaryHadith,
   VersesMap,
 } from "@/types/firmament";
 import { parseHadithReference } from "./hadith";
@@ -236,16 +237,101 @@ export interface PathOptions {
   activeLayers?: Set<ProvenanceLayer>;
 }
 
+export interface SupplementaryPathOptions {
+  authenticityFilter?: AuthenticityFilter;
+  visibleTypes?: Set<NodeType>;
+  /** Maximum hadiths attached per ayah (default: 2). */
+  maxPerAyah?: number;
+}
+
+/**
+ * Attach directly linked hadiths to ayah nodes on a resolved Quranic path.
+ *
+ * The main path is never rewritten: each ayah keeps its place in the Quranic
+ * backbone and receives up to `maxPerAyah` (1–2) supplementary hadiths via
+ * `explains` / `confirms` edges. These are bayan / tatbik (commentary and
+ * lived application) rendered as nested cards and secondary 3D arcs.
+ */
+export function attachSupplementaryHadiths(
+  steps: PathStep[],
+  nodesById: Map<string, GraphNode>,
+  adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>,
+  activeLayers: Set<ProvenanceLayer>,
+  options: SupplementaryPathOptions = {}
+): PathStep[] {
+  const layers = activeLayers;
+  const authFilter = options.authenticityFilter ?? "all";
+  const visibleTypes = options.visibleTypes;
+  const maxPerAyah = options.maxPerAyah ?? 2;
+  const hadithVisible =
+    layers.has("hadith") && (!visibleTypes || visibleTypes.has("hadith"));
+
+  if (!hadithVisible) {
+    return steps.map((step) => ({ ...step, supplementaryHadiths: undefined }));
+  }
+
+  const pathNodeIds = new Set(steps.map((step) => step.node.id));
+
+  return steps.map((step) => {
+    if (step.node.type !== "ayah") return { ...step };
+
+    const candidates: SupplementaryHadith[] = [];
+    const seenHadiths = new Set<string>();
+
+    for (const { neighbor, edge } of adjacency.get(step.node.id) || []) {
+      if (edge.kind !== "explains" && edge.kind !== "confirms") continue;
+      if (!layers.has(edge.l)) continue;
+      if (seenHadiths.has(neighbor)) continue;
+      const hadithNode = nodesById.get(neighbor);
+      if (!hadithNode || hadithNode.type !== "hadith") continue;
+      // Never duplicate a hadith that is itself an explicit path endpoint.
+      if (pathNodeIds.has(hadithNode.id)) continue;
+      if (
+        authFilter !== "all" &&
+        hadithNode.hadithRef?.authenticity !== authFilter
+      ) {
+        continue;
+      }
+      seenHadiths.add(hadithNode.id);
+      candidates.push({ node: hadithNode, edge });
+    }
+
+    if (candidates.length === 0) return { ...step };
+
+    // Prefer explanatory (`explains`) hadiths over corroborating (`confirms`)
+    // ones, then tighter edge weights, then richer provenance nodes.
+    candidates.sort((a, b) => {
+      const pa = a.edge.kind === "explains" ? 0 : 1;
+      const pb = b.edge.kind === "explains" ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      const wa = a.edge.w ?? 1;
+      const wb = b.edge.w ?? 1;
+      if (wa !== wb) return wa - wb;
+      if (a.node.deg !== b.node.deg) return b.node.deg - a.node.deg;
+      return a.node.id.localeCompare(b.node.id);
+    });
+
+    return {
+      ...step,
+      supplementaryHadiths: candidates.slice(0, maxPerAyah),
+    };
+  });
+}
+
 /**
  * Weighted shortest path (Dijkstra) over active provenance layers.
  *
- * Hadith provenance:
- *  - `explains`, `confirms` and `related_concept` edges may be traversed in both
- *    directions (a verse can therefore reach the hadith that explains it) at a
- *    reduced cost, so a grounded hadith route is preferred over a plain
- *    concept-to-concept shortcut when both exist.
- *  - `transmitted_to` edges are traversed only when `allowTransmission` is on
- *    (the Show Isnad Chains toggle) or either endpoint is a narrator.
+ * Quran-first epistemology:
+ *  - The primary path is computed strictly across the Quranic graph (`ayah`,
+ *    `surah`, `concept`, `root`, `person`, `nation`, `place`, `story`).
+ *    `hadith` and `narrator` nodes are excluded as bridge nodes, so no hadith
+ *    can ever replace or shortcut a Quranic verse.
+ *  - `hadith ↔ concept` (`related_concept`) edges are never traversed: hadiths
+ *    are supplementary bayan / tatbik, not conceptual shortcuts.
+ *  - Only when the user explicitly selects a `hadith` or `narrator` as the
+ *    Start or End point may the search traverse `explains` / `confirms` (and
+ *    `transmitted_to` when `allowTransmission` / Show Isnad Chains is on) to
+ *    reach the Quranic graph.
  *  - Hadith nodes are filtered by the authenticity setting; narrator traversal
  *    additionally requires the narrator type to be enabled.
  */
@@ -265,25 +351,36 @@ export function findShortestPath(
   const startNode = nodesById.get(startId)!;
   const endNode = nodesById.get(endId)!;
   const layers = options.activeLayers ?? activeLayers;
-  const endpointIsNarrator =
+  const isHadithOrNarrator = (node: GraphNode) =>
+    node.type === "hadith" || node.type === "narrator";
+  const explicitEndpoint = isHadithOrNarrator(startNode) || isHadithOrNarrator(endNode);
+  const endpointHasNarrator =
     startNode.type === "narrator" || endNode.type === "narrator";
-  const allowTransmission = Boolean(options.allowTransmission) || endpointIsNarrator;
+  const allowTransmission = Boolean(options.allowTransmission);
   const authFilter = options.authenticityFilter ?? "all";
   const visibleTypes = options.visibleTypes;
 
   const isNodeAllowed = (node: GraphNode, isEndpoint: boolean): boolean => {
     if (isEndpoint) return true;
+
+    // Strict Quran-only backbone: hadiths and narrators never form the
+    // primary bridge unless an endpoint was explicitly chosen from them.
+    if (!explicitEndpoint && isHadithOrNarrator(node)) return false;
+
     if (node.type === "hadith") {
       if (!layers.has("hadith")) return false;
       if (visibleTypes && !visibleTypes.has("hadith")) return false;
       if (authFilter !== "all" && node.hadithRef?.authenticity !== authFilter) {
         return false;
       }
+      // Only a narrator endpoint needs an intermediate hadith: it is reached
+      // through the isnad chain, which requires Show Isnad Chains. An explicit
+      // hadith endpoint already connects to the Quran directly via
+      // `explains` / `confirms`; other hadiths must not form a bridge.
+      if (!(endpointHasNarrator && allowTransmission)) return false;
     } else if (node.type === "narrator") {
       if (!layers.has("hadith") || !allowTransmission) return false;
-      // Explicit narrator endpoints override the narrator type toggle so that
-      // choosing two narrators in Connect still follows their isnad links.
-      if (visibleTypes && !visibleTypes.has("narrator") && !endpointIsNarrator) {
+      if (visibleTypes && !visibleTypes.has("narrator") && !explicitEndpoint) {
         return false;
       }
     }
@@ -322,6 +419,8 @@ export function findShortestPath(
     for (const { neighbor, edge } of neighbors) {
       if (!layers.has(edge.l) || visited.has(neighbor)) continue;
       if (edge.kind === "transmitted_to" && !allowTransmission) continue;
+      // Hadith ↔ concept links are commentary, never pathfinding shortcuts.
+      if (edge.kind === "related_concept") continue;
       const dstNode = nodesById.get(neighbor);
       if (!dstNode || !isNodeAllowed(dstNode, neighbor === endId)) continue;
 
