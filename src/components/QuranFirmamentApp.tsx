@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  Box,
   Check,
   CircleHelp,
   Compass,
@@ -12,6 +13,7 @@ import {
   Globe,
   Layers,
   Library,
+  List,
   RotateCcw,
   Sparkles,
   X,
@@ -79,8 +81,13 @@ import InspectorPanel from "./InspectorPanel";
 import JourneyPlayer from "./JourneyPlayer";
 import NodeMarker from "./NodeMarker";
 import GuideModal from "./GuideModal";
+import ListView from "./ListView";
 
 const HELP_SEEN_STORAGE_KEY = "quran_firmament_help_seen";
+const VIEW_MODE_STORAGE_KEY = "quran_firmament_view_mode";
+const LOW_POWER_STORAGE_KEY = "quran_firmament_low_power";
+
+type ViewMode = "3d" | "list";
 
 function encodeQueryValue(value: string): string {
   // Keep node ids readable in the address bar (`?node=a:2:255`).
@@ -228,6 +235,11 @@ export default function QuranFirmamentApp() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [helpSeen, setHelpSeen] = useState(true);
 
+  // Phase 31 — lightweight 2D list view + mobile / low-power mode.
+  const [viewMode, setViewMode] = useState<ViewMode>("3d");
+  const [lowPowerMode, setLowPowerMode] = useState(false);
+  const [lowPowerSuggested, setLowPowerSuggested] = useState(false);
+
   // Phase 28 — shareable URL sync + clipboard toast.
   const [urlReady, setUrlReady] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -244,6 +256,85 @@ export default function QuranFirmamentApp() {
     } catch {
       // Storage unavailable (private mode / restricted context): keep the hint off.
     }
+  }, []);
+
+  // Phase 31 — detect coarse pointers, narrow viewports, low core counts and
+  // reduced-motion preferences. Low-power mode is auto-enabled (and always
+  // auto-suggested in the Filter Panel) on constrained devices.
+  useEffect(() => {
+    const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarseQuery = window.matchMedia("(pointer: coarse)");
+
+    const isConstrained = () => {
+      const narrow = window.innerWidth <= 768;
+      const coarse = coarseQuery.matches;
+      const reduced = reduceQuery.matches;
+      const cores =
+        typeof navigator.hardwareConcurrency === "number"
+          ? navigator.hardwareConcurrency
+          : 8;
+      const lowCores = cores > 0 && cores <= 4;
+      return { narrow, coarse, reduced, lowCores };
+    };
+
+    const refreshSuggestion = () => {
+      const flags = isConstrained();
+      setLowPowerSuggested(
+        flags.narrow || flags.coarse || flags.reduced || flags.lowCores
+      );
+    };
+
+    const flags = isConstrained();
+    const suggested =
+      flags.narrow || flags.coarse || flags.reduced || flags.lowCores;
+    setLowPowerSuggested(suggested);
+
+    let savedLowPower: string | null = null;
+    let savedViewMode: string | null = null;
+    try {
+      savedLowPower = window.localStorage.getItem(LOW_POWER_STORAGE_KEY);
+      savedViewMode = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    } catch {
+      // Storage unavailable: fall back to detected defaults.
+    }
+    if (savedLowPower === "1" || savedLowPower === "0") {
+      setLowPowerMode(savedLowPower === "1");
+    } else if (suggested) {
+      setLowPowerMode(true);
+    }
+    if (savedViewMode === "3d" || savedViewMode === "list") {
+      setViewMode(savedViewMode);
+    }
+
+    window.addEventListener("resize", refreshSuggestion);
+    reduceQuery.addEventListener?.("change", refreshSuggestion);
+    coarseQuery.addEventListener?.("change", refreshSuggestion);
+    return () => {
+      window.removeEventListener("resize", refreshSuggestion);
+      reduceQuery.removeEventListener?.("change", refreshSuggestion);
+      coarseQuery.removeEventListener?.("change", refreshSuggestion);
+    };
+  }, []);
+
+  const handleViewModeChange = useCallback((mode: ViewMode) => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage write failures; the toggle still works for this session.
+    }
+  }, []);
+
+  const handleToggleLowPower = useCallback(() => {
+    setLowPowerMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(LOW_POWER_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage write failures; the toggle still works for this session.
+      }
+      return next;
+    });
   }, []);
 
   // Fetch the base graph + compact hadith metadata together, then merge BEFORE
@@ -1191,32 +1282,41 @@ export default function QuranFirmamentApp() {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#040711] text-slate-100 select-none">
-      {/* 3D WebGL Firmament Canvas */}
-      <FirmamentCanvas
-        nodes={graph.nodes}
-        nodesById={nodesById}
-        adjacency={adjacency}
-        chains={chains}
-        locale={locale}
-        visibleTypes={visibleTypes}
-        activeLayers={activeLayers}
-        authenticityFilter={authenticityFilter}
-        showIsnadChains={showIsnadChains}
-        narratorLod={narratorLod}
-        revelationFilter={revelationFilter}
-        surahFilter={surahFilter}
-        bookIsolation={bookIsolation}
-        journey={journeyCanvasState}
-        selectedNodeId={selectedNodeId}
-        highlightedNodeIds={highlightedNodeIds}
-        highlightAsbabNuzul={queryHighlight?.emphasis === "asbab_nuzul"}
-        focusSeq={focusSeq}
-        resetSeq={resetSeq}
-        pathSteps={pathSteps}
-        showLabels={showLabels}
-        onSelectNode={handleSelectNode}
-      />
+    <div
+      className={`relative h-screen w-screen overflow-hidden bg-[#040711] text-slate-100 ${
+        viewMode === "3d" ? "select-none" : "flex flex-col"
+      }`}
+    >
+      {/* 3D WebGL Firmament Canvas — fully unmounted in List / 2D mode so the
+          GPU/CPU animation loop and WebGL context are released. */}
+      {viewMode === "3d" && (
+        <FirmamentCanvas
+          nodes={graph.nodes}
+          nodesById={nodesById}
+          adjacency={adjacency}
+          chains={chains}
+          locale={locale}
+          visibleTypes={visibleTypes}
+          activeLayers={activeLayers}
+          authenticityFilter={authenticityFilter}
+          showIsnadChains={showIsnadChains}
+          narratorLod={narratorLod}
+          revelationFilter={revelationFilter}
+          surahFilter={surahFilter}
+          bookIsolation={bookIsolation}
+          journey={journeyCanvasState}
+          selectedNodeId={selectedNodeId}
+          highlightedNodeIds={highlightedNodeIds}
+          highlightAsbabNuzul={queryHighlight?.emphasis === "asbab_nuzul"}
+          focusSeq={focusSeq}
+          resetSeq={resetSeq}
+          pathSteps={pathSteps}
+          showLabels={showLabels}
+          lowPower={lowPowerMode}
+          onSelectNode={handleSelectNode}
+          onWebGLUnavailable={() => handleViewModeChange("list")}
+        />
+      )}
 
       {/* Phase 28 — copy-link confirmation toast */}
       {toast && (
@@ -1229,7 +1329,13 @@ export default function QuranFirmamentApp() {
       )}
 
       {/* Top Navigation & Omni-Search HUD */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
+      <header
+        className={`pointer-events-none z-30 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 ${
+          viewMode === "list"
+            ? "relative shrink-0 border-b border-white/8 bg-[#040711]/95"
+            : "absolute inset-x-0 top-0"
+        }`}
+      >
         {/* Brand & Stats */}
         <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/12 bg-slate-950/75 px-3.5 py-2 shadow-xl backdrop-blur-xl">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300/30 to-cyan-400/20 text-amber-200 ring-1 ring-amber-300/40">
@@ -1269,6 +1375,42 @@ export default function QuranFirmamentApp() {
 
         {/* Quick Toolbar */}
         <div className="pointer-events-auto order-2 flex flex-wrap items-center gap-1 sm:gap-2 md:order-3">
+          {/* Phase 31 — 3D / List view toggle pill */}
+          <div
+            role="group"
+            aria-label={t.viewModeLabel}
+            className="flex items-center gap-0.5 rounded-xl border border-white/15 bg-slate-950/80 p-0.5 backdrop-blur-xl"
+          >
+            <button
+              type="button"
+              onClick={() => handleViewModeChange("3d")}
+              aria-pressed={viewMode === "3d"}
+              title={t.view3d}
+              className={`flex items-center gap-1 rounded-[10px] px-2 py-1.5 text-[11px] font-semibold transition ${
+                viewMode === "3d"
+                  ? "bg-amber-400/20 text-amber-100 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.35)]"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Box className="h-3.5 w-3.5" />
+              <span>{t.view3d}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange("list")}
+              aria-pressed={viewMode === "list"}
+              title={t.viewList}
+              className={`flex items-center gap-1 rounded-[10px] px-2 py-1.5 text-[11px] font-semibold transition ${
+                viewMode === "list"
+                  ? "bg-cyan-400/20 text-cyan-100 shadow-[inset_0_0_0_1px_rgba(103,232,249,0.35)]"
+                  : "text-slate-300 hover:text-slate-100"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              <span>{t.viewList}</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => {
@@ -1344,6 +1486,27 @@ export default function QuranFirmamentApp() {
         </div>
       </header>
 
+      {/* Phase 31 — Lightweight 2D / List explorer (replaces the WebGL canvas) */}
+      {viewMode === "list" && (
+        <ListView
+          graph={graph}
+          verses={verses}
+          booksIndex={booksIndex}
+          hadithNodes={hadithNodes}
+          bookChunks={bookChunks}
+          bookLoading={bookLoading}
+          bookErrors={bookErrors}
+          onRequestBookChunk={requestHadithBook}
+          locale={locale}
+          revelationFilter={revelationFilter}
+          onRevelationChange={setRevelationFilter}
+          surahFilter={surahFilter}
+          onSurahFilterChange={setSurahFilter}
+          selectedNodeId={selectedNodeId}
+          onSelectNode={handleSelectNode}
+        />
+      )}
+
       {/* Left Floating Drawer (Filters or Connect) */}
       {leftDrawer === "filters" && (
         <aside className="absolute left-3 top-28 z-20 sm:left-4 sm:top-20">
@@ -1380,6 +1543,9 @@ export default function QuranFirmamentApp() {
             onSelectHadith={handleSelectNode}
             showLabels={showLabels}
             onToggleLabels={() => setShowLabels((v) => !v)}
+            lowPowerMode={lowPowerMode}
+            lowPowerSuggested={lowPowerSuggested}
+            onToggleLowPower={handleToggleLowPower}
             onClose={() => setLeftDrawer(null)}
           />
         </aside>

@@ -50,7 +50,11 @@ interface FirmamentCanvasProps {
   resetSeq: number;
   pathSteps: PathStep[] | null;
   showLabels: boolean;
+  /** Phase 31 — mobile / low-power rendering profile (DPR 1, fewer particles/glows, 30 FPS). */
+  lowPower?: boolean;
   onSelectNode: (nodeId: string | null) => void;
+  /** Called when WebGL context creation fails so the app can fall back to List mode. */
+  onWebGLUnavailable?: () => void;
 }
 
 interface FloatingLabel {
@@ -95,6 +99,7 @@ const STAR_VERTEX_SHADER = `
 `;
 
 const STAR_FRAGMENT_SHADER = `
+  uniform float uGlow;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vShape;
@@ -113,7 +118,7 @@ const STAR_FRAGMENT_SHADER = `
       if (d > edge) discard;
       float core = exp(-d * d * 7.0);
       float ring = smoothstep(edge, edge - 0.07, d) - smoothstep(edge * 0.55, edge * 0.45, d);
-      float halo = exp(-d * d * 2.4) * 0.5 * vHighlight;
+      float halo = exp(-d * d * 2.4) * 0.5 * vHighlight * uGlow;
       vec3 finalColor = mix(vColor, vec3(1.0, 0.98, 0.9), core * 0.45 + ring * 0.35 + vHighlight * 0.3);
       gl_FragColor = vec4(finalColor, (0.42 + core * 0.62 + ring * 0.35 + halo) * vAlpha);
       return;
@@ -125,7 +130,7 @@ const STAR_FRAGMENT_SHADER = `
       float outer = smoothstep(0.98, 0.86, d);
       float inner = smoothstep(0.56, 0.68, d);
       float ring = clamp(outer - inner, 0.0, 1.0);
-      float halo = exp(-d * d * 3.0) * (0.22 + 0.4 * vHighlight);
+      float halo = exp(-d * d * 3.0) * (0.22 + 0.4 * vHighlight) * uGlow;
       vec3 finalColor = mix(vColor, vec3(1.0, 1.0, 1.0), ring * 0.35 + vHighlight * 0.3);
       gl_FragColor = vec4(finalColor, (ring * 0.95 + halo) * vAlpha);
       return;
@@ -133,7 +138,7 @@ const STAR_FRAGMENT_SHADER = `
 
     // Shape 0 — hadith & other nodes: minimal soft glowing dot.
     float core = exp(-d * d * 9.5);
-    float halo = exp(-d * 3.1) * (0.55 + 0.45 * vHighlight);
+    float halo = exp(-d * 3.1) * (0.55 + 0.45 * vHighlight) * uGlow;
     float intensity = core + halo;
     vec3 finalColor = mix(vColor, vec3(1.0, 0.99, 0.95), core * 0.72 + vHighlight * 0.25);
     gl_FragColor = vec4(finalColor, intensity * vAlpha);
@@ -162,7 +167,9 @@ export default function FirmamentCanvas({
   resetSeq,
   pathSteps,
   showLabels,
+  lowPower = false,
   onSelectNode,
+  onWebGLUnavailable,
 }: FirmamentCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -192,6 +199,7 @@ export default function FirmamentCanvas({
     showLabels,
     hoveredId,
     onSelectNode,
+    onWebGLUnavailable,
   });
   propsRef.current = {
     nodes,
@@ -214,6 +222,7 @@ export default function FirmamentCanvas({
     showLabels,
     hoveredId,
     onSelectNode,
+    onWebGLUnavailable,
   };
 
   // Precompute filter mask + neighbor highlight + path sets
@@ -423,6 +432,15 @@ export default function FirmamentCanvas({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
+    const isCoarsePointer =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
+    // Phase 31 — cap DPR to 1 in Low-Power Mode to cut fill-rate by up to 4x.
+    const maxPixelRatio = lowPower ? 1 : 2;
+    const renderPixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      maxPixelRatio
+    );
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x040711, 0.0011);
@@ -430,24 +448,41 @@ export default function FirmamentCanvas({
     const camera = new THREE.PerspectiveCamera(52, width / height, 0.5, 2200);
     camera.position.set(0, 140, 300);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !lowPower,
+        alpha: true,
+        powerPreference: lowPower ? "low-power" : "high-performance",
+      });
+    } catch (err) {
+      // WebGL unavailable (very old GPU / disabled hardware acceleration):
+      // fall back to the 2D List explorer instead of crashing the app.
+      console.error("WebGL context could not be created:", err);
+      propsRef.current.onWebGLUnavailable?.();
+      return;
+    }
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(renderPixelRatio);
     renderer.setClearColor(0x040711, 1);
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
+    // Prevent browser scroll/zoom gestures from stealing touch orbit/pinch.
+    renderer.domElement.style.touchAction = "none";
+    renderer.domElement.style.userSelect = "none";
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.065;
-    controls.rotateSpeed = 0.65;
-    controls.zoomSpeed = 0.95;
+    controls.dampingFactor = lowPower ? 0.085 : 0.065;
+    // Slightly more responsive orbit and pinch-zoom for touch screens.
+    controls.rotateSpeed = isCoarsePointer ? 0.95 : 0.65;
+    controls.zoomSpeed = isCoarsePointer ? 1.15 : 0.95;
     controls.panSpeed = 0.85;
     controls.screenSpacePanning = true;
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
     controls.mouseButtons = {
       LEFT: THREE.MOUSE.ROTATE,
       MIDDLE: THREE.MOUSE.DOLLY,
@@ -470,8 +505,8 @@ export default function FirmamentCanvas({
     controls.addEventListener("start", onControlsStart);
     controls.addEventListener("end", onControlsEnd);
 
-    // 1. Ambient deep-space starfield
-    const bgCount = 1300;
+    // 1. Ambient deep-space starfield (reduced in Low-Power Mode)
+    const bgCount = lowPower ? 420 : 1300;
     const bgPos = new Float32Array(bgCount * 3);
     const bgCol = new Float32Array(bgCount * 3);
     for (let i = 0; i < bgCount; i++) {
@@ -493,7 +528,7 @@ export default function FirmamentCanvas({
       size: 1.5,
       vertexColors: true,
       transparent: true,
-      opacity: 0.42,
+      opacity: lowPower ? 0.3 : 0.42,
       depthWrite: false,
     });
     scene.add(new THREE.Points(bgGeo, bgMat));
@@ -578,7 +613,8 @@ export default function FirmamentCanvas({
       fragmentShader: STAR_FRAGMENT_SHADER,
       uniforms: {
         uTime: { value: 0 },
-        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+        uPixelRatio: { value: renderPixelRatio },
+        uGlow: { value: lowPower ? 0.35 : 1.0 },
       },
       transparent: true,
       depthWrite: false,
@@ -885,7 +921,11 @@ export default function FirmamentCanvas({
             style.dashSize,
             style.gapSize
           );
-          if (style.glow && (multiplier >= 0.8 || edge.kind === "asbab_nuzul")) {
+          if (
+            !lowPower &&
+            style.glow &&
+            (multiplier >= 0.8 || edge.kind === "asbab_nuzul")
+          ) {
             addArc(
               a,
               b,
@@ -1248,8 +1288,11 @@ export default function FirmamentCanvas({
           };
 
           // Soft outer halo, mid bloom and crisp core for a luminous arc.
-          addJourneyTube(2.2, 0.08, 20);
-          addJourneyTube(0.9, 0.17, 21);
+          // Low-Power Mode draws only the crisp core to save fill-rate.
+          if (!lowPower) {
+            addJourneyTube(2.2, 0.08, 20);
+            addJourneyTube(0.9, 0.17, 21);
+          }
           addJourneyTube(0.5, 0.9, 22);
         }
 
@@ -1297,9 +1340,11 @@ export default function FirmamentCanvas({
               mesh.renderOrder = 18;
               journeyGroup.add(mesh);
             };
-            addTube(1.6, kind === "confirms" ? 0.05 : 0.13, colorHex);
+            if (!lowPower) {
+              addTube(1.6, kind === "confirms" ? 0.05 : 0.13, colorHex);
+            }
             addTube(0.52, kind === "confirms" ? 0.3 : 0.88, colorHex);
-            if (kind === "asbab_nuzul") {
+            if (!lowPower && kind === "asbab_nuzul") {
               addTube(0.95, 0.2, companionColor ?? "#fb7185");
             }
           };
@@ -1332,14 +1377,16 @@ export default function FirmamentCanvas({
             if (!bestEdge || !bestEdge.kind) continue;
             const style = EDGE_KIND_STYLES[bestEdge.kind];
             // Warm white halo underneath the provenance-colored arc.
-            addArc(
-              activeNode,
-              supNode,
-              "#ffffff",
-              0.22,
-              style.arcLift + 0.07,
-              false
-            );
+            if (!lowPower) {
+              addArc(
+                activeNode,
+                supNode,
+                "#ffffff",
+                0.22,
+                style.arcLift + 0.07,
+                false
+              );
+            }
             drawEdgeArc(activeNode, supNode, bestEdge, 1.0);
             addSupportGlowTube(
               activeNode,
@@ -1370,6 +1417,12 @@ export default function FirmamentCanvas({
     // Pointer interaction (screen-space picking for crisp selection at any distance)
     let pointerDownPos = { x: 0, y: 0 };
     let pointerDownButton = -1;
+    // Track active touch pointers so pinch gestures never fire a stray tap
+    // selection when the fingers lift.
+    const activeTouchIds = new Set<number>();
+    let multiTouchGesture = false;
+    const primaryHitRadius = isCoarsePointer ? 28 : 18;
+    const outerHitRadius = isCoarsePointer ? 18 : 12;
     const projVec = new THREE.Vector3();
 
     const pickNearestStar = (clientX: number, clientY: number): string | null => {
@@ -1418,9 +1471,9 @@ export default function FirmamentCanvas({
       // the outer hadith/narrator bands so those rings can never steal hover or
       // click hits from ayahs, concepts, persons or stories.
       let bestPrimaryId: string | null = null;
-      let bestPrimaryScore = 18 * 18;
+      let bestPrimaryScore = primaryHitRadius * primaryHitRadius;
       let bestOuterId: string | null = null;
-      let bestOuterScore = 12 * 12;
+      let bestOuterScore = outerHitRadius * outerHitRadius;
 
       for (let i = 0; i < count; i++) {
         if (mask[i] === 0) continue;
@@ -1458,7 +1511,7 @@ export default function FirmamentCanvas({
             bestPrimaryScore = weighted;
             bestPrimaryId = node.id;
           }
-        } else if (dSq < 12 * 12) {
+        } else if (dSq < outerHitRadius * outerHitRadius) {
           const outerPenalty =
             node.type === "narrator" ? 1.15 : 1.0;
           const outerScore =
@@ -1504,6 +1557,12 @@ export default function FirmamentCanvas({
       activePointerId = e.pointerId;
       pointerDownButton = e.button;
       pointerDownPos = { x: e.clientX, y: e.clientY };
+      if (e.pointerType === "touch") {
+        activeTouchIds.add(e.pointerId);
+        if (activeTouchIds.size > 1) multiTouchGesture = true;
+      } else {
+        multiTouchGesture = false;
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -1515,6 +1574,8 @@ export default function FirmamentCanvas({
         renderer.domElement.style.cursor = "grabbing";
         return;
       }
+      // Hover picking is mouse-only; touch drags are handled by OrbitControls.
+      if (e.pointerType !== "mouse") return;
       // Guided journey mode suppresses star hover/selection so the outer
       // hadith ring stays calm; orbit, zoom and pan remain available.
       if (propsRef.current.journey) {
@@ -1530,16 +1591,34 @@ export default function FirmamentCanvas({
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === "touch") {
+        activeTouchIds.delete(e.pointerId);
+        if (multiTouchGesture) {
+          // A pinch / two-finger gesture just ended: never treat it as a tap.
+          if (activeTouchIds.size === 0) multiTouchGesture = false;
+          pointerDownButton = -1;
+          return;
+        }
+      }
       const wasLeftClick = e.button === 0 && pointerDownButton === 0;
       pointerDownButton = -1;
       if (!wasLeftClick) return; // Never select stars on right-click pan or middle-click
       if (propsRef.current.journey) return;
 
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 5) return; // Was an orbit drag
+      const tapSlop = e.pointerType === "touch" ? 10 : 5;
+      if (dist > tapSlop) return; // Was an orbit drag
       const hit = pickNearestStar(e.clientX, e.clientY);
       if (hit) {
         propsRef.current.onSelectNode(hit);
+      }
+    };
+
+    const onPointerCancel = (e: PointerEvent) => {
+      pointerDownButton = -1;
+      if (e.pointerType === "touch") {
+        activeTouchIds.delete(e.pointerId);
+        if (activeTouchIds.size === 0) multiTouchGesture = false;
       }
     };
 
@@ -1558,6 +1637,7 @@ export default function FirmamentCanvas({
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("blur", onWindowBlur);
     window.addEventListener("pointerup", onWindowPointerUp);
 
@@ -1575,10 +1655,16 @@ export default function FirmamentCanvas({
     // Animation loop
     let animId = 0;
     let lastLabelTime = 0;
+    let lastFrameStamp = -Infinity;
     const clock = new THREE.Clock();
+    // Low-Power Mode targets ~30 FPS and projects labels at ~10 Hz.
+    const minFrameMs = lowPower ? 1000 / 30 : 0;
+    const labelInterval = lowPower ? 0.1 : 0.05;
 
-    const animate = () => {
+    const animate = (frameStamp = performance.now()) => {
       animId = requestAnimationFrame(animate);
+      if (lowPower && frameStamp - lastFrameStamp < minFrameMs - 1) return;
+      lastFrameStamp = frameStamp;
       const elapsed = clock.getElapsedTime();
       starMat.uniforms.uTime.value = elapsed;
 
@@ -1612,8 +1698,8 @@ export default function FirmamentCanvas({
       controls.update();
       renderer.render(scene, camera);
 
-      // Update projected HTML labels at ~20Hz to keep DOM light
-      if (elapsed - lastLabelTime > 0.05) {
+      // Update projected HTML labels at ~20Hz (10Hz low-power) to keep DOM light
+      if (elapsed - lastLabelTime > labelInterval) {
         lastLabelTime = elapsed;
         const rect = renderer.domElement.getBoundingClientRect();
         const w = rect.width;
@@ -1773,7 +1859,9 @@ export default function FirmamentCanvas({
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
       controls.dispose();
+      clearGroup(ringGroup);
       clearGroup(edgeGroup);
       clearGroup(journeyGroup);
       bgGeo.dispose();
@@ -1781,9 +1869,15 @@ export default function FirmamentCanvas({
       starGeo.dispose();
       starMat.dispose();
       renderer.dispose();
+      // Explicitly release the WebGL context so switching to List / 2D mode
+      // never leaves a GPU context behind.
+      renderer.forceContextLoss();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
       sceneRefs.current = null;
     };
-  }, [nodes]);
+  }, [nodes, lowPower]);
 
   // Refresh attributes & edges on filter, selection, hover, or path updates
   useEffect(() => {
@@ -2069,7 +2163,11 @@ export default function FirmamentCanvas({
       className="relative h-full w-full overflow-hidden bg-[#040711]"
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div ref={containerRef} className="h-full w-full" />
+      <div
+        ref={containerRef}
+        className="h-full w-full touch-none"
+        style={{ touchAction: "none" }}
+      />
 
       {/* Projected 3D Celestial Labels */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">

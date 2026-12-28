@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Layers, Tag, X } from "lucide-react";
+import { Layers, Tag, X, Zap } from "lucide-react";
 import type {
   AuthenticityFilter,
   BookIsolation,
@@ -59,6 +59,9 @@ interface FilterPanelProps {
   onSelectHadith: (id: string) => void;
   showLabels: boolean;
   onToggleLabels: () => void;
+  lowPowerMode: boolean;
+  lowPowerSuggested: boolean;
+  onToggleLowPower: () => void;
   onClose: () => void;
 }
 
@@ -119,6 +122,9 @@ export default function FilterPanel({
   onSelectHadith,
   showLabels,
   onToggleLabels,
+  lowPowerMode,
+  lowPowerSuggested,
+  onToggleLowPower,
   onClose,
 }: FilterPanelProps) {
   const t = TEXTS[locale];
@@ -177,6 +183,46 @@ export default function FilterPanel({
               />
             </span>
           </button>
+        </section>
+
+        {/* Phase 31 — Mobile / Low-Power Mode */}
+        <section className="space-y-1.5 rounded-xl border border-cyan-300/20 bg-cyan-500/[0.05] p-2.5">
+          <button
+            type="button"
+            onClick={onToggleLowPower}
+            aria-pressed={lowPowerMode}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
+              lowPowerMode
+                ? "border-cyan-300/55 bg-cyan-400/15 text-cyan-100"
+                : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+            }`}
+          >
+            <span className="flex items-center gap-2 font-medium">
+              <Zap className="h-3.5 w-3.5" />
+              <span>{t.lowPower}</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              {lowPowerSuggested && (
+                <span className="rounded-full border border-amber-300/35 bg-amber-400/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-200">
+                  {t.lowPowerRecommended}
+                </span>
+              )}
+              <span
+                className={`relative h-4 w-7 shrink-0 rounded-full transition ${
+                  lowPowerMode ? "bg-cyan-400/80" : "bg-slate-700"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${
+                    lowPowerMode ? "left-3.5" : "left-0.5"
+                  }`}
+                />
+              </span>
+            </span>
+          </button>
+          <p className="text-[10px] leading-snug text-slate-400">
+            {t.lowPowerHint}
+          </p>
         </section>
 
         {/* Provenance / Evidence Layers */}
