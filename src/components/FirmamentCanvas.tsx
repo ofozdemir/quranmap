@@ -57,7 +57,7 @@ interface FloatingLabel {
   x: number;
   y: number;
   color: string;
-  emphasis: "selected" | "hover" | "path" | "hub";
+  emphasis: "selected" | "hover" | "path" | "query" | "hub";
 }
 
 const STAR_VERTEX_SHADER = `
@@ -65,23 +65,29 @@ const STAR_VERTEX_SHADER = `
   attribute float aAlpha;
   attribute float aPulse;
   attribute float aShape;
+  attribute float aHighlight;
   attribute vec3 aColor;
   uniform float uTime;
   uniform float uPixelRatio;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vShape;
+  varying float vHighlight;
 
   void main() {
     vColor = aColor;
     vAlpha = aAlpha;
     vShape = aShape;
+    vHighlight = aHighlight;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    float pulse = aPulse > 0.5 ? (1.0 + 0.22 * sin(uTime * 3.4)) : 1.0;
+    float pulse = aPulse > 0.5
+      ? (1.0 + (0.22 + 0.12 * aHighlight) * sin(uTime * (3.4 + aHighlight * 1.5)))
+      : 1.0;
     float dist = max(18.0, -mvPosition.z);
     // Slightly enlarge crafted markers so their geometry reads at a distance.
     float shapeBoost = aShape > 1.5 ? 1.22 : (aShape > 0.5 ? 1.1 : 1.0);
-    gl_PointSize = clamp((aSize * shapeBoost * pulse * uPixelRatio * 240.0) / dist, 2.0, 64.0);
+    float highlightBoost = 1.0 + 0.42 * aHighlight;
+    gl_PointSize = clamp((aSize * shapeBoost * highlightBoost * pulse * uPixelRatio * 240.0) / dist, 2.0, 96.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -90,6 +96,7 @@ const STAR_FRAGMENT_SHADER = `
   varying vec3 vColor;
   varying float vAlpha;
   varying float vShape;
+  varying float vHighlight;
 
   void main() {
     if (vAlpha < 0.01) discard;
@@ -104,8 +111,9 @@ const STAR_FRAGMENT_SHADER = `
       if (d > edge) discard;
       float core = exp(-d * d * 7.0);
       float ring = smoothstep(edge, edge - 0.07, d) - smoothstep(edge * 0.55, edge * 0.45, d);
-      vec3 finalColor = mix(vColor, vec3(1.0, 0.98, 0.9), core * 0.45 + ring * 0.35);
-      gl_FragColor = vec4(finalColor, (0.42 + core * 0.62 + ring * 0.35) * vAlpha);
+      float halo = exp(-d * d * 2.4) * 0.5 * vHighlight;
+      vec3 finalColor = mix(vColor, vec3(1.0, 0.98, 0.9), core * 0.45 + ring * 0.35 + vHighlight * 0.3);
+      gl_FragColor = vec4(finalColor, (0.42 + core * 0.62 + ring * 0.35 + halo) * vAlpha);
       return;
     }
 
@@ -115,17 +123,17 @@ const STAR_FRAGMENT_SHADER = `
       float outer = smoothstep(0.98, 0.86, d);
       float inner = smoothstep(0.56, 0.68, d);
       float ring = clamp(outer - inner, 0.0, 1.0);
-      float halo = exp(-d * d * 3.0) * 0.22;
-      vec3 finalColor = mix(vColor, vec3(1.0, 1.0, 1.0), ring * 0.35);
+      float halo = exp(-d * d * 3.0) * (0.22 + 0.4 * vHighlight);
+      vec3 finalColor = mix(vColor, vec3(1.0, 1.0, 1.0), ring * 0.35 + vHighlight * 0.3);
       gl_FragColor = vec4(finalColor, (ring * 0.95 + halo) * vAlpha);
       return;
     }
 
     // Shape 0 — legacy star: sharp glowing core + soft atmospheric halo.
     float core = exp(-d * d * 9.5);
-    float halo = exp(-d * 3.1) * 0.55;
+    float halo = exp(-d * 3.1) * (0.55 + 0.45 * vHighlight);
     float intensity = core + halo;
-    vec3 finalColor = mix(vColor, vec3(1.0, 0.99, 0.95), core * 0.72);
+    vec3 finalColor = mix(vColor, vec3(1.0, 0.99, 0.95), core * 0.72 + vHighlight * 0.25);
     gl_FragColor = vec4(finalColor, intensity * vAlpha);
   }
 `;
@@ -487,6 +495,7 @@ export default function FirmamentCanvas({
     const targetAlphas = new Float32Array(count);
     const pulses = new Float32Array(count);
     const shapes = new Float32Array(count);
+    const highlights = new Float32Array(count);
 
     const tmpColor = new THREE.Color();
     for (let i = 0; i < count; i++) {
@@ -514,6 +523,7 @@ export default function FirmamentCanvas({
     starGeo.setAttribute("aAlpha", new THREE.BufferAttribute(alphas, 1));
     starGeo.setAttribute("aPulse", new THREE.BufferAttribute(pulses, 1));
     starGeo.setAttribute("aShape", new THREE.BufferAttribute(shapes, 1));
+    starGeo.setAttribute("aHighlight", new THREE.BufferAttribute(highlights, 1));
 
     const starMat = new THREE.ShaderMaterial({
       vertexShader: STAR_VERTEX_SHADER,
@@ -576,7 +586,7 @@ export default function FirmamentCanvas({
 
         if (isSel || isPath) baseSize *= 1.85;
         else if (isSupplement) baseSize *= 1.25;
-        else if (isQueryHit) baseSize *= 1.75;
+        else if (isQueryHit) baseSize *= n.type === "hadith" ? 2.35 : 1.85;
         else if (isHov || isNeighbor) baseSize *= 1.45;
         else if (isRevealedNarrator) baseSize *= 1.3;
 
@@ -623,10 +633,12 @@ export default function FirmamentCanvas({
         }
 
         pulses[i] = isSel || isPath || isQueryHit ? 1.0 : 0.0;
+        highlights[i] = isQueryHit ? 1.0 : 0.0;
       }
 
       starGeo.attributes.aSize.needsUpdate = true;
       starGeo.attributes.aPulse.needsUpdate = true;
+      starGeo.attributes.aHighlight.needsUpdate = true;
     };
 
     const rebuildEdges = () => {
@@ -1157,6 +1169,7 @@ export default function FirmamentCanvas({
           selectedNodeId: selId,
           hoveredId: hovId,
           pathSteps: pSteps,
+          highlightedNodeIds: hSetLabels,
           showLabels: sLabels,
           locale: loc,
         } = propsRef.current;
@@ -1182,9 +1195,10 @@ export default function FirmamentCanvas({
           const sy = (-projVec.y * 0.5 + 0.5) * h;
           if (sx < 40 || sx > w - 40 || sy < 60 || sy > h - 50) return;
 
-          if (emphasis === "hub") {
+          if (emphasis === "hub" || emphasis === "query") {
+            const minDistance = emphasis === "hub" ? 92 : 54;
             for (const u of usedCoords) {
-              if (Math.hypot(u.x - sx, u.y - sy) < 92) return;
+              if (Math.hypot(u.x - sx, u.y - sy) < minDistance) return;
             }
           }
           usedCoords.push({ x: sx, y: sy });
@@ -1211,6 +1225,18 @@ export default function FirmamentCanvas({
             if (step.node.id !== selId && step.node.id !== hovId) {
               tryProject(step.node, "path");
             }
+          }
+        }
+        if (hSetLabels && hSetLabels.size > 0) {
+          let queryLabelCount = 0;
+          for (const id of hSetLabels) {
+            if (queryLabelCount >= 24) break;
+            if (id === selId || id === hovId || pSet.has(id)) continue;
+            const n = propsRef.current.nodesById.get(id);
+            if (!n) continue;
+            const before = nextLabels.length;
+            tryProject(n, "query");
+            if (nextLabels.length > before) queryLabelCount++;
           }
         }
         if (sLabels) {
@@ -1289,6 +1315,47 @@ export default function FirmamentCanvas({
     bookIsolation,
   ]);
 
+  // Gently frame a highlighted constellation (e.g. smart-query hadith cluster)
+  useEffect(() => {
+    const refs = sceneRefs.current;
+    if (!refs || !highlightedNodeIds || highlightedNodeIds.size < 2) return;
+    const pts: THREE.Vector3[] = [];
+    for (const id of highlightedNodeIds) {
+      const node = nodesById.get(id);
+      if (!node) continue;
+      const p = node.pos[layoutMode];
+      if (!p) continue;
+      pts.push(new THREE.Vector3(p[0], p[1], p[2]));
+    }
+    if (pts.length === 0) return;
+    const box = new THREE.Box3().setFromPoints(pts);
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const center = sphere.center;
+    const radius = Math.max(sphere.radius, 12);
+    const vFov = THREE.MathUtils.degToRad(refs.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * refs.camera.aspect);
+    const fitFov = Math.min(vFov, hFov);
+    const fitDist = (radius / Math.sin(fitFov / 2)) * 1.18;
+    const dist = THREE.MathUtils.clamp(fitDist, 58, 430);
+    const dir = new THREE.Vector3().subVectors(
+      refs.camera.position,
+      refs.controls.target
+    );
+    if (dir.lengthSq() < 0.01) dir.set(0, 0.45, 0.9);
+    dir.normalize();
+    if (dir.y < 0.18) dir.y = 0.18;
+    dir.normalize();
+    const endPos = center.clone().addScaledVector(dir, dist);
+    cameraAnimRef.current = {
+      active: true,
+      startPos: refs.camera.position.clone(),
+      endPos,
+      startTarget: refs.controls.target.clone(),
+      endTarget: center.clone(),
+      progress: 0,
+    };
+  }, [highlightedNodeIds, layoutMode, nodesById]);
+
   // Fly camera to focused node
   useEffect(() => {
     const refs = sceneRefs.current;
@@ -1351,9 +1418,11 @@ export default function FirmamentCanvas({
                 ? "border border-amber-300/60 bg-slate-950/90 text-amber-100 shadow-[0_0_16px_rgba(246,196,83,0.45)]"
                 : lbl.emphasis === "path"
                   ? "border border-cyan-300/50 bg-slate-950/85 text-cyan-100 shadow-[0_0_12px_rgba(62,242,200,0.35)]"
-                  : lbl.emphasis === "hover"
-                    ? "border border-white/30 bg-slate-950/85 text-white"
-                    : "border border-white/10 bg-slate-950/55 text-slate-200/85"
+                  : lbl.emphasis === "query"
+                    ? "border border-emerald-300/70 bg-slate-950/90 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.55)]"
+                    : lbl.emphasis === "hover"
+                      ? "border border-white/30 bg-slate-950/85 text-white"
+                      : "border border-white/10 bg-slate-950/55 text-slate-200/85"
             }`}
           >
             <span

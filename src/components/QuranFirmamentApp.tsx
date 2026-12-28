@@ -537,9 +537,10 @@ export default function QuranFirmamentApp() {
       } else {
         setPathSteps(null);
         setPathNotFound(false);
+        const validIds = res.nodeIds.filter((id) => nodesById.has(id));
         // A hadith-focused smart query must be able to show its results even if
         // the user had previously hidden the hadith layer/type.
-        if (res.nodeIds.some((id) => nodesById.get(id)?.type === "hadith")) {
+        if (validIds.some((id) => nodesById.get(id)?.type === "hadith")) {
           setActiveLayers((prev) =>
             prev.has("hadith") ? prev : new Set(prev).add("hadith")
           );
@@ -550,10 +551,10 @@ export default function QuranFirmamentApp() {
         setQueryHighlight({
           title: res.title,
           subtitle: res.subtitle,
-          nodeIds: res.nodeIds,
+          nodeIds: validIds,
         });
-        if (res.nodeIds.length === 1) {
-          handleSelectNode(res.nodeIds[0]);
+        if (validIds.length === 1) {
+          handleSelectNode(validIds[0]);
         }
       }
     },
@@ -919,10 +920,11 @@ export default function QuranFirmamentApp() {
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="mt-2 flex max-h-20 flex-wrap gap-1 overflow-y-auto">
-              {queryHighlight.nodeIds.slice(0, 40).map((nid) => {
+            <div className="mt-2 flex max-h-28 flex-wrap gap-1 overflow-y-auto">
+              {queryHighlight.nodeIds.slice(0, 80).map((nid) => {
                 const n = nodesById.get(nid);
                 if (!n) return null;
+                const isHadith = n.type === "hadith";
                 return (
                   <button
                     key={nid}
@@ -931,16 +933,18 @@ export default function QuranFirmamentApp() {
                     className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
                       selectedNodeId === nid
                         ? "border-amber-300 bg-amber-400/20 text-amber-100"
-                        : "border-white/15 bg-white/5 text-slate-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"
+                        : isHadith
+                          ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-100 hover:border-emerald-300/60 hover:bg-emerald-400/20"
+                          : "border-white/15 bg-white/5 text-slate-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"
                     }`}
                   >
                     {locale === "tr" ? n.nameTr : n.nameEn}
                   </button>
                 );
               })}
-              {queryHighlight.nodeIds.length > 40 && (
+              {queryHighlight.nodeIds.length > 80 && (
                 <span className="px-1.5 py-0.5 text-[10px] text-slate-400">
-                  +{queryHighlight.nodeIds.length - 40}
+                  +{queryHighlight.nodeIds.length - 80}
                 </span>
               )}
             </div>
@@ -986,7 +990,14 @@ export default function QuranFirmamentApp() {
           </span>
           <span className="hidden text-slate-500 sm:inline">•</span>
           <span className="hidden sm:inline">{t.guideHint}</span>
-          <span className="hidden text-emerald-300/70 xl:inline">• {t.hadithCoverageNote}</span>
+          <span className="hidden text-emerald-300/70 xl:inline">
+            •{" "}
+            {hadithNodes.length > 0
+              ? locale === "tr"
+                ? `${hadithNodes.length.toLocaleString("tr-TR")} Sahih-i Buhârî rivayeti (${booksIndex ? Object.keys(booksIndex).length : 0} kitap) • Fawaz Ahmed Hadith API (Unlicense)`
+                : `${hadithNodes.length.toLocaleString("en-US")} Sahih al-Bukhari narrations (${booksIndex ? Object.keys(booksIndex).length : 0} books) • Fawaz Ahmed Hadith API (Unlicense)`
+              : t.hadithCoverageNote}
+          </span>
         </div>
       </footer>
     </div>

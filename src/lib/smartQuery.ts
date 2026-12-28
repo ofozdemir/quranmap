@@ -83,7 +83,15 @@ function collectTermAyahIds(
   }
 
   // 2. Curated ontology nodes matching this term
-  const hits = searchFirmament(term, graph.nodes, null, locale, 4);
+  const hits = searchFirmament(
+    term,
+    graph.nodes,
+    null,
+    locale,
+    4,
+    null,
+    graph.edges
+  );
   for (const h of hits) {
     if (h.score < 70) continue;
     const n = h.node;
@@ -260,15 +268,19 @@ function findHadithTopicMatches(
   let hadithIds = matched.sort((a, b) => b.score - a.score).map((m) => m.id);
 
   // Graceful fallback when the topic is not in the curated ontology but the
-  // lazy full-text index has loaded.
+  // lazy full-text index has loaded. Only surface narrations that actually
+  // exist in the merged 3D graph so the highlight/toast never points at
+  // phantom nodes.
   if (hadithIds.length === 0 && hadithSearch) {
     const normTopic = normalizeText(topic);
+    const existingHadithIds = new Set(hadithNodes.map((h) => h.id));
     hadithIds = hadithSearch.entries
       .filter(
         (e) =>
-          e.normTr.includes(normTopic) ||
-          e.normEn.includes(normTopic) ||
-          e.normAr.includes(normTopic)
+          existingHadithIds.has(e.nodeId) &&
+          (e.normTr.includes(normTopic) ||
+            e.normEn.includes(normTopic) ||
+            e.normAr.includes(normTopic))
       )
       .slice(0, 8)
       .map((e) => e.nodeId);
@@ -305,8 +317,24 @@ export function parseAndRunSmartQuery(
 
   const pairMatch = arrowMatch || trConnectMatch || enConnectMatch;
   if (pairMatch) {
-    const aHits = searchFirmament(pairMatch[1].trim(), graph.nodes, verses, locale, 3);
-    const bHits = searchFirmament(pairMatch[2].trim(), graph.nodes, verses, locale, 3);
+    const aHits = searchFirmament(
+      pairMatch[1].trim(),
+      graph.nodes,
+      verses,
+      locale,
+      3,
+      null,
+      graph.edges
+    );
+    const bHits = searchFirmament(
+      pairMatch[2].trim(),
+      graph.nodes,
+      verses,
+      locale,
+      3,
+      null,
+      graph.edges
+    );
     if (aHits.length > 0 && bHits.length > 0) {
       const fromNode = aHits[0].node;
       const toNode = bHits[0].node;

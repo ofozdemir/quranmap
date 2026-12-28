@@ -297,6 +297,7 @@ export function decodeCompactHadithMeta(
   };
 
   const chainIdsByHadith = new Map<string, string[]>();
+  const curatedHadithIds = new Set<string>();
   const chains: IsnadChain[] = compact.chains.map((row) => {
     const hadithId = resolveRef(row[0]);
     const num = hadithId.startsWith("h:bukhari:")
@@ -320,6 +321,7 @@ export function decodeCompactHadithMeta(
       }
     }
     if (row[5] === 1) chain.automated = true;
+    else curatedHadithIds.add(hadithId);
     const list = chainIdsByHadith.get(hadithId);
     if (list) list.push(chain.id);
     else chainIdsByHadith.set(hadithId, [chain.id]);
@@ -386,6 +388,7 @@ export function decodeCompactHadithMeta(
           inBookNo: n.hadithRef.inBookNo,
           authenticity: n.hadithRef.authenticity,
           chainIds: chainIdsByHadith.get(n.id) ?? [],
+          curated: curatedHadithIds.has(n.id),
         },
       };
     }
@@ -423,9 +426,14 @@ export function loadHadithMeta(forceRetry = false): Promise<HadithMetaData> {
   if (!metaPromise) {
     metaPromise = Promise.all([
       fetchJson<CompactHadithMetaData>("/data/hadith/bukhari-meta.json", {
-        cache: "force-cache",
+        cache: "no-cache",
       }),
-      loadHadithBooksIndex(),
+      // Book names are cosmetic during startup; a books-index hiccup must never
+      // discard the entire hadith graph (ayah links, isnads, search) with it.
+      loadHadithBooksIndex().catch((err) => {
+        console.error("Hadith books index load failed:", err);
+        return {} as HadithBooksIndex;
+      }),
     ])
       .then(([compact, booksIndex]) =>
         decodeCompactHadithMeta(compact, booksIndex)
@@ -448,7 +456,7 @@ export function loadHadithBooksIndex(
   if (!booksIndexPromise) {
     booksIndexPromise = fetchJson<HadithBooksIndex>(
       "/data/hadith/books-index.json",
-      { cache: "force-cache" }
+      { cache: "no-cache" }
     ).catch((err) => {
       booksIndexPromise = null;
       throw err;

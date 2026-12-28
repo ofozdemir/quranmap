@@ -65,6 +65,12 @@ export interface HadithRef {
   inBookNo: number;
   authenticity: Authenticity;
   chainIds: string[];
+  /**
+   * True when the narration belongs to the hand-curated seed corpus (its isnad
+   * chain was not produced by the automated ingestion pipeline). Derived by the
+   * compact decoder so search can prioritize curated narrations offline.
+   */
+  curated?: boolean;
   /** Snippet used while the lazy text chunk has not loaded yet. */
   summaryTr?: string;
   summaryEn?: string;

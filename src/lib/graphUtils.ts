@@ -89,13 +89,138 @@ function findHadithMatches(
   return hits;
 }
 
+const GENERIC_HADITH_QUERY_TOKENS = new Set([
+  "buhari",
+  "bukhari",
+  "buharinin",
+  "bukharinin",
+  "sahih",
+  "al",
+  "hadis",
+  "hadisler",
+  "hadisleri",
+  "hadislerin",
+  "hadith",
+  "hadiths",
+  "rivayet",
+  "rivayetler",
+  "rivayetleri",
+  "collection",
+]);
+
+const GENERIC_HADITH_STRONG_TOKENS = new Set([
+  "buhari",
+  "bukhari",
+  "buharinin",
+  "bukharinin",
+  "hadis",
+  "hadisler",
+  "hadisleri",
+  "hadislerin",
+  "hadith",
+  "hadiths",
+  "rivayet",
+  "rivayetler",
+  "rivayetleri",
+]);
+
+/** True for plain collection/type queries like "buhari", "bukhari" or "hadis". */
+function isGenericHadithQuery(norm: string): boolean {
+  const tokens = norm
+    .split(/[^a-z0-9\u0600-\u06FF]+/)
+    .filter((t) => t.length > 0);
+  if (tokens.length === 0) return false;
+  if (!tokens.every((t) => GENERIC_HADITH_QUERY_TOKENS.has(t))) return false;
+  return tokens.some((t) => GENERIC_HADITH_STRONG_TOKENS.has(t));
+}
+
+interface HadithEdgeStats {
+  asbab: number;
+  curated: number;
+  ayahLinks: number;
+}
+
+/**
+ * Deterministic representative narrations for plain "buhari"/"hadis" queries.
+ * Curated seed narrations come first, with asbab_nuzul links prioritized above
+ * other curated links, then well-connected automated narrations.
+ */
+function getRepresentativeHadithHits(
+  nodes: GraphNode[],
+  edges: GraphEdge[] | null | undefined,
+  locale: Locale,
+  limit: number,
+  hadithSearch?: HadithSearchIndex | null
+): SearchHit[] {
+  const hadiths = nodes.filter((n) => n.type === "hadith");
+  if (hadiths.length === 0) return [];
+
+  const stats = new Map<string, HadithEdgeStats>();
+  if (edges) {
+    for (const e of edges) {
+      if (e.l !== "hadith" || !e.s.startsWith("h:")) continue;
+      const cur =
+        stats.get(e.s) ?? { asbab: 0, curated: 0, ayahLinks: 0 };
+      if (e.kind === "asbab_nuzul") {
+        cur.asbab++;
+        cur.ayahLinks++;
+      } else if (e.kind === "explains" || e.kind === "confirms") {
+        cur.ayahLinks++;
+      }
+      if (e.verificationStatus === "curated") cur.curated++;
+      stats.set(e.s, cur);
+    }
+  }
+
+  let snippetById: Map<string, string> | null = null;
+  if (hadithSearch) {
+    snippetById = new Map();
+    for (const entry of hadithSearch.entries) {
+      if (!snippetById.has(entry.nodeId)) {
+        const snippet = locale === "tr" ? entry.snippetTr : entry.snippetEn;
+        if (snippet) snippetById.set(entry.nodeId, snippet);
+      }
+    }
+  }
+
+  const scored = hadiths.map((node) => {
+    const st = stats.get(node.id);
+    const curated =
+      Boolean(node.hadithRef?.curated) || (st?.curated ?? 0) > 0;
+    const asbab = st?.asbab ?? 0;
+    const ayahLinks = st?.ayahLinks ?? 0;
+    let score = 0;
+    if (curated) score += 1000;
+    if (asbab > 0) score += 600 + asbab * 25;
+    if (curated && asbab > 0) score += 250;
+    score += Math.min(ayahLinks, 6) * 35;
+    score += Math.min(node.deg ?? 0, 18) * 3;
+    return { node, score };
+  });
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const na = a.node.hadithRef?.hadithNo ?? Number.MAX_SAFE_INTEGER;
+    const nb = b.node.hadithRef?.hadithNo ?? Number.MAX_SAFE_INTEGER;
+    if (na !== nb) return na - nb;
+    return a.node.id.localeCompare(b.node.id);
+  });
+
+  return scored.slice(0, limit).map(({ node, score }) => ({
+    node,
+    score,
+    snippet: snippetById?.get(node.id),
+  }));
+}
+
 export function searchFirmament(
   query: string,
   nodes: GraphNode[],
   verses: VersesMap | null,
   locale: Locale,
   limit = 24,
-  hadithSearch: HadithSearchIndex | null = null
+  hadithSearch: HadithSearchIndex | null = null,
+  edges: GraphEdge[] | null = null
 ): SearchHit[] {
   const raw = query.trim();
   if (!raw) return [];
@@ -133,6 +258,20 @@ export function searchFirmament(
       });
       seenIds.add(exact.id);
     }
+  }
+
+  // Plain collection/type queries return deterministic representative hadiths
+  // instead of relying on the lazy full-text index being loaded (or letting
+  // high-degree automated narrations crowd out curated ones).
+  if (isGenericHadithQuery(norm)) {
+    const rep = getRepresentativeHadithHits(
+      nodes,
+      edges,
+      locale,
+      limit,
+      hadithSearch
+    );
+    if (rep.length > 0) return rep;
   }
 
   // First pass: non-ayah nodes (surahs, prophets, concepts, roots, stories, places,

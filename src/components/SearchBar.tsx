@@ -74,7 +74,15 @@ export default function SearchBar({
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchFirmament(query, graph.nodes, verses, locale, 16, hadithSearch);
+    return searchFirmament(
+      query,
+      graph.nodes,
+      verses,
+      locale,
+      16,
+      hadithSearch,
+      graph.edges
+    );
   }, [query, graph.nodes, verses, locale, hadithSearch]);
 
   // '/' shortcut to focus search, Esc to close
