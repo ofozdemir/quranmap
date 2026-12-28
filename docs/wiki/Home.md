@@ -38,7 +38,7 @@ The 12,257 stars combine the 6,519-node Qur'anic graph (6,236 ayahs + 114 surahs
 
 ## Quick navigation
 
-- [User Guide](https://github.com/ofozdemir/quranmap/wiki/User-Guide) — 3D interface, marker legend, controls, layouts, journeys, search syntax and Connect modes (TR/EN).
+- [User Guide](https://github.com/ofozdemir/quranmap/wiki/User-Guide) — 3D interface, marker legend, controls, Rings layout, journeys, search syntax and Connect modes (TR/EN).
 - [Methodology & Verification](https://github.com/ofozdemir/quranmap/wiki/Methodology-and-Verification) — how links are constructed, what each badge means, asbab al-nuzul policy, Book 65 bab recovery and the Phase 18/21 audit pipeline.
 - [Technical Architecture](https://github.com/ofozdemir/quranmap/wiki/Technical-Architecture) — Next.js/Three.js stack, GLSL shaders, schema v2 payload, lazy book chunks, narrator separation, deterministic Python pipeline and Quran-first pathfinding.
 - [Feedback & issue templates](https://github.com/ofozdemir/quranmap/issues/new/choose) — report a data/link correction, a bug, or a feature idea.

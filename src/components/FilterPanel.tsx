@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Layers, Sparkles, Tag, X } from "lucide-react";
+import { Layers, Tag, X } from "lucide-react";
 import type {
   AuthenticityFilter,
   BookIsolation,
   GraphNode,
   HadithBookChunk,
   HadithBooksIndex,
-  LayoutMode,
   Locale,
   NarratorGeneration,
   NarratorGenerationFilter,
@@ -29,8 +28,6 @@ import NodeMarker, { markerShapeForNodeType } from "./NodeMarker";
 
 interface FilterPanelProps {
   locale: Locale;
-  layoutMode: LayoutMode;
-  onLayoutChange: (mode: LayoutMode) => void;
   visibleTypes: Set<NodeType>;
   onToggleType: (type: NodeType) => void;
   activeLayers: Set<ProvenanceLayer>;
@@ -89,12 +86,8 @@ const LAYER_ORDER: ProvenanceLayer[] = [
 
 const AUTH_ORDER: AuthenticityFilter[] = ["all", "sahih", "muallak"];
 
-const LAYOUT_ORDER: LayoutMode[] = ["firmament", "spiral", "sphere"];
-
 export default function FilterPanel({
   locale,
-  layoutMode,
-  onLayoutChange,
   visibleTypes,
   onToggleType,
   activeLayers,
@@ -156,44 +149,34 @@ export default function FilterPanel({
       </div>
 
       <div className="space-y-5 overflow-y-auto p-4 text-xs">
-        {/* 3D Layout Switcher */}
+        {/* Labels Toggle */}
         <section>
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-semibold uppercase tracking-wider text-slate-400">
-              {t.layoutTitle}
-            </h3>
-            <button
-              type="button"
-              onClick={onToggleLabels}
-              className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
-                showLabels
-                  ? "border-amber-300/50 bg-amber-400/15 text-amber-200"
-                  : "border-white/10 bg-white/5 text-slate-400"
+          <button
+            type="button"
+            onClick={onToggleLabels}
+            aria-pressed={showLabels}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
+              showLabels
+                ? "border-amber-300/50 bg-amber-400/15 text-amber-100"
+                : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+            }`}
+          >
+            <span className="flex items-center gap-2 font-medium">
+              <Tag className="h-3.5 w-3.5" />
+              <span>{t.hideLabels}</span>
+            </span>
+            <span
+              className={`relative h-4 w-7 shrink-0 rounded-full transition ${
+                showLabels ? "bg-amber-400/80" : "bg-slate-700"
               }`}
             >
-              <Tag className="h-3 w-3" />
-              <span>{t.hideLabels}</span>
-            </button>
-          </div>
-          <div className="grid grid-cols-1 gap-1.5">
-            {LAYOUT_ORDER.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => onLayoutChange(mode)}
-                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left font-medium transition ${
-                  layoutMode === mode
-                    ? "border-amber-300/60 bg-amber-400/15 text-amber-100"
-                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+              <span
+                className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${
+                  showLabels ? "left-3.5" : "left-0.5"
                 }`}
-              >
-                <span>{t.layouts[mode]}</span>
-                {layoutMode === mode && (
-                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                )}
-              </button>
-            ))}
-          </div>
+              />
+            </span>
+          </button>
         </section>
 
         {/* Provenance / Evidence Layers */}

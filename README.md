@@ -10,7 +10,7 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
   - Quranic Arabic Corpus morfolojisinden çıkarılan Arapça kökler ve tam geçiş listesi
   - Peygamberler & Şahsiyetler, Kavimler, Kıssalar, Mekânlar ve Tematik Kavramlar ontolojisi
 - **3D WebGL Gök Kubbe Motoru (Three.js + Özel GLSL Shader):**
-  - 3 değiştirilebilir uzay düzeni: **Gök Kubbe Halkaları** (Mekkî & Medenî halkalar + merkezde çekirdek), **Nüzul Sarmalı** (1–114 nüzul sırası), **Takımyıldızı Küre**
+  - Kalıcı **Gök Kubbe Halkaları** düzeni: Mekkî & Medenî halkalar + merkezde Kur'an çekirdeği + dış yörüngede hadis halkası
 - **Şeffaf Kanıt / Provenance Katmanları:**
   - `narrative`: Kıssa, Nübüvvet Silsilesi & Tarih
   - `thematic`: Tematik Kavram & Çapraz Referanslar

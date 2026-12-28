@@ -27,9 +27,7 @@
 - [x] Zenginleştirilmiş ontoloji ve ayet-kavram-şahıs-kıssa-mekân eşleştirme verisinin üretilmesi
 - [x] Takma ad (Alias) arama indeksinin oluşturulması (Arapça/TR/EN adlar, `2:255`, `Ayetel Kürsi`, `Zünnûn` -> `Hz. Yunus` vb.)
 - [x] 3D uzay düzeni koordinatlarının hesaplanması:
-  - **Firmament Halkaları:** Dışta Mekkî & Medenî sure halkaları, içte Peygamber/Kavram/Kök/Kıssa çekirdeği
-  - **Nüzul Sarmalı (Spiral):** 114 surenin nüzul sırasına göre galaktik sarmal dizilimi
-  - **Takımyıldızı Küre (Constellation Sphere):** Tematik yakınlık kümelemesi
+  - **Gök Kubbe Halkaları:** Dışta Mekkî & Medenî sure halkaları, içte Peygamber/Kavram/Kök/Kıssa çekirdeği ve dış yörüngede hadis halkası
 
 ## Faz 4: 3D WebGL Gök Kubbe Motoru (60 FPS)
 - [x] 6.236+ ayet ve yüzlerce ontoloji düğümü için `InstancedMesh` / özel GLSL shader yıldız render motoru
@@ -47,7 +45,7 @@
 
 ## Faz 6: Çoklu Dil (TR / EN) & Görsel Cila
 - [x] Tam Türkçe / İngilizce anlık dil geçişi + Arapça hat/tipografi (`Amiri` / `Noto Naskh Arabic`)
-- [x] 3D görünüm modları arası akıcı animasyonlu geçiş (Firmament Halkaları ↔ Nüzul Sarmalı ↔ Küre)
+- [x] Kalıcı Gök Kubbe Halkaları 3D düzeni ve akıcı kamera geçişleri
 - [x] Responsive tasarım, klavye kısayolları (`/` arama, `Esc` temizle) ve açılış rehberi / istatistik özeti
 
 ## Faz 7: Doğrulama & Vercel Dağıtım Hazırlığı
@@ -68,7 +66,7 @@
 - [x] **12 seçili rivayet:** Kitâbü'l-Îmân (2), Kitâbü's-Salât (8), Kitâbü't-Tefsîr (65) ve Âyetü'l-Kürsî bağlantısı için Kitâbü Fedâili'l-Kur'ân (66); biri açık `complete: false` boşluklu muʿallak (Buhârî 4786)
 - [x] **Veri hattı:** `scripts/hadith/bukhari-seed.json` + `scripts/build_hadith_layer.py`; 54 râvi, 12 zincir, 114 hadis katmanı kenarı; kırık ID, döngü, sırasız isnad, boş metin ve boşluk ihlalleri doğrulanır
 - [x] **Tembel yükleme:** `firmament-graph.json` değiştirilmedi; `bukhari-meta.json` ilk `FirmamentCanvas` mount'undan önce birleştirilir, metin/biyografi (`bukhari-texts.json`) incelemede, arama dizini (`bukhari-search.json`) arama odağında yüklenir
-- [x] **3D motor:** GLSL `aShape` ile sekiz köşeli hadis işareti ve halka biçimli râvi düğümü; sahih zümrüt / muʿallak kehribar renkleri; üç düzende de hadis ve râvi konumları; `explains` açık, `confirms` kesikli, `transmitted_to` noktalı yay stilleri
+- [x] **3D motor:** GLSL `aShape` ile sekiz köşeli hadis işareti ve halka biçimli râvi düğümü; sahih zümrüt / muʿallak kehribar renkleri; Gök Kubbe Halkaları düzeninde hadis ve râvi konumları; `explains` açık, `confirms` kesikli, `transmitted_to` noktalı yay stilleri
 - [x] **Râvi görünürlüğü:** Varsayılan gizli; hadis/râvi seçilince veya **İsnad Zincirlerini Göster** açılınca görünür. Aynı anahtar Connect'te ağırlıklı Dijkstra'nın `transmitted_to` geçişini yönetir (râvi uç noktada otomatik geçersiz kılma)
 - [x] **Filtreler & arama:** Hadis katmanı, hadis/râvi türleri, `Tümü / Sahih / Muallak` sıhhat filtresi; `Bukhari 8`, `Buhari 8`, râvi adları ve AR/TR/EN hadis metni araması; *"Namazı açıklayan hadisler"* ve *"Buhârî'nin 2:255 ile bağlantısı"* sorguları
 - [x] **Inspector:** Kaynak künyesi + sıhhat rozeti, Arapça metin ve dil anahtarına bağlı TR/EN tercüme, **Açıklar (Tefsir)** / **Teyit Eder** ayet grupları, ilgili ontoloji düğümleri, peygamberden İmam Buhârî'ye dikey isnad zaman çizelgesi ve muʿallak boşluk kartı; `Alt + ←/→` geçmişi korunur
@@ -146,12 +144,12 @@
 - [x] **Önce → sonra:** `curated=13 → 13` (değişmedi), `cross_verified=530 → 794`, `machine_linked=176 → 110`; otomatik `asbab_nuzul=0`; toplam ayet bağlantısı 719 → 917, hadis katmanı kenarları 6600 → 6798; `curated` seed kayıtlarına ve `asbab_nuzul` etiketlerine dokunulmadı
 - [x] **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `python scripts/audit_hadith_links.py --out scripts/hadith/link-audit-report.json --check`, `npm.cmd run typecheck`, `npm.cmd run build`; tarayıcıda 5 yükseltilmiş/refine edilmiş bağlantı (Buhârî 4606→5:3, 4522→2:201, 4476→2:31, 4564→3:173, 4532→2:238) Hadith Inspector ve Ayah Inspector'da rozetleriyle doğrulandı; 5:3 ve 2:238'de `asbab_nuzul → explains → confirms` sırası teyit edildi
 
-## Faz 20: Arayüz Cilası — Görsel Hiyerarşi, Lejant, Düzen Değiştirici & Yolculuklar
+## Faz 20: Arayüz Cilası — Görsel Hiyerarşi, Lejant & Yolculuklar
 - [x] **Alt lejant çubuğu:** `Mekkî Sure Halkası` / `Medenî Sure Halkası` korunarak `Hadis (Sahih)` (zümrüt 8 köşeli işaret), `Hadis (Muallak)` (kehribar 8 köşeli işaret) ve `Ravî (İsnad)` (menekşe içi boş halka; zincirler kapalıyken soluk, açıkken belirgin) öğeleri eklendi
 - [x] **Kuran-öncelikli açılış parlaklığı:** `FirmamentCanvas` içinde seçili/aranan/kitap-izole/smart-query vurgulu olmayan hadis işaretlerinin varsayılan boyutu ve opaklığı yumuşatıldı; seçili, odaklı, kitap izolasyonlu ve sorgu vurgulu hadisler parlak kalır
-- [x] **Üst bar düzen seçici:** `Halkalar / Sarmal / Küre` (`Rings / Spiral / Sphere`) kompakt segment düğmesi filtre/bağlantı araçlarının yanına taşındı; omni-arama yer tutucuları TR `2:255, Buhari 8, rahmet, namazı açıklayan hadisler...` ve EN `2:255, Bukhari 8, mercy, hadiths explaining prayer...` olarak güncellendi
+- [x] **Omni-arama yer tutucuları:** TR `2:255, Buhari 8, rahmet, namazı açıklayan hadisler...` ve EN `2:255, Bukhari 8, mercy, hadiths explaining prayer...` olarak güncellendi
 - [x] **Genişletilmiş rehber yolculuklar (alt bar):** `Sebeb-i Nüzul: Mâide 5:3` doğrudan ayete uçup `Asbab al-Nuzul` kartını açar; `Salât → Mağfiret` Connect yolunu satır içi `3:135`, `4:110`, `39:53` kanıt ayetleri ve destekleyici hadis kartıyla açar; gerekli katmanlar kapalıysa yolculuk öncesi otomatik etkinleştirilir
-- [x] **Doğrulama:** `npm.cmd run typecheck`, `npm.cmd run build` ve tarayıcıda üç düzen (`Halkalar`, `Sarmal`, `Küre`), TR/EN yer tutucu, tüm lejant öğeleri, Mâide 5:3 asbab kartı ve Salât → Mağfiret kanıt/hadis kartları konsol hatası olmadan doğrulandı
+- [x] **Doğrulama:** `npm.cmd run typecheck`, `npm.cmd run build` ve tarayıcıda Gök Kubbe Halkaları düzeni, TR/EN yer tutucu, tüm lejant öğeleri, Mâide 5:3 asbab kartı ve Salât → Mağfiret kanıt/hadis kartları konsol hatası olmadan doğrulandı
 
 ## Faz 21: Faz 18 Denetim Bayraklarının Çözümü (Tekrarlar & Bâb Bağlamı Çelişkileri)
 - [x] **Kanonic otomatik kenar tekilleştirme:** `scripts/ingest_bukhari_books.py` içinde otomatik bağlantılar `(hadithId, ayahId, kind)` kimliğine göre tekilleştirilir; çakışan durumlarda en yüksek `verificationStatus` (`curated` > `cross_verified` > `machine_linked`) korunur. `scripts/audit_hadith_links.py` tekrar denetimini yalnızca bu kanonik kimliğe göre yapar; aynı ayet iktibasını paylaşan farklı rivayetler yanlışlıkla tekrar sayılmaz (20 → 0 bayrak)

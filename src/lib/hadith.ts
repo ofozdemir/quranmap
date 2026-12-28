@@ -13,7 +13,6 @@ import type {
   HadithSearchData,
   HadithSearchIndex,
   IsnadChain,
-  LayoutMode,
   Locale,
   NarratorGeneration,
   NarratorRef,
@@ -224,12 +223,14 @@ const roundCoord = (value: number): number => {
   return rounded === 0 ? 0 : rounded;
 };
 
-function decodeCompactPos(
-  compact: number[],
-  layouts: LayoutMode[]
-): GraphNode["pos"] {
+function decodeCompactPos(compact: number[]): GraphNode["pos"] {
   if (!Array.isArray(compact)) {
     throw new Error("Compact hadith meta node is missing pos");
+  }
+  if (compact.length !== 3) {
+    throw new Error(
+      `Compact hadith meta pos must contain 3 values, got ${compact.length}`
+    );
   }
   const values = compact.map((v) => {
     if (typeof v !== "number" || !Number.isFinite(v)) {
@@ -237,26 +238,7 @@ function decodeCompactPos(
     }
     return roundCoord(v);
   });
-  const pos: GraphNode["pos"] = {
-    firmament: [0, 0, 0],
-    spiral: [0, 0, 0],
-    sphere: [0, 0, 0],
-  };
-  if (values.length === 3) {
-    for (const layout of layouts) {
-      pos[layout] = [...values] as [number, number, number];
-    }
-    return pos;
-  }
-  if (values.length !== layouts.length * 3) {
-    throw new Error(
-      `Compact hadith meta pos must contain 3 or ${layouts.length * 3} values, got ${values.length}`
-    );
-  }
-  layouts.forEach((layout, i) => {
-    pos[layout] = values.slice(i * 3, i * 3 + 3) as [number, number, number];
-  });
-  return pos;
+  return [values[0], values[1], values[2]];
 }
 
 /**
@@ -274,7 +256,6 @@ export function decodeCompactHadithMeta(
       `Unsupported compact hadith meta schemaVersion: ${String(compact.schemaVersion)}`
     );
   }
-  const layouts = compact.layouts ?? [];
   const notes = compact.notes ?? [];
   const nodeIds = compact.nodes.map((n) => n.id);
 
@@ -364,7 +345,7 @@ export function decodeCompactHadithMeta(
   });
 
   const nodes: GraphNode[] = compact.nodes.map((n) => {
-    const pos = decodeCompactPos(n.pos, layouts);
+    const pos = decodeCompactPos(n.pos);
     if (n.type === "hadith") {
       const num = Number(
         n.id.startsWith("h:bukhari:") ? n.id.slice("h:bukhari:".length) : NaN

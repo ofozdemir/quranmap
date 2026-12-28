@@ -19,7 +19,7 @@ Key client structure:
 | --- | --- |
 | `src/app/page.tsx` | Renders `QuranFirmamentApp` |
 | `src/components/QuranFirmamentApp.tsx` | State, data loading, filters, search, Connect, journeys, guide, footer links |
-| `src/components/FirmamentCanvas.tsx` | Three.js scene, layouts, shaders, camera, labels, arcs |
+| `src/components/FirmamentCanvas.tsx` | Three.js scene, permanent Rings layout, shaders, camera, labels, arcs |
 | `src/components/GuideModal.tsx` + `src/lib/guideContent.ts` | `?` Guide & Methodology modal, bilingual content and issue/wiki/contact link section |
 | `src/components/InspectorPanel.tsx`, `HadithInspector.tsx`, `NarratorInspector.tsx` | 2D evidence inspectors |
 | `src/components/BookExplorer.tsx`, `FilterPanel.tsx`, `ConnectPanel.tsx`, `JourneyPlayer.tsx`, `SearchBar.tsx` | Feature panels |
@@ -38,9 +38,9 @@ Key client structure:
 - **Shape 2 — Narrator:** a hollow violet ring (`#c4b5fd`) with outer/inner smoothstep ring mask.
 - **Shape 0 — Hadith & other nodes:** a minimal soft glowing dot. Hadiths use emerald `#34d399` (sahih) or amber `#fbbf24` (muʿallaq) and are rendered subtly by default; selected/highlighted/isolated hadiths brighten.
 
-**Outer-ring separator:** Phase 24 moved all hadith nodes to a dedicated outer orbital band derived from the Quranic outer radius (guide rings at `×1.18`, `×1.245`, `×1.31`), with the faint narrator halo at `×1.405`. Quranic rings remain inner (`140` Meccan, `96` Medinan, `78` root shell, `44` prophet shell in Firmament layout). Edge styles are kind-specific (solid glowing arcs for `asbab_nuzul`/`explains`/`confirms`, dashed for `transmitted_to`, cooler blue for `related_concept`).
+**Outer-ring separator:** Phase 24 moved all hadith nodes to a dedicated outer orbital band derived from the Quranic outer radius (guide rings at `×1.18`, `×1.245`, `×1.31`), with the faint narrator halo at `×1.405`. Quranic rings remain inner (`140` Meccan, `96` Medinan, `78` root shell, `44` prophet shell in the Rings layout). Edge styles are kind-specific (solid glowing arcs for `asbab_nuzul`/`explains`/`confirms`, dashed for `transmitted_to`, cooler blue for `related_concept`).
 
-Three deterministic layout functions place nodes into `firmament` (Rings), `spiral` (Revelation Spiral) and `sphere` (Constellation Sphere).
+A single deterministic Rings (Gök Kubbe Halkaları) layout places every node into these concentric rings, with hadiths on the dedicated outer orbital band and narrators on the faint halo beyond it. Each node stores one `[x, y, z]` position.
 
 **Isnad LOD:** `src/lib/narratorLod.ts` caps 3D narrator visibility to max 32 narrator nodes / 48 isnad arcs (selected hadith chain, selected narrator chains, active Connect path, or a chosen generation). Full chains remain in the 2D Inspector.
 

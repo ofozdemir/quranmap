@@ -57,13 +57,12 @@ export interface GuideContent {
     }[];
     controlsTitle: string;
     controls: { keys: string; label: string }[];
-    layoutsTitle: string;
-    layoutsNote: string;
-    layouts: {
-      key: "rings" | "spiral" | "sphere";
+    layoutTitle: string;
+    layoutNote: string;
+    layout: {
       label: string;
       description: string;
-    }[];
+    };
   };
   methodology: {
     heading: string;
@@ -193,29 +192,14 @@ export const GUIDE_CONTENT: Record<Locale, GuideContent> = {
         { keys: "Tıkla", label: "İncele (Inspect)" },
         { keys: "Alt + ← / →", label: "Geçmişte geri / ileri" },
       ],
-      layoutsTitle: "Üç 3D Yerleşim",
-      layoutsNote:
-        "Üst çubuktaki Halkalar / Sarmal / Küre düğmeleriyle anında geçiş yapabilirsiniz.",
-      layouts: [
-        {
-          key: "rings",
-          label: "Halkalar",
-          description:
-            "Gök Kubbe Halkaları: iç içe Mekkî/Medenî sure halkaları ve dış hadis yörüngesi.",
-        },
-        {
-          key: "spiral",
-          label: "Sarmal",
-          description:
-            "Nüzul Sarmalı: vahiy sırasına göre açılan kronolojik zaman sarmalı.",
-        },
-        {
-          key: "sphere",
-          label: "Küre",
-          description:
-            "Takımyıldızı Küre: kavram, kök ve kıssa ilişkilerini çevreleyen küresel ağ.",
-        },
-      ],
+      layoutTitle: "3D Yerleşim: Gök Kubbe Halkaları",
+      layoutNote:
+        "Gök Kubbe Halkaları kalıcı 3D düzendir: iç içe Mekkî/Medenî sure halkaları, merkezde Kur'an çekirdeği ve dışta Hadis Halkası.",
+      layout: {
+        label: "Gök Kubbe Halkaları",
+        description:
+          "Mekkî sureler altın, Medenî sureler gök mavisi halkada; ayetler ve çekirdek içte, Sahih-i Buhârî rivayetleri ise dış hadis yörüngesinde yer alır.",
+      },
     },
     methodology: {
       heading: "Bağlantılar nasıl kurulur?",
@@ -494,29 +478,14 @@ export const GUIDE_CONTENT: Record<Locale, GuideContent> = {
         { keys: "Click", label: "Inspect" },
         { keys: "Alt + ← / →", label: "History Back / Forward" },
       ],
-      layoutsTitle: "Three 3D Layouts",
-      layoutsNote:
-        "Switch instantly with the Rings / Spiral / Sphere buttons in the top bar.",
-      layouts: [
-        {
-          key: "rings",
-          label: "Rings",
-          description:
-            "Firmament Rings: nested Meccan/Medinan surah rings and the outer hadith orbit.",
-        },
-        {
-          key: "spiral",
-          label: "Spiral",
-          description:
-            "Revelation Spiral: a chronological timeline winding through revelation order.",
-        },
-        {
-          key: "sphere",
-          label: "Sphere",
-          description:
-            "Constellation Sphere: a global web of concept, root and story relations.",
-        },
-      ],
+      layoutTitle: "3D Layout: Firmament Rings",
+      layoutNote:
+        "Firmament Rings is the permanent 3D layout: nested Meccan/Medinan surah rings, the Quranic core at the centre and the outer Hadith Ring.",
+      layout: {
+        label: "Firmament Rings",
+        description:
+          "Meccan surahs sit on the gold ring and Medinan surahs on the sky-blue ring; ayahs and the inner core occupy the centre, while Sahih al-Bukhari narrations orbit on the outer hadith ring.",
+      },
     },
     methodology: {
       heading: "How relationships are built",

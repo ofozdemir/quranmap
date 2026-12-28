@@ -2,7 +2,7 @@
 """
 Builds the complete Quran Firmament dataset:
   1. public/data/quran-verses.json  (All 6,236 ayahs: Arabic, Turkish, English, Juz, Page, Roots)
-  2. public/data/firmament-graph.json (Surahs, Ontology Nodes, Roots, Edges with Provenance, 3D Coordinates for 3 layouts, Guided Journeys)
+  2. public/data/firmament-graph.json (Surahs, Ontology Nodes, Roots, Edges with Provenance, 3D Rings Coordinates, Guided Journeys)
 """
 
 import json
@@ -437,16 +437,14 @@ def main():
         degree_map[e["s"]] += 1
         degree_map[e["t"]] += 1
 
-    # 4. Compute 3D Spatial Coordinates for all 3 Layouts!
-    # Map surah positions first for each layout
+    # 4. Compute 3D Spatial Coordinates for the permanent Rings layout.
+    # Map surah positions first
     meccan_surahs = [s for s in surahs_out if s["rev"] == "meccan"]   # 86
     medinan_surahs = [s for s in surahs_out if s["rev"] == "medinan"] # 28
 
-    surah_pos_firmament = {}
-    surah_pos_spiral = {}
-    surah_pos_sphere = {}
+    surah_pos_rings = {}
 
-    # Layout A: Firmament (Dual / Concentric Cosmic Rings like Anselm Firmament)
+    # Firmament (Dual / Concentric Cosmic Rings like Anselm Firmament)
     # Meccan Ring: radius ~135 on outer tilted ring; Medinan Ring: radius ~95 on tilted complementary ring
     for idx, s in enumerate(meccan_surahs):
         ang = (idx / len(meccan_surahs)) * math.pi * 2.0
@@ -454,7 +452,7 @@ def main():
         x = r * math.cos(ang)
         z = r * math.sin(ang)
         y = 14.0 * math.sin(ang * 2.0) + 10.0
-        surah_pos_firmament[s["number"]] = (x, y, z, ang)
+        surah_pos_rings[s["number"]] = (x, y, z, ang)
 
     for idx, s in enumerate(medinan_surahs):
         ang = (idx / len(medinan_surahs)) * math.pi * 2.0 + 0.15
@@ -462,22 +460,7 @@ def main():
         x = r * math.cos(ang)
         z = r * math.sin(ang)
         y = -14.0 * math.cos(ang * 2.0) - 10.0
-        surah_pos_firmament[s["number"]] = (x, y, z, ang)
-
-    # Layout B: Revelation Spiral (Nuzul Order 1..114)
-    for s in surahs_out:
-        t = (s["nuzul"] - 1) / 113.0
-        ang = t * math.pi * 7.5  # ~3.75 turns
-        r = 26.0 + t * 130.0
-        x = r * math.cos(ang)
-        z = r * math.sin(ang)
-        y = (t - 0.5) * 46.0
-        surah_pos_spiral[s["number"]] = (x, y, z, ang)
-
-    # Layout C: Celestial Sphere
-    for idx, s in enumerate(surahs_out):
-        x, y, z = fibonacci_sphere(idx, 114, 128.0)
-        surah_pos_sphere[s["number"]] = (x, y, z, math.atan2(z, x))
+        surah_pos_rings[s["number"]] = (x, y, z, ang)
 
     # Group non-ayah, non-surah nodes for inner orbital shells
     core_types = {
@@ -505,7 +488,7 @@ def main():
             fx, fy, fz = fibonacci_sphere(idx, len(group), rad)
             core_pos[n["id"]] = (fx, fy, fz)
 
-    # Assign 3D coordinates [x, y, z] for all 3 layouts on every node
+    # Assign 3D Rings coordinates [x, y, z] to every node
     for idx, n in enumerate(nodes):
         ntype = n["type"]
         deg = degree_map.get(n["id"], 0)
@@ -513,14 +496,8 @@ def main():
 
         if ntype == "surah":
             sn = n["surah"]
-            fx, fy, fz, _ = surah_pos_firmament[sn]
-            sx, sy, sz, _ = surah_pos_spiral[sn]
-            bx, by, bz, _ = surah_pos_sphere[sn]
-            n["pos"] = {
-                "firmament": [round(fx, 2), round(fy, 2), round(fz, 2)],
-                "spiral": [round(sx, 2), round(sy, 2), round(sz, 2)],
-                "sphere": [round(bx, 2), round(by, 2), round(bz, 2)],
-            }
+            fx, fy, fz, _ = surah_pos_rings[sn]
+            n["pos"] = [round(fx, 2), round(fy, 2), round(fz, 2)]
         elif ntype == "ayah":
             sn = n["surah"]
             an = n["ayah"]
@@ -530,7 +507,7 @@ def main():
             jx, jy, jz = seeded_jitter(sn * 1000 + an, 4.5)
 
             # Firmament: radiate outward & vertically in an organic ribbon/constellation around the surah's ring anchor
-            fx, fy, fz, fang = surah_pos_firmament[sn]
+            fx, fy, fz, fang = surah_pos_rings[sn]
             radial_dir_x = math.cos(fang)
             radial_dir_z = math.sin(fang)
             perp_x = -radial_dir_z
@@ -538,44 +515,14 @@ def main():
             spread_r = 6.0 + frac * 24.0
             spread_w = math.sin(an * 0.7) * 5.0
             spread_y = (math.cos(an * 0.5) * 6.0) + (frac - 0.5) * 14.0
-            p_firm = [
+            n["pos"] = [
                 round(fx + radial_dir_x * spread_r + perp_x * spread_w + jx * 0.4, 2),
                 round(fy + spread_y + jy * 0.5, 2),
                 round(fz + radial_dir_z * spread_r + perp_z * spread_w + jz * 0.4, 2),
             ]
-
-            # Spiral: helical ribbon trailing around surah anchor
-            sx, sy, sz, sang = surah_pos_spiral[sn]
-            s_dir_x, s_dir_z = math.cos(sang), math.sin(sang)
-            p_spir = [
-                round(sx + s_dir_x * (frac * 14.0) + jx * 0.6, 2),
-                round(sy + (frac - 0.5) * 12.0 + jy * 0.6, 2),
-                round(sz + s_dir_z * (frac * 14.0) + jz * 0.6, 2),
-            ]
-
-            # Sphere: small star cluster right outside surah anchor on the celestial dome
-            bx, by, bz, _ = surah_pos_sphere[sn]
-            norm = math.sqrt(bx * bx + by * by + bz * bz) or 1.0
-            ux, uy, uz = bx / norm, by / norm, bz / norm
-            p_sph = [
-                round(bx + ux * (4.0 + frac * 18.0) + jx * 0.9, 2),
-                round(by + uy * (4.0 + frac * 18.0) + jy * 0.9, 2),
-                round(bz + uz * (4.0 + frac * 18.0) + jz * 0.9, 2),
-            ]
-
-            n["pos"] = {
-                "firmament": p_firm,
-                "spiral": p_spir,
-                "sphere": p_sph,
-            }
         else:
             cx, cy, cz = core_pos[n["id"]]
-            # In spiral & sphere modes, keep inner core centered nicely with subtle radial scaling
-            n["pos"] = {
-                "firmament": [round(cx, 2), round(cy, 2), round(cz, 2)],
-                "spiral": [round(cx * 0.85, 2), round(cy * 0.85 + 22.0, 2), round(cz * 0.85, 2)],
-                "sphere": [round(cx * 1.05, 2), round(cy * 1.05, 2), round(cz * 1.05, 2)],
-            }
+            n["pos"] = [round(cx, 2), round(cy, 2), round(cz, 2)]
 
     # Verify guided journeys
     for gj in GUIDED_JOURNEYS:

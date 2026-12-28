@@ -287,30 +287,23 @@ export default function GuideModal({
 
       <section>
         <h3 className="text-sm font-semibold text-slate-100">
-          {content.overview.layoutsTitle}
+          {content.overview.layoutTitle}
         </h3>
         <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-          {content.overview.layoutsNote}
+          {content.overview.layoutNote}
         </p>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          {content.overview.layouts.map((layout) => (
-            <div
-              key={layout.key}
-              className="rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.05] to-white/[0.02] p-3"
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-amber-400/15 text-[10px] font-bold text-amber-200">
-                  {layout.key === "rings" ? "1" : layout.key === "spiral" ? "2" : "3"}
-                </span>
-                <span className="text-xs font-semibold text-amber-100">
-                  {layout.label}
-                </span>
-              </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
-                {layout.description}
-              </p>
-            </div>
-          ))}
+        <div className="mt-2 rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.05] to-white/[0.02] p-3">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-amber-400/15 text-[10px] font-bold text-amber-200">
+              1
+            </span>
+            <span className="text-xs font-semibold text-amber-100">
+              {content.overview.layout.label}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+            {content.overview.layout.description}
+          </p>
         </div>
       </section>
     </div>

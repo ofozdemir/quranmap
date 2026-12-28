@@ -40,7 +40,6 @@ NARRATORS_PATH = OUT_DIR / "bukhari-narrators.json"
 SEARCH_PATH = OUT_DIR / "bukhari-search.json"
 LEGACY_TEXTS_PATH = OUT_DIR / "bukhari-texts.json"
 
-LAYOUTS = ("firmament", "spiral", "sphere")
 GENERATIONS = {"sahabe", "tabiin", "etbaut-tabiin", "other"}
 AUTHENTICITIES = {"sahih", "muallak"}
 AYAH_LINK_KINDS = {"asbab_nuzul", "explains", "confirms"}
@@ -185,20 +184,15 @@ def verification_edge_key(hadith_id: str, kind: str, target: str) -> str:
     return f"{hadith_id}|{kind}|{target}"
 
 
-def compact_pos(pos: dict) -> list[float]:
-    """Round 3D coordinates to 2 decimals; share one triple when layouts match."""
-    coords: list[list[float]] = []
-    for layout in LAYOUTS:
-        triple: list[float] = []
-        for value in pos[layout]:
-            rounded = round(float(value), 2)
-            if rounded == 0:
-                rounded = 0.0
-            triple.append(rounded)
-        coords.append(triple)
-    if coords[0] == coords[1] == coords[2]:
-        return coords[0]
-    return [value for triple in coords for value in triple]
+def compact_pos(pos: list[float]) -> list[float]:
+    """Round Rings-layout 3D coordinates to 2 decimals."""
+    triple: list[float] = []
+    for value in pos:
+        rounded = round(float(value), 2)
+        if rounded == 0:
+            rounded = 0.0
+        triple.append(rounded)
+    return triple
 
 TR_LOWER = str.maketrans(
     {"â": "a", "ä": "a", "î": "i", "ï": "i", "ı": "i", "û": "u", "ü": "u", "ô": "o", "ö": "o", "ğ": "g", "ş": "s", "ç": "c"}
@@ -847,18 +841,18 @@ class SpatialOccupancy:
                             return False
         return True
 
-    def insert_existing(self, node_id: str, p: tuple[float, float, float], layout: str) -> None:
+    def insert_existing(self, node_id: str, p: tuple[float, float, float]) -> None:
         rp = (round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2))
         if not self._is_free(rp):
-            raise ValidationError(f"overlapping generated positions for {node_id} in {layout}: {rp}")
+            raise ValidationError(f"overlapping generated positions for {node_id}: {rp}")
         self.cells[self._cell(rp)].append((node_id, rp))
 
-    def place(self, node_id: str, candidate: tuple[float, float, float], layout: str) -> list[float]:
+    def place(self, node_id: str, candidate: tuple[float, float, float]) -> list[float]:
         rp = (round(float(candidate[0]), 2), round(float(candidate[1]), 2), round(float(candidate[2]), 2))
         if self._is_free(rp):
             self.cells[self._cell(rp)].append((node_id, rp))
             return [rp[0], rp[1], rp[2]]
-        h = int(hashlib.sha1(f"{node_id}|{layout}".encode("utf-8")).hexdigest()[:8], 16)
+        h = int(hashlib.sha1(node_id.encode("utf-8")).hexdigest()[:8], 16)
         base_theta = (h % 628) / 100.0
         for attempt in range(1, 5000):
             frac = ((h % 977) / 977.0 + attempt * 0.6180339887498949) % 1.0
@@ -874,7 +868,7 @@ class SpatialOccupancy:
             if self._is_free(p):
                 self.cells[self._cell(p)].append((node_id, p))
                 return [p[0], p[1], p[2]]
-        raise ValidationError(f"could not place generated node {node_id} in layout {layout} without overlap")
+        raise ValidationError(f"could not place generated node {node_id} without overlap")
 
 
 # Phase 24 — dedicated outer orbital ring for the hadith layer.
@@ -891,42 +885,37 @@ BOOK_ARC_GAP_RAD = math.radians(0.35)
 NARRATOR_ANGLE_OFFSET = 0.19
 
 
-def _quran_outer_radius(base_nodes: dict, layout: str) -> float:
-    """Return the outermost 3D radius of any Quranic/base-graph node in a layout."""
+def _quran_outer_radius(base_nodes: dict) -> float:
+    """Return the outermost 3D radius of any Quranic/base-graph node."""
     radius = 0.0
     for node in base_nodes.values():
         if node.get("type") in ("hadith", "narrator"):
             continue
-        p = node["pos"][layout]
+        p = node["pos"]
         r = math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])
         if r > radius:
             radius = r
     if radius <= 0:
-        raise ValidationError(f"could not compute Quranic outer radius for layout {layout}")
+        raise ValidationError("could not compute Quranic outer radius")
     return radius
 
 
-def _outer_band_y(layout: str, theta: float, lane: int, lanes: int) -> float:
+def _outer_band_y(theta: float, lane: int, lanes: int) -> float:
     """Gentle, flattened orbital undulation on Y for elegant perspective."""
-    if layout == "firmament":
-        center, amplitude, phase = 0.0, 4.5, 0.35
-    elif layout == "spiral":
-        center, amplitude, phase = 16.0, 7.0, 0.2
-    else:  # sphere: flattened equatorial halo around the celestial sphere
-        center, amplitude, phase = 0.0, 5.0, 0.0
+    center, amplitude, phase = 0.0, 4.5, 0.35
     lane_offset = (lane - (lanes - 1) / 2.0) * 0.16
     return center + amplitude * math.sin(2.0 * theta + phase) + lane_offset
 
 
-def compute_positions(ctx: dict) -> dict[str, dict]:
+def compute_positions(ctx: dict) -> dict[str, list[float]]:
     """
     Deterministic outer-orbit positions for every hadith and narrator node.
 
     The Quranic nodes in firmament-graph.json are never moved. Every hadith is
-    placed on a dedicated concentric band outside the outermost Quranic radius
-    in all three layouts, with angular order grouped sequentially by
-    (bookNo, hadithNo) so each Bukhari book forms one coherent arc. Narrators
-    sit on a fainter halo just beyond the hadith band.
+    placed on a dedicated concentric band outside the outermost Quranic radius,
+    with angular order grouped sequentially by (bookNo, hadithNo) so each
+    Bukhari book forms one coherent arc. Narrators sit on a fainter halo just
+    beyond the hadith band.
     """
     base_nodes = ctx["base_nodes"]
     merged = ctx["merged"]
@@ -953,60 +942,56 @@ def compute_positions(ctx: dict) -> dict[str, dict]:
         book_spans[book_no] = (cursor, span)
         cursor += span + BOOK_ARC_GAP_RAD
 
-    positions: dict[str, dict] = {hid: {} for hid in ctx["hadith_by_id"]}
-    positions.update({nid: {} for nid in ctx["narrator_by_id"]})
+    positions: dict[str, list[float]] = {hid: [] for hid in ctx["hadith_by_id"]}
+    positions.update({nid: [] for nid in ctx["narrator_by_id"]})
 
-    for layout in LAYOUTS:
-        max_quran_radius = _quran_outer_radius(base_nodes, layout)
+    max_quran_radius = _quran_outer_radius(base_nodes)
 
-        hadith_inner = max_quran_radius * HADITH_BAND_MIN_FACTOR
-        hadith_outer = max_quran_radius * HADITH_BAND_MAX_FACTOR
-        hadith_lane_step = (
-            (hadith_outer - hadith_inner) / (HADITH_RING_LANES - 1)
-            if HADITH_RING_LANES > 1
-            else 0.0
-        )
+    hadith_inner = max_quran_radius * HADITH_BAND_MIN_FACTOR
+    hadith_outer = max_quran_radius * HADITH_BAND_MAX_FACTOR
+    hadith_lane_step = (
+        (hadith_outer - hadith_inner) / (HADITH_RING_LANES - 1)
+        if HADITH_RING_LANES > 1
+        else 0.0
+    )
 
-        global_hidx = 0
-        for book_no in book_nos:
-            book_list = per_book[book_no]
-            start, span = book_spans[book_no]
-            count = len(book_list)
-            for j, h in enumerate(book_list):
-                hid = h["id"]
-                theta = start + span * ((j + 0.5) / count)
-                lane = global_hidx % HADITH_RING_LANES
-                radius = hadith_inner + lane * hadith_lane_step
-                x = radius * math.cos(theta)
-                z = radius * math.sin(theta)
-                y = _outer_band_y(layout, theta, lane, HADITH_RING_LANES)
-                positions[hid][layout] = [round(x, 2), round(y, 2), round(z, 2)]
-                global_hidx += 1
-
-        narrator_inner = max_quran_radius * NARRATOR_HALO_MIN_FACTOR
-        narrator_outer = max_quran_radius * NARRATOR_HALO_MAX_FACTOR
-        narrator_lane_step = (
-            (narrator_outer - narrator_inner) / (NARRATOR_HALO_LANES - 1)
-            if NARRATOR_HALO_LANES > 1
-            else 0.0
-        )
-        narrator_count = len(narrators_sorted)
-        for ni, n in enumerate(narrators_sorted):
-            nid = n["id"]
-            theta = (2.0 * math.pi * (ni + 0.5) / max(1, narrator_count)) + NARRATOR_ANGLE_OFFSET
-            lane = ni % NARRATOR_HALO_LANES
-            radius = narrator_inner + lane * narrator_lane_step
+    global_hidx = 0
+    for book_no in book_nos:
+        book_list = per_book[book_no]
+        start, span = book_spans[book_no]
+        count = len(book_list)
+        for j, h in enumerate(book_list):
+            hid = h["id"]
+            theta = start + span * ((j + 0.5) / count)
+            lane = global_hidx % HADITH_RING_LANES
+            radius = hadith_inner + lane * hadith_lane_step
             x = radius * math.cos(theta)
             z = radius * math.sin(theta)
-            y = _outer_band_y(layout, theta, lane, NARRATOR_HALO_LANES) * 1.15
-            positions[nid][layout] = [round(x, 2), round(y, 2), round(z, 2)]
+            y = _outer_band_y(theta, lane, HADITH_RING_LANES)
+            positions[hid] = [round(x, 2), round(y, 2), round(z, 2)]
+            global_hidx += 1
 
-        missing = [
-            nid for nid, layouts in positions.items()
-            if layout not in layouts
-        ]
-        if missing:
-            raise ValidationError(f"missing generated positions in {layout}: {missing[:5]}")
+    narrator_inner = max_quran_radius * NARRATOR_HALO_MIN_FACTOR
+    narrator_outer = max_quran_radius * NARRATOR_HALO_MAX_FACTOR
+    narrator_lane_step = (
+        (narrator_outer - narrator_inner) / (NARRATOR_HALO_LANES - 1)
+        if NARRATOR_HALO_LANES > 1
+        else 0.0
+    )
+    narrator_count = len(narrators_sorted)
+    for ni, n in enumerate(narrators_sorted):
+        nid = n["id"]
+        theta = (2.0 * math.pi * (ni + 0.5) / max(1, narrator_count)) + NARRATOR_ANGLE_OFFSET
+        lane = ni % NARRATOR_HALO_LANES
+        radius = narrator_inner + lane * narrator_lane_step
+        x = radius * math.cos(theta)
+        z = radius * math.sin(theta)
+        y = _outer_band_y(theta, lane, NARRATOR_HALO_LANES) * 1.15
+        positions[nid] = [round(x, 2), round(y, 2), round(z, 2)]
+
+    missing = [nid for nid, pos in positions.items() if len(pos) != 3]
+    if missing:
+        raise ValidationError(f"missing generated positions: {missing[:5]}")
     return positions
 
 
@@ -1122,7 +1107,6 @@ def build(seed: dict, merged: dict, manifest: dict, base: dict, ctx: dict) -> tu
             "sourceName": source_name,
             "sourceCommit": source_commit,
         },
-        "layouts": list(LAYOUTS),
         "notes": notes,
         "nodes": nodes_out,
         "edges": edges_compact,

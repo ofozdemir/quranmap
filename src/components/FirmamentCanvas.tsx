@@ -9,7 +9,6 @@ import type {
   GraphEdge,
   GraphNode,
   IsnadChain,
-  LayoutMode,
   Locale,
   NodeType,
   PathStep,
@@ -33,7 +32,6 @@ interface FirmamentCanvasProps {
   nodesById: Map<string, GraphNode>;
   adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>;
   chains: IsnadChain[];
-  layoutMode: LayoutMode;
   locale: Locale;
   visibleTypes: Set<NodeType>;
   activeLayers: Set<ProvenanceLayer>;
@@ -147,7 +145,6 @@ export default function FirmamentCanvas({
   nodesById,
   adjacency,
   chains,
-  layoutMode,
   locale,
   visibleTypes,
   activeLayers,
@@ -177,7 +174,6 @@ export default function FirmamentCanvas({
     nodesById,
     adjacency,
     chains,
-    layoutMode,
     locale,
     visibleTypes,
     activeLayers,
@@ -200,7 +196,6 @@ export default function FirmamentCanvas({
     nodesById,
     adjacency,
     chains,
-    layoutMode,
     locale,
     visibleTypes,
     activeLayers,
@@ -402,8 +397,6 @@ export default function FirmamentCanvas({
     controls: OrbitControls;
     starGeo: THREE.BufferGeometry;
     edgeGroup: THREE.Group;
-    ringGroup: THREE.Group;
-    targetPositions: Float32Array;
     currentPositions: Float32Array;
     updateAttributes: () => void;
     rebuildEdges: () => void;
@@ -491,7 +484,7 @@ export default function FirmamentCanvas({
     });
     scene.add(new THREE.Points(bgGeo, bgMat));
 
-    // 2. Cosmic guide rings for Firmament mode
+    // 2. Cosmic guide rings for the permanent Rings layout
     const ringGroup = new THREE.Group();
     const makeRing = (radius: number, color: number, opacity: number, tiltX = 0) => {
       const segs = 180;
@@ -516,7 +509,7 @@ export default function FirmamentCanvas({
     let quranOuterRadius = 0;
     for (const n of nodes) {
       if (n.type === "hadith" || n.type === "narrator") continue;
-      const p = n.pos.firmament;
+      const p = n.pos;
       const r = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
       if (r > quranOuterRadius) quranOuterRadius = r;
     }
@@ -533,7 +526,6 @@ export default function FirmamentCanvas({
     const nodeIndexMap = new Map<string, number>();
     for (let i = 0; i < count; i++) nodeIndexMap.set(nodes[i].id, i);
     const currentPositions = new Float32Array(count * 3);
-    const targetPositions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const alphas = new Float32Array(count);
@@ -545,13 +537,10 @@ export default function FirmamentCanvas({
     const tmpColor = new THREE.Color();
     for (let i = 0; i < count; i++) {
       const n = nodes[i];
-      const p = n.pos[propsRef.current.layoutMode];
+      const p = n.pos;
       currentPositions[i * 3] = p[0];
       currentPositions[i * 3 + 1] = p[1];
       currentPositions[i * 3 + 2] = p[2];
-      targetPositions[i * 3] = p[0];
-      targetPositions[i * 3 + 1] = p[1];
-      targetPositions[i * 3 + 2] = p[2];
 
       tmpColor.set(getNodeColorHex(n));
       colors[i * 3] = tmpColor.r;
@@ -770,7 +759,6 @@ export default function FirmamentCanvas({
         adjacency: adj,
         chains: chainList,
         activeLayers: layers,
-        layoutMode: lMode,
         nodesById: nMap,
         showIsnadChains: showIsnad,
         authenticityFilter: authFilter,
@@ -790,8 +778,8 @@ export default function FirmamentCanvas({
         dashSize = 2.2,
         gapSize = 1.5
       ) => {
-        const pa = a.pos[lMode];
-        const pb = b.pos[lMode];
+        const pa = a.pos;
+        const pb = b.pos;
         const va = new THREE.Vector3(pa[0], pa[1], pa[2]);
         const vb = new THREE.Vector3(pb[0], pb[1], pb[2]);
         const mid = new THREE.Vector3().addVectors(va, vb).multiplyScalar(0.5);
@@ -1150,7 +1138,7 @@ export default function FirmamentCanvas({
         }
         if (milestoneNodes.length >= 2) {
           const curvePoints = milestoneNodes.map((n) => {
-            const p = n.pos[lMode];
+            const p = n.pos;
             return new THREE.Vector3(p[0], p[1], p[2]);
           });
           const curve = new THREE.CatmullRomCurve3(
@@ -1229,8 +1217,8 @@ export default function FirmamentCanvas({
             kind: GraphEdge["kind"],
             companionColor?: string
           ) => {
-            const pa = a.pos[lMode];
-            const pb = b.pos[lMode];
+            const pa = a.pos;
+            const pb = b.pos;
             const va = new THREE.Vector3(pa[0], pa[1], pa[2]);
             const vb = new THREE.Vector3(pb[0], pb[1], pb[2]);
             const mid = new THREE.Vector3()
@@ -1322,8 +1310,6 @@ export default function FirmamentCanvas({
       controls,
       starGeo,
       edgeGroup,
-      ringGroup,
-      targetPositions,
       currentPositions,
       updateAttributes,
       rebuildEdges,
@@ -1517,19 +1503,6 @@ export default function FirmamentCanvas({
       const elapsed = clock.getElapsedTime();
       starMat.uniforms.uTime.value = elapsed;
 
-      // Smoothly interpolate star coordinates when switching layouts
-      let posChanged = false;
-      for (let i = 0; i < currentPositions.length; i++) {
-        const diff = targetPositions[i] - currentPositions[i];
-        if (Math.abs(diff) > 0.04) {
-          currentPositions[i] += diff * 0.085;
-          posChanged = true;
-        }
-      }
-      if (posChanged) {
-        starGeo.attributes.position.needsUpdate = true;
-      }
-
       // Smoothly interpolate per-star alpha so book isolation / focus dimming
       // fades instead of snapping.
       let alphaChanged = false;
@@ -1718,20 +1691,6 @@ export default function FirmamentCanvas({
     };
   }, [nodes]);
 
-  // Update target 3D coordinates & guide ring visibility when layoutMode changes
-  useEffect(() => {
-    const refs = sceneRefs.current;
-    if (!refs) return;
-    for (let i = 0; i < nodes.length; i++) {
-      const p = nodes[i].pos[layoutMode];
-      refs.targetPositions[i * 3] = p[0];
-      refs.targetPositions[i * 3 + 1] = p[1];
-      refs.targetPositions[i * 3 + 2] = p[2];
-    }
-    refs.ringGroup.visible = layoutMode === "firmament";
-    refs.rebuildEdges();
-  }, [layoutMode, nodes]);
-
   // Refresh attributes & edges on filter, selection, hover, or path updates
   useEffect(() => {
     const refs = sceneRefs.current;
@@ -1762,7 +1721,7 @@ export default function FirmamentCanvas({
     for (const id of highlightedNodeIds) {
       const node = nodesById.get(id);
       if (!node) continue;
-      const p = node.pos[layoutMode];
+      const p = node.pos;
       if (!p) continue;
       pts.push(new THREE.Vector3(p[0], p[1], p[2]));
     }
@@ -1793,7 +1752,7 @@ export default function FirmamentCanvas({
       endTarget: center.clone(),
       progress: 0,
     };
-  }, [highlightedNodeIds, layoutMode, nodesById]);
+  }, [highlightedNodeIds, nodesById]);
 
   // Fly camera to focused node. For ayah/hadith selections, frame the outer
   // hadith ring together with its linked Quranic ayah(s) so the inward
@@ -1803,7 +1762,7 @@ export default function FirmamentCanvas({
     if (!refs || !selectedNodeId || focusSeq === 0) return;
     const node = nodesById.get(selectedNodeId);
     if (!node) return;
-    const p = node.pos[layoutMode];
+    const p = node.pos;
     const target = new THREE.Vector3(p[0], p[1], p[2]);
     const offsetDir = new THREE.Vector3()
       .subVectors(refs.camera.position, refs.controls.target)
@@ -1832,7 +1791,7 @@ export default function FirmamentCanvas({
         ) {
           continue;
         }
-        const lp = linked.pos[layoutMode];
+        const lp = linked.pos;
         arcPoints.push(new THREE.Vector3(lp[0], lp[1], lp[2]));
       }
       if (arcPoints.length > 1) {
@@ -1866,7 +1825,7 @@ export default function FirmamentCanvas({
       endTarget,
       progress: 0,
     };
-  }, [focusSeq, selectedNodeId, nodesById, adjacency, layoutMode]);
+  }, [focusSeq, selectedNodeId, nodesById, adjacency]);
 
   // Reset camera view
   useEffect(() => {
@@ -1889,13 +1848,13 @@ export default function FirmamentCanvas({
     if (!refs || !journey) return;
     const activeNode = nodesById.get(journey.activeNodeId);
     if (!activeNode) return;
-    const ap = activeNode.pos[layoutMode];
+    const ap = activeNode.pos;
     const activeTarget = new THREE.Vector3(ap[0], ap[1], ap[2]);
     const pts: THREE.Vector3[] = [activeTarget.clone()];
     for (const sid of journey.supportIds) {
       const sn = nodesById.get(sid);
       if (!sn) continue;
-      const sp = sn.pos[layoutMode];
+      const sp = sn.pos;
       pts.push(new THREE.Vector3(sp[0], sp[1], sp[2]));
     }
 
@@ -1945,7 +1904,7 @@ export default function FirmamentCanvas({
       endTarget,
       progress: 0,
     };
-  }, [journey, layoutMode, nodesById]);
+  }, [journey, nodesById]);
 
   return (
     <div

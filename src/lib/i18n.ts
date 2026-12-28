@@ -1,4 +1,4 @@
-import type { Locale, NodeType, ProvenanceLayer, LayoutMode, EdgeKind, VerificationStatus } from "@/types/firmament";
+import type { Locale, NodeType, ProvenanceLayer, EdgeKind, VerificationStatus } from "@/types/firmament";
 
 export const NODE_COLORS: Record<NodeType, string> = {
   ayah: "#f0c15a",
@@ -38,17 +38,6 @@ export const TEXTS = {
     resetView: "Kamerayı Sıfırla",
     statsLabel: "yıldız •",
     edgesLabel: "bağlantı",
-    layoutTitle: "3D Uzay Düzeni",
-    layouts: {
-      firmament: "Gök Kubbe Halkaları",
-      spiral: "Nüzul Sarmalı",
-      sphere: "Takımyıldızı Küre",
-    } as Record<LayoutMode, string>,
-    layoutShort: {
-      firmament: "Halkalar",
-      spiral: "Sarmal",
-      sphere: "Küre",
-    } as Record<LayoutMode, string>,
     nodeTypesTitle: "Varlık Türleri",
     nodeTypes: {
       ayah: "Ayetler (6.236)",
@@ -282,17 +271,6 @@ export const TEXTS = {
     resetView: "Reset Camera",
     statsLabel: "stars •",
     edgesLabel: "links",
-    layoutTitle: "3D Spatial Layout",
-    layouts: {
-      firmament: "Firmament Rings",
-      spiral: "Revelation Spiral",
-      sphere: "Constellation Sphere",
-    } as Record<LayoutMode, string>,
-    layoutShort: {
-      firmament: "Rings",
-      spiral: "Spiral",
-      sphere: "Sphere",
-    } as Record<LayoutMode, string>,
     nodeTypesTitle: "Entity Types",
     nodeTypes: {
       ayah: "Verses (6,236)",

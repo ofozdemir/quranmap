@@ -27,7 +27,6 @@ import type {
   HadithNarratorsData,
   HadithSearchIndex,
   IsnadChain,
-  LayoutMode,
   Locale,
   NarratorGeneration,
   NarratorGenerationFilter,
@@ -101,8 +100,6 @@ const ALL_LAYERS: ProvenanceLayer[] = [
 
 const EMPTY_CHAINS: IsnadChain[] = [];
 
-const LAYOUT_MODES: LayoutMode[] = ["firmament", "spiral", "sphere"];
-
 export default function QuranFirmamentApp() {
   const [locale, setLocale] = useState<Locale>("tr");
   const [graph, setGraph] = useState<FirmamentGraphData | null>(null);
@@ -123,7 +120,6 @@ export default function QuranFirmamentApp() {
   const [hadithSearch, setHadithSearch] = useState<HadithSearchIndex | null>(null);
   const [hadithSearchLoading, setHadithSearchLoading] = useState(false);
 
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>("firmament");
   const [visibleTypes, setVisibleTypes] = useState<Set<NodeType>>(
     () => new Set(ALL_NODE_TYPES)
   );
@@ -171,7 +167,6 @@ export default function QuranFirmamentApp() {
   // Phase 25 — chronological Sîret guided journey (7 milestones, 610–632).
   const [journeyActive, setJourneyActive] = useState(false);
   const [journeyStepIndex, setJourneyStepIndex] = useState(0);
-  const preJourneyLayoutRef = useRef<LayoutMode>("firmament");
 
   // Phase 26 — in-app Guide & Methodology modal + first-visit pulse hint.
   const [guideOpen, setGuideOpen] = useState(false);
@@ -396,7 +391,6 @@ export default function QuranFirmamentApp() {
   const leaveJourneyState = useCallback(() => {
     setJourneyActive(false);
     setJourneyStepIndex(0);
-    setLayoutMode(preJourneyLayoutRef.current);
   }, []);
 
   const closeSiretJourney = useCallback(() => {
@@ -406,7 +400,6 @@ export default function QuranFirmamentApp() {
 
   const openSiretJourney = useCallback(() => {
     if (siretSteps.length === 0) return;
-    preJourneyLayoutRef.current = layoutMode;
     setJourneyStepIndex(0);
     setJourneyActive(true);
     setSelectedNodeId(null);
@@ -421,7 +414,6 @@ export default function QuranFirmamentApp() {
     setRevelationFilter("all");
     setSurahFilter(null);
     setAuthenticityFilter("all");
-    setLayoutMode("firmament");
     setActiveLayers((prev) =>
       prev.has("hadith") ? prev : new Set(prev).add("hadith")
     );
@@ -432,7 +424,7 @@ export default function QuranFirmamentApp() {
       next.add("ayah");
       return next;
     });
-  }, [siretSteps.length, layoutMode]);
+  }, [siretSteps.length]);
 
   const goToJourneyStep = useCallback(
     (target: number | ((prev: number) => number)) => {
@@ -476,7 +468,6 @@ export default function QuranFirmamentApp() {
     if (journeyActive) {
       setJourneyActive(false);
       setJourneyStepIndex(0);
-      setLayoutMode(preJourneyLayoutRef.current);
     }
     setSelectedNodeId(null);
     setNav({ history: [], index: -1 });
@@ -971,7 +962,6 @@ export default function QuranFirmamentApp() {
         nodesById={nodesById}
         adjacency={adjacency}
         chains={chains}
-        layoutMode={layoutMode}
         locale={locale}
         visibleTypes={visibleTypes}
         activeLayers={activeLayers}
@@ -1032,32 +1022,6 @@ export default function QuranFirmamentApp() {
 
         {/* Quick Toolbar */}
         <div className="pointer-events-auto order-2 flex flex-wrap items-center gap-1 sm:gap-2 md:order-3">
-          <div
-            role="group"
-            aria-label={t.layoutTitle}
-            className="flex items-center rounded-xl border border-white/15 bg-slate-950/75 p-0.5 backdrop-blur-xl"
-          >
-            {LAYOUT_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => {
-                  if (journeyActive) leaveJourneyState();
-                  setLayoutMode(mode);
-                }}
-                aria-pressed={layoutMode === mode}
-                title={t.layouts[mode]}
-                className={`rounded-lg px-1.5 py-1.5 text-[10px] font-medium transition sm:px-2 sm:text-[11px] ${
-                  layoutMode === mode
-                    ? "bg-amber-400/20 text-amber-100 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.3)]"
-                    : "text-slate-300 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {t.layoutShort[mode]}
-              </button>
-            ))}
-          </div>
-
           <button
             type="button"
             onClick={() => {
@@ -1138,8 +1102,6 @@ export default function QuranFirmamentApp() {
         <aside className="absolute left-3 top-28 z-20 sm:left-4 sm:top-20">
           <FilterPanel
             locale={locale}
-            layoutMode={layoutMode}
-            onLayoutChange={setLayoutMode}
             visibleTypes={visibleTypes}
             onToggleType={handleToggleType}
             activeLayers={activeLayers}

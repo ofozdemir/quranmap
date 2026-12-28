@@ -43,13 +43,11 @@ Touch devices support drag-to-orbit, pinch-to-zoom and tap-to-inspect.
 
 ---
 
-## 3. Three layouts / Üç 3D yerleşim
+## 3. Firmament Rings layout / Gök Kubbe Halkaları yerleşimi
 
-Switch instantly from the top-bar segmented control:
+The 3D scene permanently uses the **Firmament Rings (Gök Kubbe Halkaları)** layout: concentric Meccan (gold) and Medinan (blue) surah rings with the Qur'anic core at the centre and the Sahih al-Bukhari hadith band on the outer orbital ring.
 
-1. **Rings / Halkalar — Firmament Rings (Gök Kubbe Halkaları):** concentric Meccan (gold) and Medinan (blue) surah rings with the Qur'anic core at the centre and the hadith band on the outside.
-2. **Spiral / Sarmal — Revelation Spiral (Nüzul Sarmalı):** a chronological spiral following revelation order (nuzul) from 1 to 114.
-3. **Sphere / Küre — Constellation Sphere (Takımyıldızı Küre):** a spherical network highlighting concept, root and story relationships.
+3B sahne kalıcı olarak **Gök Kubbe Halkaları** yerleşimini kullanır: iç içe Mekkî (altın) ve Medenî (gök mavisi) sure halkaları, merkezde Kur'an çekirdeği ve dış yörünge halkasında Sahih-i Buhârî hadis bandı.
 
 ---
 
@@ -110,9 +108,9 @@ Examples:
 
 ---
 
-## 8. Compact mode, layout and language tips
+## 8. Compact mode and language tips
 
-- Use the **search bar**, **Layers & Filters** and **Connect** drawers from the top toolbar.
+- Use the **search bar**, **Layers & Filters** (including the **Labels / Etiketler** toggle) and **Connect** drawers from the top toolbar.
 - Toggle **TR / EN** at any time; graph names, guides, verification badges and links update together.
 - The `?` Guide modal has five tabs: Overview & 3D UI, Methodology, Verification, Search & Connect, and Sources & Credits — the last one contains report-issue, wiki and contact links.
 - Keyboard: `Alt + ←/→` history, `←/→` journey steps, `Esc` closes any overlay.

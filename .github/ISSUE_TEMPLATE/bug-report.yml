@@ -37,18 +37,6 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: layout-mode
-    attributes:
-      label: Layout mode
-      description: Which 3D layout was active?
-      options:
-        - "Rings (Gök Kubbe Halkaları / Firmament Rings)"
-        - "Spiral (Nüzul Sarmalı / Revelation Spiral)"
-        - "Sphere (Takımyıldızı Küre / Constellation Sphere)"
-        - "Not applicable / all layouts"
-    validations:
-      required: true
-  - type: dropdown
     id: area
     attributes:
       label: Area

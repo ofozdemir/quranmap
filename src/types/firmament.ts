@@ -1,7 +1,5 @@
 export type Locale = "tr" | "en";
 
-export type LayoutMode = "firmament" | "spiral" | "sphere";
-
 /**
  * Connect pathfinding mode:
  *  - "concise": shortest concept backbone, with evidence verses expanded inline
@@ -112,11 +110,8 @@ export interface GraphNode {
   nuzul?: number;
   sajda?: boolean;
   deg: number;
-  pos: {
-    firmament: [number, number, number];
-    spiral: [number, number, number];
-    sphere: [number, number, number];
-  };
+  /** [x, y, z] coordinates in the permanent Rings (Gök Kubbe Halkaları) layout. */
+  pos: [number, number, number];
   hadithRef?: HadithRef;
   narratorRef?: NarratorRef;
   /** Arabic name forms that can appear inside an isnad text (validation only). */
@@ -294,7 +289,7 @@ export interface CompactHadithNode {
   nameTr: string;
   nameEn: string;
   nameAr: string;
-  /** [x,y,z] when all layouts share the same coordinates, otherwise 9 values in layouts order. */
+  /** [x, y, z] coordinates in the Rings layout. */
   pos: number[];
   hadithRef: {
     bookNo: number;
@@ -339,7 +334,6 @@ export type CompactChainRow = [
 export interface CompactHadithMetaData {
   schemaVersion: 2;
   meta: HadithMetaData["meta"];
-  layouts: LayoutMode[];
   notes: [string, string][];
   nodes: CompactMetaNode[];
   edges: CompactEdgeRow[];
