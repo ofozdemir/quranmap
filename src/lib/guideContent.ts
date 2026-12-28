@@ -112,6 +112,15 @@ export interface GuideContent {
     statsNote: string;
     academicTitle: string;
     academic: string;
+    feedbackTitle: string;
+    feedbackBody: string;
+    issueLabel: string;
+    issueHint: string;
+    wikiLabel: string;
+    wikiHint: string;
+    contactLabel: string;
+    contactHint: string;
+    externalNote: string;
   };
 }
 
@@ -405,6 +414,16 @@ export const GUIDE_CONTENT: Record<Locale, GuideContent> = {
       academicTitle: "Akademik Not",
       academic:
         "Bu proje dijital bir keşif aracıdır; fetva veya kesin tefsir otoritesi değildir. Bağlantılar keşif ve araştırmaya yardımcı olmak için sunulur. Dini hüküm ve ayrıntılı anlam için lütfen birincil klasik kaynaklara ve yetkin âlimlere başvurun.",
+      feedbackTitle: "Geri Bildirim & Dokümantasyon",
+      feedbackBody:
+        "Bağlantı hatası, eksik tercüme, sebeb-i nüzul önerisi veya teknik bir sorun mu buldunuz? GitHub üzerinden yapılandırılmış bir kayıt açın ya da teknik wiki'yi inceleyin.",
+      issueLabel: "Hata Bildir / Geri Bildirim",
+      issueHint: "GitHub Issues üzerinden şablonla yeni kayıt açın",
+      wikiLabel: "Wiki / Teknik Dokümantasyon",
+      wikiHint: "Kullanım kılavuzu, metodoloji ve mimari notları",
+      contactLabel: "İletişim (Faruk Özdemir)",
+      contactHint: "GitHub kullanmayanlar için alternatif iletişim formu",
+      externalNote: "Tüm bağlantılar yeni sekmede açılır.",
     },
   },
   en: {
@@ -696,6 +715,16 @@ export const GUIDE_CONTENT: Record<Locale, GuideContent> = {
       academicTitle: "Academic Note",
       academic:
         "This project is a digital exploration tool, not a fatwa or definitive tafsir authority. Links are provided to aid exploration and study. For religious rulings and detailed meaning, always consult primary classical sources and qualified scholars.",
+      feedbackTitle: "Feedback & Documentation",
+      feedbackBody:
+        "Found a link error, a missing translation, an asbab al-nuzul suggestion, or a technical issue? Open a structured GitHub issue or browse the technical wiki.",
+      issueLabel: "Report Issue / Feedback",
+      issueHint: "Open a new structured GitHub issue",
+      wikiLabel: "Wiki / Technical Docs",
+      wikiHint: "User guide, methodology and architecture notes",
+      contactLabel: "Contact (Faruk Özdemir)",
+      contactHint: "Alternative contact form for non-GitHub users",
+      externalNote: "All links open in a new tab.",
     },
   },
 };

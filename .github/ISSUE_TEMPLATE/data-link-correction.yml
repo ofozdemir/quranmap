@@ -1,0 +1,82 @@
+name: "Data / Link Correction"
+description: "Report an ayah–hadith link error, a missing translation, or suggest an asbab al-nuzul entry."
+title: "[Data] "
+labels:
+  - "data-correction"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve the corpus. Please cite a primary source or verified reference wherever possible. Do not include speculative attributions; automatic `asbab_nuzul` links are intentionally never generated without a curated reference.
+  - type: dropdown
+    id: correction-type
+    attributes:
+      label: Correction type
+      description: What kind of data issue are you reporting?
+      options:
+        - Ayah–hadith link error
+        - Missing or incorrect translation
+        - Asbab al-nuzul suggestion
+        - Other data issue
+    validations:
+      required: true
+  - type: input
+    id: ayah-ref
+    attributes:
+      label: "Ayah reference (surah:ayah)"
+      description: "Use the `surah:ayah` format, e.g. `2:255` or `5:3`."
+      placeholder: "2:255"
+    validations:
+      required: true
+  - type: input
+    id: hadith-ref
+    attributes:
+      label: "Hadith reference"
+      description: "Use the Sahih al-Bukhari numbering shown in the app, e.g. `Bukhari 8` (or `Bukhari 4786`)."
+      placeholder: "Bukhari 8"
+  - type: dropdown
+    id: current-link-kind
+    attributes:
+      label: Current link type (if applicable)
+      description: Which edge or verification state is involved?
+      options:
+        - "asbab_nuzul"
+        - "explains"
+        - "confirms"
+        - "translation / text"
+        - "Not sure / other"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current
+      description: What does the app currently show (link, text, translation, or missing data)?
+      placeholder: "Currently linked to ... / Currently shows ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should it show instead?
+      placeholder: "It should link to ... / The translation should read ..."
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source / Reference
+      description: "Classical commentary or tahqiq reference (e.g. Fath al-Bari, Tecrid-i Sarih), edition, URL, or citation."
+      placeholder: "Fath al-Bari, vol. ..., p. ...; or https://..."
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have checked the app's Guide & Methodology modal and the wiki methodology page.
+          required: true
+        - label: I have not included any private or sensitive information.
+          required: true

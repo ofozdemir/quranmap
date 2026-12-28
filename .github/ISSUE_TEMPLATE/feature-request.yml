@@ -1,0 +1,53 @@
+name: "Feature Request"
+description: "Suggest a new guided journey, hadith book, or visualization idea."
+title: "[Feature] "
+labels:
+  - "enhancement"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea. Quran-first epistemology is a core constraint: paths and suggestions should keep the Quranic backbone primary and treat hadiths as supplementary bayan/application.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: What kind of idea is this?
+      options:
+        - New guided journey
+        - New hadith book / corpus expansion
+        - Visualization / 3D idea
+        - Search / Connect idea
+        - Accessibility / mobile / UX
+        - Documentation / data tooling
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the idea and the problem it solves.
+      placeholder: "I would like ... because ..."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed details / references
+      description: "For journeys: suggested ayah/hadith anchors. For books: Bukhari book number or edition. For visualizations: sketch or reference."
+      placeholder: "Suggested verses: ... / Book: ..."
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any existing features or workarounds you have tried.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: This request keeps Quranic verses and verified links as the primary structure.
+          required: true
+        - label: I checked the wiki and existing issues for duplicates.
+          required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Wiki / Technical Docs
+    url: https://github.com/ofozdemir/quranmap/wiki
+    about: User guide, methodology, verification rules and technical architecture documentation.
+  - name: Contact / İletişim (Faruk Özdemir)
+    url: https://farukozdemir.com/#iletisim
+    about: Alternative contact form for users who prefer not to use GitHub.

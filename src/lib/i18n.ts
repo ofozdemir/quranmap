@@ -265,6 +265,9 @@ export const TEXTS = {
     isnadDetailLink: "Râviyi İncele",
     hadithMatnLabel: "Hadis Metni",
     sourceReferenceLabel: "Kaynak Künyesi",
+    reportIssue: "Hata Bildir / Geri Bildirim",
+    wikiDocs: "Wiki / Teknik Dokümantasyon",
+    externalLinkHint: "Yeni sekmede açılır",
   },
   en: {
     appTitle: "Quran Firmament",
@@ -507,5 +510,8 @@ export const TEXTS = {
     isnadDetailLink: "Inspect Narrator",
     hadithMatnLabel: "Hadith Text",
     sourceReferenceLabel: "Source Reference",
+    reportIssue: "Report Issue / Feedback",
+    wikiDocs: "Wiki / Technical Docs",
+    externalLinkHint: "Opens in a new tab",
   },
 } as const;

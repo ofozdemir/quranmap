@@ -12,8 +12,11 @@ import {
   Compass,
   Copy,
   Database,
+  ExternalLink,
   GitCompare,
+  Github,
   Info,
+  Mail,
   Keyboard,
   Layers,
   Move,
@@ -32,6 +35,11 @@ import {
   VERIFICATION_COLORS,
 } from "@/lib/hadith";
 import { AYAH_MEDINAN_COLOR, NODE_COLORS } from "@/lib/i18n";
+import {
+  CONTACT_URL,
+  GITHUB_ISSUES_CHOOSER_URL,
+  GITHUB_WIKI_URL,
+} from "@/lib/links";
 import NodeMarker from "./NodeMarker";
 import VerificationBadge from "./VerificationBadge";
 
@@ -657,6 +665,74 @@ export default function GuideModal({
         <p className="mt-1.5 text-[11px] leading-relaxed text-amber-50/80 sm:text-xs">
           {content.sources.academic}
         </p>
+      </section>
+
+      <section className="rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-cyan-400/[0.06] via-slate-900/50 to-emerald-400/[0.04] p-4">
+        <h4 className="flex items-center gap-2 text-xs font-semibold text-cyan-100 sm:text-sm">
+          <Github className="h-4 w-4 shrink-0 text-cyan-300" />
+          {content.sources.feedbackTitle}
+        </h4>
+        <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300 sm:text-xs">
+          {content.sources.feedbackBody}
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <a
+            href={GITHUB_ISSUES_CHOOSER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${content.sources.issueHint} • ${content.sources.externalNote}`}
+            className="group flex items-start gap-2.5 rounded-xl border border-amber-300/35 bg-amber-400/10 px-3 py-2.5 transition hover:border-amber-300/60 hover:bg-amber-400/15"
+          >
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-300/35 bg-amber-400/15 text-amber-200">
+              <Github className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-100">
+                {content.sources.issueLabel}
+                <ExternalLink className="h-3 w-3 shrink-0 text-amber-300/70" />
+              </span>
+              <span className="mt-0.5 block text-[10px] leading-snug text-slate-400">
+                {content.sources.issueHint}
+              </span>
+            </span>
+          </a>
+          <a
+            href={GITHUB_WIKI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${content.sources.wikiHint} • ${content.sources.externalNote}`}
+            className="group flex items-start gap-2.5 rounded-xl border border-cyan-300/35 bg-cyan-400/10 px-3 py-2.5 transition hover:border-cyan-300/60 hover:bg-cyan-400/15"
+          >
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cyan-300/35 bg-cyan-400/15 text-cyan-200">
+              <BookOpen className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-cyan-100">
+                {content.sources.wikiLabel}
+                <ExternalLink className="h-3 w-3 shrink-0 text-cyan-300/70" />
+              </span>
+              <span className="mt-0.5 block text-[10px] leading-snug text-slate-400">
+                {content.sources.wikiHint}
+              </span>
+            </span>
+          </a>
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/10 pt-2.5">
+          <a
+            href={CONTACT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${content.sources.contactHint} • ${content.sources.externalNote}`}
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300 underline-offset-4 transition hover:text-amber-100 hover:underline"
+          >
+            <Mail className="h-3 w-3 shrink-0 text-slate-400" />
+            {content.sources.contactLabel}
+            <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-500" />
+          </a>
+          <span className="text-[10px] text-slate-500">
+            {content.sources.contactHint}
+          </span>
+        </div>
       </section>
     </div>
   );

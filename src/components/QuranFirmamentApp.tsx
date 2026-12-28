@@ -2,9 +2,12 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  BookOpen,
   CircleHelp,
   Compass,
+  ExternalLink,
   GitCompare,
+  Github,
   Globe,
   Layers,
   Library,
@@ -56,6 +59,7 @@ import {
   type SmartQueryResult,
 } from "@/lib/smartQuery";
 import { GUIDE_CONTENT } from "@/lib/guideContent";
+import { GITHUB_ISSUES_CHOOSER_URL, GITHUB_WIKI_URL } from "@/lib/links";
 import {
   SIRET_JOURNEY,
   resolveSiretJourney,
@@ -1410,7 +1414,7 @@ export default function QuranFirmamentApp() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/10 bg-slate-950/65 px-4 py-1 text-[11px] text-slate-400 backdrop-blur-md sm:rounded-full">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/10 bg-slate-950/65 px-4 py-1 text-[11px] text-slate-400 backdrop-blur-md sm:rounded-full">
           <span className="flex items-center gap-1.5">
             <NodeMarker shape="star" color="#f0c15a" />
             {t.meccanRingLabel}
@@ -1450,6 +1454,29 @@ export default function QuranFirmamentApp() {
                 : `${hadithNodes.length.toLocaleString("en-US")} Sahih al-Bukhari narrations (${booksIndex ? Object.keys(booksIndex).length : 0} books) • Fawaz Ahmed Hadith API (Unlicense)`
               : t.hadithCoverageNote}
           </span>
+          <span className="hidden text-slate-600 sm:inline">•</span>
+          <a
+            href={GITHUB_ISSUES_CHOOSER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${t.reportIssue} — ${t.externalLinkHint}`}
+            className="inline-flex items-center gap-1 text-slate-400 underline-offset-4 transition hover:text-amber-200 hover:underline"
+          >
+            <Github className="h-3 w-3 shrink-0 text-amber-300/70" />
+            {t.reportIssue}
+            <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-60" />
+          </a>
+          <a
+            href={GITHUB_WIKI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${t.wikiDocs} — ${t.externalLinkHint}`}
+            className="inline-flex items-center gap-1 text-slate-400 underline-offset-4 transition hover:text-cyan-200 hover:underline"
+          >
+            <BookOpen className="h-3 w-3 shrink-0 text-cyan-300/70" />
+            {t.wikiDocs}
+            <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-60" />
+          </a>
         </div>
       </footer>
     </div>

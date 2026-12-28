@@ -1,0 +1,76 @@
+name: "Bug Report"
+description: "Report a 3D rendering, search, audio/UI, or mobile issue."
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Screenshots or a short screen recording help a lot, especially for 3D rendering issues.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect to happen?
+      placeholder: "When I ... the app ... I expected ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps so the issue can be reproduced.
+      placeholder: |
+        1. Open quranmap.farukozdemir.com
+        2. Select ...
+        3. Click ...
+        4. See error
+    validations:
+      required: true
+  - type: input
+    id: browser-device
+    attributes:
+      label: Browser / Device
+      description: Browser version, operating system, and device (e.g. Chrome 131 on Windows 11, Safari on iPhone 15).
+      placeholder: "Chrome 131 / Windows 11 desktop"
+    validations:
+      required: true
+  - type: dropdown
+    id: layout-mode
+    attributes:
+      label: Layout mode
+      description: Which 3D layout was active?
+      options:
+        - "Rings (Gök Kubbe Halkaları / Firmament Rings)"
+        - "Spiral (Nüzul Sarmalı / Revelation Spiral)"
+        - "Sphere (Takımyıldızı Küre / Constellation Sphere)"
+        - "Not applicable / all layouts"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the app is affected?
+      options:
+        - "3D rendering / camera / markers"
+        - "Search / smart queries"
+        - "Audio / calligraphy / UI"
+        - "Hadith inspector / Connect / Journey"
+        - "Mobile / touch"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: locale
+    attributes:
+      label: Interface language
+      description: Turkish (TR) or English (EN) mode, if relevant.
+      placeholder: "TR / EN"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, console logs, or additional context
+      description: Paste any console errors or attach screenshots.
+      render: markdown
