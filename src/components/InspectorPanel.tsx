@@ -14,7 +14,8 @@ import {
 import type {
   GraphEdge,
   GraphNode,
-  HadithTextsData,
+  HadithBookChunk,
+  HadithNarratorsData,
   IsnadChain,
   Locale,
   ProvenanceLayer,
@@ -26,6 +27,7 @@ import { LAYER_COLORS, TEXTS } from "@/lib/i18n";
 import SurahDnaChart from "./SurahDnaChart";
 import HadithInspector from "./HadithInspector";
 import NarratorInspector from "./NarratorInspector";
+import VerificationBadge from "./VerificationBadge";
 
 interface InspectorPanelProps {
   node: GraphNode;
@@ -37,9 +39,10 @@ interface InspectorPanelProps {
   rootAyahs: Record<string, string[]>;
   allRoots?: Record<string, [number, number, number]>;
   activeLayers: Set<ProvenanceLayer>;
-  hadithTexts: HadithTextsData | null;
+  hadithTexts: HadithBookChunk | null;
   hadithTextsLoading: boolean;
   hadithTextsError: string | null;
+  hadithNarrators: HadithNarratorsData | null;
   onRetryHadithTexts: () => void;
   locale: Locale;
   canGoBack: boolean;
@@ -76,6 +79,7 @@ export default function InspectorPanel({
   hadithTexts,
   hadithTextsLoading,
   hadithTextsError,
+  hadithNarrators,
   onRetryHadithTexts,
   locale,
   canGoBack,
@@ -283,7 +287,7 @@ export default function InspectorPanel({
             node={node}
             nodesById={nodesById}
             chains={chains}
-            hadithTexts={hadithTexts}
+            hadithNarrators={hadithNarrators}
             locale={locale}
             onSelectNode={onSelectNode}
           />
@@ -577,6 +581,14 @@ export default function InspectorPanel({
                                 <p className="mt-1 pl-4 text-[10px] leading-relaxed text-amber-100/70">
                                   {locale === "tr" ? edge.tr : edge.en}
                                 </p>
+                                {edge.verificationStatus && (
+                                  <div className="mt-1.5 pl-4">
+                                    <VerificationBadge
+                                      status={edge.verificationStatus}
+                                      locale={locale}
+                                    />
+                                  </div>
+                                )}
                               </button>
                             );
                           })}
@@ -622,6 +634,14 @@ export default function InspectorPanel({
                                   ? ` — ${locale === "tr" ? vPreview.tr : vPreview.en}`
                                   : ""}
                               </div>
+                              {edge.verificationStatus && (
+                                <div className="mt-1 pl-4">
+                                  <VerificationBadge
+                                    status={edge.verificationStatus}
+                                    locale={locale}
+                                  />
+                                </div>
+                              )}
                             </div>
                             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500 group-hover:text-slate-200" />
                           </button>

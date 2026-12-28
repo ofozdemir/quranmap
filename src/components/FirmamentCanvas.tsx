@@ -21,6 +21,10 @@ import {
   getEdgeColor,
   getNodeColorHex,
 } from "@/lib/hadith";
+import {
+  MAX_3D_ISNAD_ARCS,
+  type NarratorLodResult,
+} from "@/lib/narratorLod";
 
 interface FirmamentCanvasProps {
   nodes: GraphNode[];
@@ -33,6 +37,7 @@ interface FirmamentCanvasProps {
   activeLayers: Set<ProvenanceLayer>;
   authenticityFilter: AuthenticityFilter;
   showIsnadChains: boolean;
+  narratorLod: NarratorLodResult;
   revelationFilter: RevelationFilter;
   surahFilter: number | null;
   selectedNodeId: string | null;
@@ -134,6 +139,7 @@ export default function FirmamentCanvas({
   activeLayers,
   authenticityFilter,
   showIsnadChains,
+  narratorLod,
   revelationFilter,
   surahFilter,
   selectedNodeId,
@@ -203,7 +209,7 @@ export default function FirmamentCanvas({
     const pSet = new Set<string>();
     const suppSet = new Set<string>();
     const hadithLayerOn = activeLayers.has("hadith");
-    const chainById = new Map(chains.map((c) => [c.id, c]));
+    const narratorTypeOn = visibleTypes.has("narrator");
 
     if (pathSteps) {
       for (const s of pathSteps) {
@@ -225,30 +231,9 @@ export default function FirmamentCanvas({
       }
     }
 
-    // Narrators revealed by selecting a hadith / narrator, a path or a query highlight.
-    const revealNarrators = new Set<string>();
-    const revealFromNode = (nodeId: string) => {
-      const n = nodesById.get(nodeId);
-      if (!n) return;
-      if (n.type === "hadith" && n.hadithRef) {
-        for (const cid of n.hadithRef.chainIds) {
-          for (const nid of chainById.get(cid)?.narratorIds ?? []) {
-            revealNarrators.add(nid);
-          }
-        }
-      } else if (n.type === "narrator") {
-        for (const c of chains) {
-          if (c.narratorIds.includes(nodeId)) {
-            for (const nid of c.narratorIds) revealNarrators.add(nid);
-          }
-        }
-      }
-    };
-    // Narrators are revealed only by an explicit selection or the Show Isnad
-    // Chains toggle. Path/highlight hadiths do not expose whole chains.
-    if (hadithLayerOn && selectedNodeId) {
-      revealFromNode(selectedNodeId);
-    }
+    // LOD resolves the capped narrator scope (selected chain / path / filtered
+    // generation / preview). The 2D Inspector timeline is never capped.
+    const revealNarrators = narratorLod.visibleIds;
 
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
@@ -260,7 +245,11 @@ export default function FirmamentCanvas({
           (authenticityFilter === "all" ||
             n.hadithRef?.authenticity === authenticityFilter);
       } else if (n.type === "narrator") {
-        baseOk = hadithLayerOn && visibleTypes.has("narrator") && showIsnadChains;
+        baseOk =
+          hadithLayerOn &&
+          narratorTypeOn &&
+          showIsnadChains &&
+          revealNarrators.has(n.id);
       }
       if (baseOk && revelationFilter !== "all" && (n.type === "ayah" || n.type === "surah")) {
         baseOk = n.rev === revelationFilter;
@@ -283,7 +272,14 @@ export default function FirmamentCanvas({
         ok = hadithLayerOn && (baseOk || isExplicit);
       } else if (n.type === "narrator") {
         if (!hadithLayerOn) ok = false;
-        else ok = baseOk || revealNarrators.has(n.id) || isExplicit;
+        else if (showIsnadChains) {
+          // Only the capped LOD scope is eligible; explicit selections/path/highlights
+          // still surface so the user never loses context.
+          ok = (narratorTypeOn && revealNarrators.has(n.id)) || isExplicit;
+        } else {
+          // Show Isnad Chains off: only selection-revealed chain narrators appear.
+          ok = revealNarrators.has(n.id) || isExplicit;
+        }
       }
       mask[i] = ok ? 1 : 0;
     }
@@ -298,11 +294,11 @@ export default function FirmamentCanvas({
   }, [
     nodes,
     adjacency,
-    chains,
     visibleTypes,
     activeLayers,
     authenticityFilter,
     showIsnadChains,
+    narratorLod,
     revelationFilter,
     surahFilter,
     selectedNodeId,
@@ -675,6 +671,9 @@ export default function FirmamentCanvas({
         addArc(a, b, LAYER_COLORS[edge.l], 0.58 * multiplier, 0.16);
       };
 
+      // Total transmitted_to arcs rendered at once are hard-capped for 60 FPS.
+      let isnadArcBudget = MAX_3D_ISNAD_ARCS;
+
       // Draw active node's provenance-colored edges
       const inspectId = selId || hovId;
       if (inspectId) {
@@ -689,12 +688,15 @@ export default function FirmamentCanvas({
           let drawn = 0;
           for (const { neighbor, edge } of list) {
             if (!layers.has(edge.l)) continue;
-            if (edge.kind === "transmitted_to" && !allowChainArcs) continue;
+            if (edge.kind === "transmitted_to") {
+              if (!allowChainArcs || isnadArcBudget <= 0) continue;
+            }
             const dstNode = nMap.get(neighbor);
             if (!dstNode) continue;
             const dstIdx = nodeIndexMap.get(dstNode.id);
             if (dstIdx === undefined || filterRef.current.visibleMask[dstIdx] === 0) continue;
             drawEdgeArc(srcNode, dstNode, edge, isSelected ? 1 : 0.6);
+            if (edge.kind === "transmitted_to") isnadArcBudget--;
             drawn++;
             if (drawn >= maxArcs) break;
           }
@@ -702,40 +704,73 @@ export default function FirmamentCanvas({
       }
 
       // Full isnad chain arcs for a focused hadith or narrator (drawn across the
-      // chain, never across an explicit muʿallaq gap).
+      // chain, never across an explicit muʿallaq gap). When Show Isnad Chains is
+      // on, also connect the visible LOD narrators within the arc budget.
       if (layers.has("hadith") && (selId || showIsnad)) {
         const anchorId = selId || inspectId;
         const anchor = anchorId ? nMap.get(anchorId) : null;
-        if (anchor && (anchor.type === "hadith" || anchor.type === "narrator")) {
-          const style = EDGE_KIND_STYLES.transmitted_to;
-          let chainArcs = 0;
+        const style = EDGE_KIND_STYLES.transmitted_to;
+        const drawnChainKeys = new Set<string>();
+        const drawChainSegments = (chain: IsnadChain, opacity: number) => {
+          if (isnadArcBudget <= 0) return;
+          const gapIdx = chain.complete
+            ? -1
+            : chain.narratorIds.indexOf(chain.gapAfterNarratorId ?? "");
+          for (
+            let j = 0;
+            j < chain.narratorIds.length - 1 && isnadArcBudget > 0;
+            j++
+          ) {
+            if (j === gapIdx) continue;
+            const a = nMap.get(chain.narratorIds[j]);
+            const b = nMap.get(chain.narratorIds[j + 1]);
+            if (!a || !b) continue;
+            const aIdx = nodeIndexMap.get(a.id);
+            const bIdx = nodeIndexMap.get(b.id);
+            if (
+              aIdx === undefined ||
+              bIdx === undefined ||
+              filterRef.current.visibleMask[aIdx] === 0 ||
+              filterRef.current.visibleMask[bIdx] === 0
+            ) {
+              continue;
+            }
+            const key =
+              a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
+            if (drawnChainKeys.has(key)) continue;
+            drawnChainKeys.add(key);
+            addArc(
+              a,
+              b,
+              style.color,
+              opacity,
+              style.arcLift,
+              true,
+              style.dashSize,
+              style.gapSize
+            );
+            isnadArcBudget--;
+          }
+        };
+
+        const anchorApplies =
+          anchor && (anchor.type === "hadith" || anchor.type === "narrator");
+        if (anchor && anchorApplies) {
           for (const chain of chainList) {
+            if (isnadArcBudget <= 0) break;
             const applies =
               anchor.type === "hadith"
                 ? Boolean(anchor.hadithRef?.chainIds.includes(chain.id))
                 : chain.narratorIds.includes(anchor.id);
             if (!applies) continue;
-            const gapIdx = chain.complete
-              ? -1
-              : chain.narratorIds.indexOf(chain.gapAfterNarratorId ?? "");
-            for (let j = 0; j < chain.narratorIds.length - 1 && chainArcs < 80; j++) {
-              if (j === gapIdx) continue;
-              const a = nMap.get(chain.narratorIds[j]);
-              const b = nMap.get(chain.narratorIds[j + 1]);
-              if (!a || !b) continue;
-              const aIdx = nodeIndexMap.get(a.id);
-              const bIdx = nodeIndexMap.get(b.id);
-              if (
-                aIdx === undefined ||
-                bIdx === undefined ||
-                filterRef.current.visibleMask[aIdx] === 0 ||
-                filterRef.current.visibleMask[bIdx] === 0
-              ) {
-                continue;
-              }
-              addArc(a, b, style.color, 0.78, style.arcLift, true, style.dashSize, style.gapSize);
-              chainArcs++;
-            }
+            drawChainSegments(chain, 0.78);
+          }
+        } else if (showIsnad && isnadArcBudget > 0) {
+          // Context arcs among the capped LOD narrator set (preview / filtered
+          // generation / path without a focused hadith or narrator anchor).
+          for (const chain of chainList) {
+            if (isnadArcBudget <= 0) break;
+            drawChainSegments(chain, 0.48);
           }
         }
       }

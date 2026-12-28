@@ -13,7 +13,7 @@ import {
 import type {
   GraphEdge,
   GraphNode,
-  HadithTextsData,
+  HadithBookChunk,
   IsnadChain,
   Locale,
   VersesMap,
@@ -25,6 +25,7 @@ import {
   getNodeColorHex,
 } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
+import VerificationBadge from "./VerificationBadge";
 
 interface HadithInspectorProps {
   node: GraphNode;
@@ -32,7 +33,8 @@ interface HadithInspectorProps {
   adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>;
   chains: IsnadChain[];
   verses: VersesMap | null;
-  hadithTexts: HadithTextsData | null;
+  /** Text chunk for the inspected hadith's book, fetched lazily on demand. */
+  hadithTexts: HadithBookChunk | null;
   textsLoading: boolean;
   textsError: string | null;
   onRetryTexts: () => void;
@@ -322,6 +324,14 @@ export default function HadithInspector({
                 <p className="mt-1 pl-4 text-[10px] leading-relaxed text-slate-500">
                   {locale === "tr" ? edge.tr : edge.en}
                 </p>
+                {edge.verificationStatus && (
+                  <div className="mt-1.5 pl-4">
+                    <VerificationBadge
+                      status={edge.verificationStatus}
+                      locale={locale}
+                    />
+                  </div>
+                )}
               </button>
             );
           })}

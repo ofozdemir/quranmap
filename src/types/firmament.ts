@@ -27,7 +27,13 @@ export type RevelationFilter = "all" | "meccan" | "medinan";
 export type Authenticity = "sahih" | "muallak";
 export type AuthenticityFilter = "all" | Authenticity;
 
+/** How an asbab_nuzul / explains / confirms link was verified. */
+export type VerificationStatus = "curated" | "cross_verified" | "machine_linked";
+
 export type NarratorGeneration = "sahabe" | "tabiin" | "etbaut-tabiin" | "other";
+
+/** UI filter value: all generations or one specific tabaqah. */
+export type NarratorGenerationFilter = NarratorGeneration | "all";
 
 export type EdgeKind =
   | "asbab_nuzul"
@@ -110,6 +116,8 @@ export interface GraphEdge {
   w: number;
   /** Required for hadith-layer edges; omitted on legacy Quran-only edges. */
   kind?: EdgeKind;
+  /** Present on hadith asbab_nuzul / explains / confirms edges. */
+  verificationStatus?: VerificationStatus;
 }
 
 export interface GuidedJourney {
@@ -194,6 +202,7 @@ export interface IsnadChain {
 
 export interface HadithTextEntry {
   id: string;
+  bookNo?: number;
   arabicText: string;
   turkishText: string;
   englishText: string;
@@ -212,6 +221,7 @@ export interface HadithMetaData {
   meta: {
     seedCount: number;
     narratorCount: number;
+    bookCount?: number;
     edgeCount: number;
     sourceName: string;
     sourceCommit: string;
@@ -221,13 +231,37 @@ export interface HadithMetaData {
   chains: IsnadChain[];
 }
 
-export interface HadithTextsData {
+/** Entry in books-index.json (bookNo -> lazy book text chunk). */
+export interface HadithBookIndexEntry {
+  bookNo: number;
+  bookNameTr: string;
+  bookNameEn: string;
+  chunkPath: string;
+  hadithCount: number;
+}
+
+/** Lightweight index: stringified bookNo -> chunk metadata. */
+export type HadithBooksIndex = Record<string, HadithBookIndexEntry>;
+
+/** A lazily fetched per-book text chunk. */
+export interface HadithBookChunk {
   meta: {
-    seedCount: number;
-    narratorCount: number;
+    bookNo: number;
+    bookNameTr: string;
+    bookNameEn: string;
+    hadithCount: number;
     sourceName: string;
+    sourceCommit?: string;
   };
   texts: Record<string, HadithTextEntry>;
+}
+
+export interface HadithNarratorsData {
+  meta: {
+    narratorCount: number;
+    sourceName: string;
+    sourceCommit?: string;
+  };
   narrators: Record<string, NarratorBio>;
 }
 

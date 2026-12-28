@@ -9,12 +9,13 @@ import {
 } from "lucide-react";
 import type {
   GraphNode,
-  HadithTextsData,
+  HadithNarratorsData,
   IsnadChain,
   Locale,
 } from "@/types/firmament";
 import {
   NARRATOR_GENERATION_COLORS,
+  getNarratorReliabilityGrade,
   getNodeColorHex,
 } from "@/lib/hadith";
 import { TEXTS } from "@/lib/i18n";
@@ -23,7 +24,7 @@ interface NarratorInspectorProps {
   node: GraphNode;
   nodesById: Map<string, GraphNode>;
   chains: IsnadChain[];
-  hadithTexts: HadithTextsData | null;
+  hadithNarrators: HadithNarratorsData | null;
   locale: Locale;
   onSelectNode: (id: string) => void;
 }
@@ -37,7 +38,7 @@ export default function NarratorInspector({
   node,
   nodesById,
   chains,
-  hadithTexts,
+  hadithNarrators,
   locale,
   onSelectNode,
 }: NarratorInspectorProps) {
@@ -49,11 +50,13 @@ export default function NarratorInspector({
     locale === "tr"
       ? ref?.reliabilityTr ?? ref?.reliability ?? ""
       : ref?.reliability ?? "";
-  const bioEntry = hadithTexts?.narrators[node.id] ?? null;
+  const reliabilityGrade = getNarratorReliabilityGrade(ref, locale);
+  const bioEntry = hadithNarrators?.narrators[node.id] ?? null;
   const bio =
     locale === "tr"
       ? bioEntry?.bioTr ?? node.descTr ?? ""
       : bioEntry?.bioEn ?? node.descEn ?? "";
+  const deathAh = ref?.deathAh ?? bioEntry?.deathAh;
 
   const rows = useMemo(() => {
     const byHadith = new Map<string, HadithRow>();
@@ -80,12 +83,19 @@ export default function NarratorInspector({
             <User className="h-3.5 w-3.5" />
             {t.narratorTypeTitle}
           </span>
-          <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-            style={{ backgroundColor: `${genColor}1f`, color: genColor }}
-          >
-            {t.generations[generation]}
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              style={{ backgroundColor: `${genColor}1f`, color: genColor }}
+            >
+              {t.generations[generation]}
+            </span>
+            {reliabilityGrade && (
+              <span className="rounded-full border border-emerald-300/35 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                {reliabilityGrade}
+              </span>
+            )}
+          </div>
         </div>
         <div
           className="font-arabic mt-2 text-right text-xl leading-relaxed text-violet-50"
@@ -96,16 +106,25 @@ export default function NarratorInspector({
         <div className="mt-2 grid grid-cols-1 gap-1.5 text-[11px]">
           <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5">
             <span className="text-slate-400">{t.narratorGenerationTitle}: </span>
-            <span className="text-slate-100">{t.generations[generation]}</span>
+            <span style={{ color: genColor }}>{t.generations[generation]}</span>
           </div>
           <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5">
-            <span className="text-slate-400">{t.narratorReliabilityTitle}: </span>
-            <span className="text-slate-100">{reliability}</span>
+            <div>
+              <span className="text-slate-400">{t.narratorReliabilityTitle}: </span>
+              <span className="font-semibold text-emerald-200">
+                {reliabilityGrade}
+              </span>
+            </div>
+            {reliability && reliability !== reliabilityGrade && (
+              <div className="mt-0.5 text-[10px] leading-relaxed text-slate-400">
+                {reliability}
+              </div>
+            )}
           </div>
-          {ref?.deathAh && (
+          {deathAh && (
             <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5">
               <span className="text-slate-400">{t.narratorDeathLabel}: </span>
-              <span className="text-slate-100">{ref.deathAh}</span>
+              <span className="text-slate-100">{deathAh}</span>
             </div>
           )}
         </div>

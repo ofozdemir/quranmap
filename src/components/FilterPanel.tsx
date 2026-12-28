@@ -6,11 +6,18 @@ import type {
   AuthenticityFilter,
   LayoutMode,
   Locale,
+  NarratorGeneration,
+  NarratorGenerationFilter,
   NodeType,
   ProvenanceLayer,
   RevelationFilter,
   SurahMeta,
 } from "@/types/firmament";
+import {
+  NARRATOR_GENERATION_COLORS,
+  NARRATOR_GENERATION_ORDER,
+} from "@/lib/hadith";
+import type { NarratorLodResult } from "@/lib/narratorLod";
 import { LAYER_COLORS, NODE_COLORS, TEXTS } from "@/lib/i18n";
 
 interface FilterPanelProps {
@@ -30,6 +37,10 @@ interface FilterPanelProps {
   onAuthenticityChange: (value: AuthenticityFilter) => void;
   showIsnadChains: boolean;
   onToggleIsnadChains: () => void;
+  narratorGenerationFilter: NarratorGenerationFilter;
+  onNarratorGenerationChange: (value: NarratorGenerationFilter) => void;
+  narratorGenerationCounts: Record<NarratorGeneration, number>;
+  narratorLod: NarratorLodResult;
   showLabels: boolean;
   onToggleLabels: () => void;
   onClose: () => void;
@@ -78,11 +89,19 @@ export default function FilterPanel({
   onAuthenticityChange,
   showIsnadChains,
   onToggleIsnadChains,
+  narratorGenerationFilter,
+  onNarratorGenerationChange,
+  narratorGenerationCounts,
+  narratorLod,
   showLabels,
   onToggleLabels,
   onClose,
 }: FilterPanelProps) {
   const t = TEXTS[locale];
+  const narratorTotal = NARRATOR_GENERATION_ORDER.reduce(
+    (sum, gen) => sum + narratorGenerationCounts[gen],
+    0
+  );
 
   return (
     <div className="flex max-h-[calc(100vh-7.5rem)] w-72 flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/85 shadow-2xl backdrop-blur-xl sm:w-80">
@@ -239,6 +258,75 @@ export default function FilterPanel({
             </span>
           </button>
           <p className="text-[10px] leading-snug text-slate-400">{t.showIsnadHint}</p>
+
+          {showIsnadChains && (
+            <div className="space-y-2 rounded-xl border border-violet-300/25 bg-violet-500/[0.07] p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-violet-100">
+                  {t.narratorGenerationFilterTitle}
+                </span>
+                <span className="rounded-full border border-violet-300/25 bg-violet-400/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-violet-200/90">
+                  {t.isnadLodTitle}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  onClick={() => onNarratorGenerationChange("all")}
+                  className={`flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-left text-[10px] font-medium transition ${
+                    narratorGenerationFilter === "all"
+                      ? "border-violet-300/60 bg-violet-400/20 text-violet-100"
+                      : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  <span>{t.narratorGenerationAll}</span>
+                  <span className="font-mono text-[9px] opacity-70">
+                    {narratorTotal}
+                  </span>
+                </button>
+                {NARRATOR_GENERATION_ORDER.map((gen) => {
+                  const active = narratorGenerationFilter === gen;
+                  return (
+                    <button
+                      key={gen}
+                      type="button"
+                      onClick={() => onNarratorGenerationChange(gen)}
+                      className={`flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-left text-[10px] font-medium leading-tight transition ${
+                        active
+                          ? "border-violet-300/60 bg-violet-400/20 text-violet-100"
+                          : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: NARRATOR_GENERATION_COLORS[gen],
+                          }}
+                        />
+                        <span className="min-w-0 leading-tight">
+                          {t.generations[gen]}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[9px] opacity-70">
+                        {narratorGenerationCounts[gen]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-slate-950/45 px-2 py-1 text-[10px] text-slate-300">
+                <span className="truncate">{t.isnadLodModes[narratorLod.mode]}</span>
+                <span className="shrink-0 font-mono text-[9px] text-violet-200">
+                  {narratorLod.shownCount}/{narratorLod.eligibleCount}
+                  {narratorLod.truncated ? " · LOD" : ""}
+                </span>
+              </div>
+              <p className="text-[10px] leading-snug text-slate-400">
+                {t.showIsnadLodHint}
+              </p>
+            </div>
+          )}
         </section>
 
         {/* Entity Types */}

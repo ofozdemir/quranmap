@@ -4,7 +4,9 @@
   "seedFile": "scripts/hadith/bukhari-seed.json",
   "outputs": {
     "meta": "public/data/hadith/bukhari-meta.json",
-    "texts": "public/data/hadith/bukhari-texts.json",
+    "booksIndex": "public/data/hadith/books-index.json",
+    "booksDir": "public/data/hadith/books",
+    "narrators": "public/data/hadith/bukhari-narrators.json",
     "search": "public/data/hadith/bukhari-search.json"
   },
   "source": {
@@ -64,5 +66,53 @@
     "mappingPolicy": "Every asbab_nuzul/explains/confirms edge points to a verse that the narration explicitly narrates as its occasion of revelation, quotes, comments on, or directly corroborates. related_concept edges use only existing Quran ontology ids. Notes on each edge state the basis of the mapping."
   },
   "reliabilityNote": "Narrator reliability labels are concise summaries drawn from standard rijal works (Taqrib al-Tahdhib, Tahdhib al-Kamal and Siyar A'lam al-Nubala). They are educational summaries, not a substitute for a full isnad analysis. Companions are labelled by the accepted principle of 'adalah.",
-  "reviewedAt": "2026-12-28"
+  "reviewedAt": "2026-12-28",
+  "chunking": {
+    "granularity": "book",
+    "directory": "public/data/hadith/books",
+    "index": "public/data/hadith/books-index.json",
+    "filenamePattern": "{bookNo:02d}-{slug}.json",
+    "slugPolicy": "Stable human-readable slugs (e.g. 01-revelation, 02-belief, 08-prayer, 65-tafsir) so chunks remain cache-friendly and predictable for all 97 books.",
+    "startupPolicy": "bukhari-meta.json carries only graph metadata (nodes, edges, chains); full Arabic/Turkish/English texts live in per-book chunks fetched on first inspection of a hadith from that book and cached in memory.",
+    "narratorsPolicy": "Narrator biographies are emitted separately in bukhari-narrators.json and loaded lazily when a narrator is inspected."
+  },
+  "verification": {
+    "field": "verificationStatus",
+    "values": [
+      "curated",
+      "cross_verified",
+      "machine_linked"
+    ],
+    "definitions": {
+      "curated": "Manually curated and checked against classical commentary/tahqiq references (Fethu'l-Bari / Tecrid-i Sarih) and the named narration.",
+      "cross_verified": "Checked against the Quranic verse and the pinned Arabic, Turkish and English editions by a human reviewer.",
+      "machine_linked": "Produced by automated matching/linking; useful for corpus-scale discovery but not yet human-verified."
+    },
+    "default": "machine_linked",
+    "policy": "Every asbab_nuzul, explains and confirms edge emitted into bukhari-meta.json carries verificationStatus. Explicit per-link values in the seed and manifest overrides must agree; links without either fall back to default (machine_linked).",
+    "edgeVerificationStatus": {
+      "h:bukhari:8|confirms|a:2:43": "cross_verified",
+      "h:bukhari:8|confirms|a:2:183": "cross_verified",
+      "h:bukhari:8|confirms|a:3:97": "cross_verified",
+      "h:bukhari:32|asbab_nuzul|a:6:82": "curated",
+      "h:bukhari:32|explains|a:31:13": "cross_verified",
+      "h:bukhari:45|asbab_nuzul|a:5:3": "curated",
+      "h:bukhari:399|asbab_nuzul|a:2:144": "curated",
+      "h:bukhari:399|asbab_nuzul|a:2:142": "curated",
+      "h:bukhari:402|asbab_nuzul|a:2:125": "curated",
+      "h:bukhari:459|asbab_nuzul|a:2:275": "curated",
+      "h:bukhari:4474|explains|a:8:24": "cross_verified",
+      "h:bukhari:4474|confirms|a:1:1": "cross_verified",
+      "h:bukhari:4474|confirms|a:15:87": "cross_verified",
+      "h:bukhari:4534|asbab_nuzul|a:2:238": "curated",
+      "h:bukhari:4687|asbab_nuzul|a:11:114": "curated",
+      "h:bukhari:4779|explains|a:32:17": "cross_verified",
+      "h:bukhari:4786|asbab_nuzul|a:33:28": "curated",
+      "h:bukhari:4786|asbab_nuzul|a:33:29": "curated",
+      "h:bukhari:5010|explains|a:2:255": "cross_verified",
+      "h:bukhari:4613|asbab_nuzul|a:5:89": "curated",
+      "h:bukhari:4616|asbab_nuzul|a:5:90": "curated",
+      "h:bukhari:4884|asbab_nuzul|a:59:5": "curated"
+    }
+  }
 }

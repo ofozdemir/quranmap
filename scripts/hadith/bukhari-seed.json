@@ -1244,19 +1244,22 @@
           "target": "a:2:43",
           "kind": "confirms",
           "noteTr": "Namazı kılmayı ve zekâtı vermeyi emreden ayeti teyit eder.",
-          "noteEn": "Corroborates the command to establish prayer and give zakat."
+          "noteEn": "Corroborates the command to establish prayer and give zakat.",
+          "verificationStatus": "cross_verified"
         },
         {
           "target": "a:2:183",
           "kind": "confirms",
           "noteTr": "Ramazan orucunun farziyetini teyit eder.",
-          "noteEn": "Corroborates the obligation of fasting in Ramadan."
+          "noteEn": "Corroborates the obligation of fasting in Ramadan.",
+          "verificationStatus": "cross_verified"
         },
         {
           "target": "a:3:97",
           "kind": "confirms",
           "noteTr": "Haccın farziyetini teyit eder.",
-          "noteEn": "Corroborates the obligation of Hajj."
+          "noteEn": "Corroborates the obligation of Hajj.",
+          "verificationStatus": "cross_verified"
         }
       ],
       "related": [
@@ -1327,13 +1330,15 @@
           "target": "a:6:82",
           "kind": "asbab_nuzul",
           "noteTr": "Ayetteki “zulüm”ü şirk olarak açıklar; nüzul sebebini bildirir.",
-          "noteEn": "Explains “wrong” in 6:82 as shirk and gives the occasion of revelation."
+          "noteEn": "Explains “wrong” in 6:82 as shirk and gives the occasion of revelation.",
+          "verificationStatus": "curated"
         },
         {
           "target": "a:31:13",
           "kind": "explains",
           "noteTr": "“Şirk büyük bir zulümdür” ayetini 6:82’nin açıklaması olarak zikreder.",
-          "noteEn": "Cites “shirk is a great wrong” (31:13) as the explanation of 6:82."
+          "noteEn": "Cites “shirk is a great wrong” (31:13) as the explanation of 6:82.",
+          "verificationStatus": "cross_verified"
         }
       ],
       "related": [
@@ -1404,7 +1409,8 @@
           "target": "a:5:3",
           "kind": "asbab_nuzul",
           "noteTr": "Ayeti metin içinde nakleder ve iniş zamanı hakkında bağlam bilgisi verir.",
-          "noteEn": "Quotes the verse and supplies context about the time and place of its revelation."
+          "noteEn": "Quotes the verse and supplies context about the time and place of its revelation.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -1469,13 +1475,15 @@
           "target": "a:2:144",
           "kind": "asbab_nuzul",
           "noteTr": "Kıblenin Kâbe’ye çevrilmesini bu ayetin inişiyle açıklar.",
-          "noteEn": "Explains the change of qiblah through the revelation of this verse."
+          "noteEn": "Explains the change of qiblah through the revelation of this verse.",
+          "verificationStatus": "curated"
         },
         {
           "target": "a:2:142",
           "kind": "asbab_nuzul",
           "noteTr": "Kıble değişimine yönelik itiraza verilen ayet cevabını nakleder.",
-          "noteEn": "Quotes the verse answering the objection to the change of qiblah."
+          "noteEn": "Quotes the verse answering the objection to the change of qiblah.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -1552,7 +1560,8 @@
           "target": "a:2:125",
           "kind": "asbab_nuzul",
           "noteTr": "İbrahim Makamı’nın namaz yeri edinilmesi emrinin iniş sebebini Hz. Ömer’in sözüne bağlar.",
-          "noteEn": "Gives the occasion of revelation for taking Maqam Ibrahim as a place of prayer."
+          "noteEn": "Gives the occasion of revelation for taking Maqam Ibrahim as a place of prayer.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -1628,7 +1637,8 @@
           "target": "a:2:275",
           "kind": "asbab_nuzul",
           "noteTr": "Bakara’daki ribâ ayetlerinin inişini ve topluma ilan edilişini bağlamlandırır.",
-          "noteEn": "Contextualizes the revelation and public proclamation of the riba verses in al-Baqarah."
+          "noteEn": "Contextualizes the revelation and public proclamation of the riba verses in al-Baqarah.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -1696,19 +1706,22 @@
           "target": "a:8:24",
           "kind": "explains",
           "noteTr": "Namaz halindeyken Resûlullah’ın çağrısına icabet etmeme olayını bu ayetle açıklar.",
-          "noteEn": "Explains the incident of not answering the Prophet’s call during prayer through this verse."
+          "noteEn": "Explains the incident of not answering the Prophet’s call during prayer through this verse.",
+          "verificationStatus": "cross_verified"
         },
         {
           "target": "a:1:1",
           "kind": "confirms",
           "noteTr": "En büyük sûrenin “Elhamdü lillâhi rabbi’l-âlemîn” ile başlayan Fâtiha olduğunu bildirir.",
-          "noteEn": "Identifies the greatest surah as al-Fatiha, beginning with “Praise be to Allah, Lord of the worlds.”"
+          "noteEn": "Identifies the greatest surah as al-Fatiha, beginning with “Praise be to Allah, Lord of the worlds.”",
+          "verificationStatus": "cross_verified"
         },
         {
           "target": "a:15:87",
           "kind": "confirms",
           "noteTr": "Fâtiha’yı “tekrarlanan yedi” ve “büyük Kur’an” olarak tanımlar.",
-          "noteEn": "Identifies al-Fatiha as the seven oft-repeated verses and the Great Qur’an."
+          "noteEn": "Identifies al-Fatiha as the seven oft-repeated verses and the Great Qur’an.",
+          "verificationStatus": "cross_verified"
         }
       ],
       "related": [
@@ -1778,7 +1791,8 @@
           "target": "a:2:238",
           "kind": "asbab_nuzul",
           "noteTr": "Ayetin inişini, namazda konuşmanın sona ermesi ve susmanın emredilmesiyle açıklar.",
-          "noteEn": "Explains the revelation of the verse as ending speech in prayer and enjoining silence."
+          "noteEn": "Explains the revelation of the verse as ending speech in prayer and enjoining silence.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -1845,7 +1859,8 @@
           "target": "a:11:114",
           "kind": "asbab_nuzul",
           "noteTr": "Ayetin iniş sebebini (bir günah sonrası tevbe) ve “ümmetimden bunu yapan herkes” kapsamını açıklar.",
-          "noteEn": "Explains the occasion of revelation after a sin and its scope for all who act accordingly."
+          "noteEn": "Explains the occasion of revelation after a sin and its scope for all who act accordingly.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -1921,7 +1936,8 @@
           "target": "a:32:17",
           "kind": "explains",
           "noteTr": "Cennette hazırlanan nimetleri bu ayetin ifade ettiği gizli mükâfatla açıklar.",
-          "noteEn": "Explains the prepared rewards of Paradise through the hidden joy mentioned in this verse."
+          "noteEn": "Explains the prepared rewards of Paradise through the hidden joy mentioned in this verse.",
+          "verificationStatus": "cross_verified"
         }
       ],
       "related": [
@@ -2002,13 +2018,15 @@
           "target": "a:33:28",
           "kind": "asbab_nuzul",
           "noteTr": "Ayetin iniş sebebini ve Peygamber’in eşlerine tanıdığı seçimi açıklar.",
-          "noteEn": "Explains the occasion of revelation and the choice given to the Prophet’s wives."
+          "noteEn": "Explains the occasion of revelation and the choice given to the Prophet’s wives.",
+          "verificationStatus": "curated"
         },
         {
           "target": "a:33:29",
           "kind": "asbab_nuzul",
           "noteTr": "Âişe’nin “Allah’ı, Resûlü’nü ve âhiret yurdunu istiyorum” cevabıyla ayetin devamını açıklar.",
-          "noteEn": "Explains the continuation of the verse through Aisha’s choice of Allah, His Messenger, and the Hereafter."
+          "noteEn": "Explains the continuation of the verse through Aisha’s choice of Allah, His Messenger, and the Hereafter.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -2081,7 +2099,8 @@
           "target": "a:2:255",
           "kind": "explains",
           "noteTr": "Âyetü’l-Kürsî’nin (Bakara 255) yatmadan önce okunmasını ve koruma sebebi oluşunu açıklar.",
-          "noteEn": "Explains the recitation of Ayat al-Kursi (2:255) before sleep and the protection it brings."
+          "noteEn": "Explains the recitation of Ayat al-Kursi (2:255) before sleep and the protection it brings.",
+          "verificationStatus": "cross_verified"
         }
       ],
       "related": [
@@ -2151,7 +2170,8 @@
           "target": "a:5:89",
           "kind": "asbab_nuzul",
           "noteTr": "Bu ayetin, insanların “Hayır, vallahi / Evet, vallahi” demeleri üzerine indiğini bildirir.",
-          "noteEn": "States that this verse was revealed regarding people's casual oaths (“No, by Allah” / “Yes, by Allah”)."
+          "noteEn": "States that this verse was revealed regarding people's casual oaths (“No, by Allah” / “Yes, by Allah”).",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -2224,7 +2244,8 @@
           "target": "a:5:90",
           "kind": "asbab_nuzul",
           "noteTr": "İçkinin haram kılınışının iniş bağlamını ve Medine’de bulunan içki çeşitlerini bildirir.",
-          "noteEn": "Supplies the revelation context for the prohibition of alcohol and the drinks present in Medina."
+          "noteEn": "Supplies the revelation context for the prohibition of alcohol and the drinks present in Medina.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [
@@ -2288,7 +2309,8 @@
           "target": "a:59:5",
           "kind": "asbab_nuzul",
           "noteTr": "Benî Nadîr hurmalarının kesilip yakılması olayı üzerine bu ayetin indiğini bildirir.",
-          "noteEn": "Relates that this verse was revealed following the burning and cutting of the palm trees of Bani al-Nadir."
+          "noteEn": "Relates that this verse was revealed following the burning and cutting of the palm trees of Bani al-Nadir.",
+          "verificationStatus": "curated"
         }
       ],
       "related": [

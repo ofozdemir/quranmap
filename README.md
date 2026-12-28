@@ -31,13 +31,17 @@ The Anselm Project'in *Firmament* mimarisinden esinlenen, Kuran-ı Kerim'in **11
 - **Faz 10 — Ontoloji Boşlukları & Esbâb-ı Nüzûl:**
   - `c:maghfirah`, `c:zikir`, `c:zafer` kavramları ve ayet referanslı kurtuluş/ibadet köprüleri (Tövbe → Cennet, Tövbe → Mağfiret → Cennet, Namaz → Zikir/Takvâ, Sabır → Zafer/Cennet)
   - `asbab_nuzul` kenar türü; 13 doğrulanmış nüzul sebebi bağlantısı ve 3 yeni Kitâbü't-Tefsîr rivayeti (Buhârî 4613, 4616, 4884)
+- **Faz 12 — Râvi Profilleri, Tabaka Filtresi & 3B İsnad LOD:**
+  - Zengin râvi Inspector'ı: tabaka ve güvenilirlik derecesi rozetleri (`Sahabi`, `Tabi'i`, `Atba' al-Tabi'in`; `Thiqah`, `Saduq` …), vefat yılı, biyografi ve **Bu Râvinin Rivayet Ettiği Hadisler** listesinden ilgili rivayete doğrudan atlama
+  - **İsnad Zincirlerini Göster** açıkken isteğe bağlı râvi tabakası filtresi; 3B'de yalnızca seçili hadis zinciri / seçili râvi zincirleri / aktif Connect yolu / seçili tabaka (en fazla 32 râvi, 48 isnad yayı) çizilir; tam etkileşimli zincir 2B Inspector zaman çizelgesinde kalır
 
 ### Hadis Verisi ve Kaynak
 
 - Kaynak: [Fawaz Ahmed Hadith API](https://github.com/fawazahmed0/hadith-api), **The Unlicense**; manifest `scripts/hadith/manifest.json` içinde commit `df57907be35291c91ad6a6691180e22ca9920784`, edisyonlar ve 1–7563 numaralandırma şeması sabitlenmiştir.
 - Arapça metin kaynaktan aynen alınır. İngilizce metin Dr. Muhammad Muhsin Khan çevirisidir (Buhârî 32'deki 6:83 baskı hatası 6:82 olarak düzeltilmiştir). Türkçe metinlerde Fethu'l-Bari şerhi ve dipnotlar çıkarılmış, bariz OCR hataları düzeltilmiştir; Buhârî 4786'nın bozuk Türkçe metni Arapça ve İngilizceden yeniden çevrilmiştir.
 - Râvi güvenilirlik etiketleri Taqri'bü't-Tehzîb, Tehzîbü'l-Kemâl ve Siyer gibi temel ricâl kaynaklarındaki değerlendirmelerin kısa özetleridir; ayrıntılı bir isnad tahlilinin yerini tutmaz.
-- `public/data/firmament-graph.json` Faz 10 ontoloji kenarlarıyla güncellenmiştir. Çalışma zamanında temel graf ile `public/data/hadith/bukhari-meta.json` birleştirilir; `bukhari-texts.json` ilk hadis/râvi incelemesinde, `bukhari-search.json` arama odağında tembel yüklenir.
+- `public/data/firmament-graph.json` Faz 10 ontoloji kenarlarıyla güncellenmiştir. Çalışma zamanında temel graf ile kompakt `public/data/hadith/bukhari-meta.json` birleştirilir. Hadis metinleri kitap bazlı parçalara (`public/data/hadith/books/01-revelation.json`, `02-belief.json`, `08-prayer.json`, `65-tafsir.json` …) ayrılmıştır; `books-index.json` kitap numarasını parça yoluna ve hadis sayısına eşler. Bir hadis incelendiğinde yalnızca ilgili kitabın parçası bir kez getirilir ve bellekte önbelleğe alınır; râvi biyografileri `bukhari-narrators.json` dosyasından, arama dizini ise `bukhari-search.json` dosyasından tembel yüklenir.
+- `asbab_nuzul`, `explains` ve `confirms` kenarlarının her biri `verificationStatus` (`curated` | `cross_verified` | `machine_linked`) taşır; Inspector'da klasik tahkik (Fethu'l-Bârî / Tecrid-i Sarih) ile otomatik bağlantıları ayırt eden ince bir rozet gösterilir.
 - Veri katmanını yeniden üretmek/doğrulamak için: `npm run build-hadith` ve `npm run validate:hadith`.
 
 ## Yerel Geliştirme

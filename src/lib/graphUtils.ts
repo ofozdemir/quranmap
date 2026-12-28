@@ -4,6 +4,7 @@ import type {
   GraphNode,
   HadithSearchIndex,
   Locale,
+  NarratorGenerationFilter,
   NodeType,
   PathStep,
   ProvenanceLayer,
@@ -235,6 +236,8 @@ export interface PathOptions {
   authenticityFilter?: AuthenticityFilter;
   visibleTypes?: Set<NodeType>;
   activeLayers?: Set<ProvenanceLayer>;
+  /** Optional narrator tabaqah filter; explicit narrator endpoints still resolve. */
+  narratorGenerationFilter?: NarratorGenerationFilter;
 }
 
 export interface SupplementaryPathOptions {
@@ -370,6 +373,7 @@ export function findShortestPath(
   const allowTransmission = Boolean(options.allowTransmission);
   const authFilter = options.authenticityFilter ?? "all";
   const visibleTypes = options.visibleTypes;
+  const narratorGenFilter = options.narratorGenerationFilter ?? "all";
 
   const isNodeAllowed = (node: GraphNode, isEndpoint: boolean): boolean => {
     if (isEndpoint) return true;
@@ -392,6 +396,12 @@ export function findShortestPath(
     } else if (node.type === "narrator") {
       if (!layers.has("hadith") || !allowTransmission) return false;
       if (visibleTypes && !visibleTypes.has("narrator") && !explicitEndpoint) {
+        return false;
+      }
+      if (
+        narratorGenFilter !== "all" &&
+        node.narratorRef?.generation !== narratorGenFilter
+      ) {
         return false;
       }
     }

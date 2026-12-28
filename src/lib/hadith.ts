@@ -4,11 +4,16 @@ import type {
   FirmamentGraphData,
   GraphEdge,
   GraphNode,
+  HadithBookChunk,
+  HadithBooksIndex,
   HadithMetaData,
+  HadithNarratorsData,
   HadithSearchData,
   HadithSearchIndex,
-  HadithTextsData,
+  Locale,
   NarratorGeneration,
+  NarratorRef,
+  VerificationStatus,
 } from "@/types/firmament";
 import { AYAH_MEDINAN_COLOR, LAYER_COLORS, NODE_COLORS } from "./i18n";
 
@@ -25,6 +30,12 @@ export const EDGE_KIND_COLORS: Record<EdgeKind, string> = {
   confirms: "#34d399",
   transmitted_to: "#c084fc",
   related_concept: "#93c5fd",
+};
+
+export const VERIFICATION_COLORS: Record<VerificationStatus, string> = {
+  curated: "#34d399",
+  cross_verified: "#38bdf8",
+  machine_linked: "#94a3b8",
 };
 
 /** Display / ranking order for hadith edges attached to an ayah. */
@@ -112,6 +123,46 @@ export const NARRATOR_GENERATION_COLORS: Record<NarratorGeneration, string> = {
   other: "#94a3b8",
 };
 
+/**
+ * Condense the full classical reliability note into a short grade label
+ * (Thiqah, Saduq, Sahabi, ...). The full note stays available separately.
+ */
+export function getNarratorReliabilityGrade(
+  ref: NarratorRef | undefined,
+  locale: Locale
+): string {
+  const raw =
+    locale === "tr"
+      ? ref?.reliabilityTr ?? ref?.reliability ?? ""
+      : ref?.reliability ?? "";
+  if (!raw.trim()) return "";
+  const normalized = raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (normalized.includes("thiqah") || normalized.includes("sika")) {
+    return locale === "tr" ? "Sika" : "Thiqah";
+  }
+  if (normalized.includes("saduq") || normalized.includes("saduk")) {
+    return locale === "tr" ? "Sadûk" : "Saduq";
+  }
+  if (
+    normalized.includes("companion") ||
+    normalized.includes("sahab")
+  ) {
+    return locale === "tr" ? "Sahabî" : "Sahabi";
+  }
+  if (
+    normalized.includes("amir") ||
+    normalized.includes("emir") ||
+    normalized.includes("emin")
+  ) {
+    return locale === "tr" ? "Emîrü’l-mü’minîn" : "Amir al-Mu'minin";
+  }
+  // Fallback: keep the leading label before any explanatory parenthesis/dash.
+  return raw.split(/[(\u2014;]/)[0].trim();
+}
+
 export function getNodeColorHex(node: GraphNode): string {
   if (node.type === "ayah") {
     return node.rev === "medinan" ? AYAH_MEDINAN_COLOR : NODE_COLORS.ayah;
@@ -158,20 +209,77 @@ export function loadHadithMeta(): Promise<HadithMetaData> {
   return fetchJson<HadithMetaData>("/data/hadith/bukhari-meta.json");
 }
 
-let textsPromise: Promise<HadithTextsData> | null = null;
+let booksIndexPromise: Promise<HadithBooksIndex> | null = null;
 
-/** Lazy, deduplicated loader for the full hadith texts + narrator biographies. */
-export function loadHadithTexts(forceRetry = false): Promise<HadithTextsData> {
-  if (forceRetry) textsPromise = null;
-  if (!textsPromise) {
-    textsPromise = fetchJson<HadithTextsData>("/data/hadith/bukhari-texts.json").catch(
-      (err) => {
-        textsPromise = null;
-        throw err;
-      }
-    );
+/** Lazy, deduplicated loader for the tiny bookNo -> chunkPath index. */
+export function loadHadithBooksIndex(
+  forceRetry = false
+): Promise<HadithBooksIndex> {
+  if (forceRetry) booksIndexPromise = null;
+  if (!booksIndexPromise) {
+    booksIndexPromise = fetchJson<HadithBooksIndex>(
+      "/data/hadith/books-index.json"
+    ).catch((err) => {
+      booksIndexPromise = null;
+      throw err;
+    });
   }
-  return textsPromise;
+  return booksIndexPromise;
+}
+
+const bookChunkPromises = new Map<number, Promise<HadithBookChunk>>();
+
+/**
+ * Lazy, per-book and deduplicated text loader. Only the chunk for the requested
+ * book is fetched; resolved/in-flight promises are cached so a book is fetched
+ * at most once (unless an explicit retry is requested after an error).
+ */
+export function loadHadithBookTexts(
+  bookNo: number,
+  forceRetry = false
+): Promise<HadithBookChunk> {
+  if (forceRetry) bookChunkPromises.delete(bookNo);
+  const cached = bookChunkPromises.get(bookNo);
+  if (cached) return cached;
+
+  const promise = loadHadithBooksIndex()
+    .then((index) => {
+      const entry = index[String(bookNo)];
+      if (!entry) {
+        throw new Error(`No hadith chunk registered for book ${bookNo}`);
+      }
+      const url = entry.chunkPath.startsWith("/")
+        ? entry.chunkPath
+        : `/data/hadith/${entry.chunkPath}`;
+      return fetchJson<HadithBookChunk>(url);
+    })
+    .catch((err) => {
+      bookChunkPromises.delete(bookNo);
+      throw err;
+    });
+  bookChunkPromises.set(bookNo, promise);
+  return promise;
+}
+
+/** Alias with a chunk-oriented name for callers that prefer it. */
+export const loadHadithBookChunk = loadHadithBookTexts;
+
+let narratorsPromise: Promise<HadithNarratorsData> | null = null;
+
+/** Lazy, deduplicated loader for narrator biographies (separate from book chunks). */
+export function loadHadithNarrators(
+  forceRetry = false
+): Promise<HadithNarratorsData> {
+  if (forceRetry) narratorsPromise = null;
+  if (!narratorsPromise) {
+    narratorsPromise = fetchJson<HadithNarratorsData>(
+      "/data/hadith/bukhari-narrators.json"
+    ).catch((err) => {
+      narratorsPromise = null;
+      throw err;
+    });
+  }
+  return narratorsPromise;
 }
 
 let searchPromise: Promise<HadithSearchIndex> | null = null;

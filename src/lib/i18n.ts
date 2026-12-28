@@ -1,4 +1,4 @@
-import type { Locale, NodeType, ProvenanceLayer, LayoutMode, EdgeKind } from "@/types/firmament";
+import type { Locale, NodeType, ProvenanceLayer, LayoutMode, EdgeKind, VerificationStatus } from "@/types/firmament";
 
 export const NODE_COLORS: Record<NodeType, string> = {
   ayah: "#f0c15a",
@@ -119,6 +119,22 @@ export const TEXTS = {
     } as Record<"all" | "sahih" | "muallak", string>,
     showIsnad: "İsnad Zincirlerini Göster",
     showIsnadHint: "Râvileri görünür kılar ve Connect’te rivayet aktarımına izin verir.",
+    narratorGenerationFilterTitle: "Râvi Tabakası",
+    narratorGenerationAll: "Tümü",
+    showIsnadLodHint:
+      "3B'de yalnızca seçili hadisin zinciri, aktif Connect yolu veya seçili tabaka (en fazla 32 râvi) çizilir; tam zincir Inspector'da kalır.",
+    isnadLodTitle: "3B İsnad LOD",
+    isnadLodModes: {
+      off: "Kapalı",
+      "selected-hadith": "Seçili hadis zinciri",
+      "selected-narrator": "Seçili râvi zincirleri",
+      path: "Aktif Connect yolu",
+      generation: "Seçili tabaka",
+      preview: "Önizleme",
+    } as Record<
+      "off" | "selected-hadith" | "selected-narrator" | "path" | "generation" | "preview",
+      string
+    >,
     hadithLoadingIndex: "Hadis dizini yükleniyor…",
     hadithSearchError: "Hadis dizini yüklenemedi.",
     hadithSectionTitle: "Sahih-i Buhârî Rivayeti",
@@ -147,7 +163,7 @@ export const TEXTS = {
     narratorReliabilityTitle: "Rivayet Ehliyeti",
     narratorGenerationTitle: "Tabaka",
     narratorDeathLabel: "Vefat (Hicrî)",
-    narratorNarrationsTitle: "Bu Râvinin Bulunduğu Rivayetler",
+    narratorNarrationsTitle: "Bu Râvinin Rivayet Ettiği Hadisler",
     narratorNoNarrations: "Bu râviye bağlı rivayet bulunamadı.",
     narratorChainsTitle: "İsnad Zincirleri",
     generations: {
@@ -163,6 +179,19 @@ export const TEXTS = {
       transmitted_to: "Rivayet Silsilesi",
       related_concept: "İlgili Kavram",
     } as Record<EdgeKind, string>,
+    verification: {
+      curated: "Klasik Tahkik",
+      cross_verified: "Çapraz Doğrulandı",
+      machine_linked: "Otomatik Bağlantı",
+    } as Record<VerificationStatus, string>,
+    verificationHints: {
+      curated:
+        "Fethu'l-Bârî / Tecrid-i Sarih gibi klasik şerh ve tahkik kaynaklarına dayanan elle doğrulanmış bağlantı.",
+      cross_verified:
+        "Kur'an ayeti ile sabitlenmiş Arapça, Türkçe ve İngilizce edisyonlar üzerinden insan kontrolüyle çapraz doğrulanmış bağlantı.",
+      machine_linked:
+        "Otomatik eşleştirme/çıkarımla oluşturulmuş, henüz insan tahkikinden geçmemiş bağlantı.",
+    } as Record<VerificationStatus, string>,
     hadithCoverageNote: "15 seçili Sahih-i Buhârî rivayeti • Fawaz Ahmed Hadith API (Unlicense)",
     muallaqBadgeHint: "Senedin bir kısmı hazfedilmiş rivayet",
     isnadDetailLink: "Râviyi İncele",
@@ -263,6 +292,22 @@ export const TEXTS = {
     } as Record<"all" | "sahih" | "muallak", string>,
     showIsnad: "Show Isnad Chains",
     showIsnadHint: "Reveals narrator nodes and allows isnad transmission in Connect.",
+    narratorGenerationFilterTitle: "Narrator Generation",
+    narratorGenerationAll: "All",
+    showIsnadLodHint:
+      "In 3D only the selected hadith's chain, the active Connect path, or the chosen generation is drawn (max 32 narrators); the full chain stays available in the Inspector.",
+    isnadLodTitle: "3D Isnad LOD",
+    isnadLodModes: {
+      off: "Off",
+      "selected-hadith": "Selected hadith chain",
+      "selected-narrator": "Selected narrator chains",
+      path: "Active Connect path",
+      generation: "Selected generation",
+      preview: "Preview",
+    } as Record<
+      "off" | "selected-hadith" | "selected-narrator" | "path" | "generation" | "preview",
+      string
+    >,
     hadithLoadingIndex: "Loading hadith index…",
     hadithSearchError: "Hadith index could not be loaded.",
     hadithSectionTitle: "Sahih al-Bukhari Narration",
@@ -291,13 +336,13 @@ export const TEXTS = {
     narratorReliabilityTitle: "Reliability",
     narratorGenerationTitle: "Generation",
     narratorDeathLabel: "Died (AH)",
-    narratorNarrationsTitle: "Narrations Featuring This Narrator",
+    narratorNarrationsTitle: "Hadiths Transmitted by This Narrator",
     narratorNoNarrations: "No narrations linked to this narrator were found.",
     narratorChainsTitle: "Isnad Chains",
     generations: {
-      sahabe: "Companion (Sahabi)",
-      tabiin: "Successor (Tabiʿi)",
-      "etbaut-tabiin": "Successor of the Successors",
+      sahabe: "Sahabi (Companion)",
+      tabiin: "Tabi'i (Successor)",
+      "etbaut-tabiin": "Atba' al-Tabi'in",
       other: "Later Narrators",
     } as Record<"sahabe" | "tabiin" | "etbaut-tabiin" | "other", string>,
     edgeKinds: {
@@ -307,6 +352,19 @@ export const TEXTS = {
       transmitted_to: "Isnad Transmission",
       related_concept: "Related Concept",
     } as Record<EdgeKind, string>,
+    verification: {
+      curated: "Classically Verified",
+      cross_verified: "Cross-Verified",
+      machine_linked: "Auto-Linked",
+    } as Record<VerificationStatus, string>,
+    verificationHints: {
+      curated:
+        "Manually verified against classical commentary/tahqiq references such as Fath al-Bari and Tecrid-i Sarih.",
+      cross_verified:
+        "Human-checked against the Quranic verse and the pinned Arabic, Turkish and English editions.",
+      machine_linked:
+        "Produced by automated matching; not yet reviewed by a human scholar/editor.",
+    } as Record<VerificationStatus, string>,
     hadithCoverageNote: "15 curated Sahih al-Bukhari narrations • Fawaz Ahmed Hadith API (Unlicense)",
     muallaqBadgeHint: "Narration with an omitted portion in its isnad",
     isnadDetailLink: "Inspect Narrator",

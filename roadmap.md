@@ -81,3 +81,17 @@
 - [x] **Kritik sıralama:** Ayete bağlı hadisler her zaman `asbab_nuzul` → `explains` → `confirms` sırasında; Connect'te `asbab_nuzul` ayet adımının üstünde bağlam kartı, `explains`/`confirms` altında
 - [x] **Ayah Inspector & 3D:** Hadis & İsnad bölümünün başında özel **Asbab al-Nuzul (Sebeb-i Nüzul)** kartı; `FirmamentCanvas` içinde `asbab_nuzul` yayları sıcak altın/gül parıltılı
 - [x] **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npx tsc --noEmit`, `npm run build`
+
+## Faz 11: Ölçeklenebilir Kitap-Bazlı Hadis Hattı & Kalite Manifestosu
+- [x] **Kitap bazlı metin parçaları:** `scripts/build_hadith_layer.py` her kitap için `public/data/hadith/books/` altında ayrı JSON parçası üretir (`01-revelation.json`, `02-belief.json`, `08-prayer.json`, `65-tafsir.json`, `66-virtues-of-the-quran.json` …); `firmament-graph.json` değiştirilmez ve `bukhari-meta.json` yalnızca kompakt graf meta verisini taşır
+- [x] **Kitap dizini & tembel yükleme:** Hafif `books-index.json` (`bookNo -> chunkPath + hadithCount`) eklendi; frontend yalnızca incelenen hadisin kitap parçasını istek üzerine getirir ve her kitabı bellekte bir kez önbelleğe alır. Râvi biyografileri ayrı `bukhari-narrators.json` dosyasından tembel yüklenir
+- [x] **Doğrulama manifestosu:** `manifest.json` ve seed'de her `asbab_nuzul` / `explains` / `confirms` bağlantısı `verificationStatus` (`curated` | `cross_verified` | `machine_linked`) ile etiketlendi; build script her kenara bu alanı yazar ve eksik/geçersiz değerleri doğrular
+- [x] **Inspector göstergesi:** Hadis ve ayet Inspector'larında klasik tahkik (Fethu'l-Bârî / Tecrid-i Sarih), çapraz doğrulanmış ve otomatik bağlantıları ayırt eden ince doğrulama rozeti eklendi
+- [x] **Ölçekleme hazırlığı:** Seed üst sınırı 7.563 rivayete kadar gevşetildi; çakışma kontrolü uzamsal hash ile doğrusallaştırıldı; `--check` tüm parça, dizin ve stale dosya tutarlılığını denetler
+
+## Faz 12: Râvi Profilleri, Râviler Arası Hadis Keşfi & 3B İsnad LOD
+- [x] **Zengin râvi Inspector'ı:** Tabaka rozeti (`Sahabi`, `Tabi'i`, `Atba' al-Tabi'in`), biliniyorsa vefat yılı (Hicrî) ve kısa güvenilirlik derecesi (`Thiqah`, `Saduq`, `Sahabi` …) rozeti; tam ricâl notu ve biyografi korunur
+- [x] **Râvinin rivayet ettiği hadisler:** Inspector'da tıklanabilir hadis listesi; her satır ilgili Buhârî rivayetine atlar, kitap/hadis numarası ile senedin muttasıl veya muʿallak durumunu gösterir
+- [x] **Tabaka filtresi:** **İsnad Zincirlerini Göster** açıkken Provenance Filters panelinde isteğe bağlı râvi tabakası filtresi (`Tümü`, `Sahâbe`, `Tâbiîn`, `Etbâu't-tâbiîn`, `Sonraki Râviler`); 3B râvi görünürlüğünü ve Connect'teki `transmitted_to` geçişini sınırlar, 2B Inspector zaman çizelgesi tüm zinciri korur
+- [x] **3B isnad LOD / sınırlama:** Aynı anda çizilen râvi düğümü en fazla 32, isnad yayı en fazla 48; kapsam önceliği seçili hadis zinciri → seçili râvi zincirleri → aktif Connect yolu → seçili tabaka → kompakt önizleme; panelde canlı LOD modu ve `gösterilen/uygun` sayacı
+- [x] **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npx tsc --noEmit`, `npm run build` ve tarayıcıda tabaka filtresi, râvi Inspector'ı, hadis listesinden atlama ve LOD sayacı test edildi

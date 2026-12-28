@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build and validate the Phase 9 Sahih al-Bukhari provenance layer.
+Build and validate the Sahih al-Bukhari provenance layer.
 
 Inputs (source of truth):
   scripts/hadith/manifest.json
@@ -8,9 +8,11 @@ Inputs (source of truth):
   public/data/firmament-graph.json   (only read for targets and positions)
 
 Outputs:
-  public/data/hadith/bukhari-meta.json
-  public/data/hadith/bukhari-texts.json
-  public/data/hadith/bukhari-search.json
+  public/data/hadith/bukhari-meta.json       (compact startup graph metadata)
+  public/data/hadith/books-index.json        (bookNo -> chunk path + count)
+  public/data/hadith/books/<book>.json       (lazy per-book text chunks)
+  public/data/hadith/bukhari-narrators.json  (lazy narrator biographies)
+  public/data/hadith/bukhari-search.json     (lazy full-text search index)
 
 Usage:
   python scripts/build_hadith_layer.py
@@ -31,15 +33,144 @@ MANIFEST_PATH = ROOT / "scripts" / "hadith" / "manifest.json"
 BASE_GRAPH_PATH = ROOT / "public" / "data" / "firmament-graph.json"
 OUT_DIR = ROOT / "public" / "data" / "hadith"
 META_PATH = OUT_DIR / "bukhari-meta.json"
-TEXTS_PATH = OUT_DIR / "bukhari-texts.json"
+BOOKS_DIR = OUT_DIR / "books"
+BOOKS_INDEX_PATH = OUT_DIR / "books-index.json"
+NARRATORS_PATH = OUT_DIR / "bukhari-narrators.json"
 SEARCH_PATH = OUT_DIR / "bukhari-search.json"
+LEGACY_TEXTS_PATH = OUT_DIR / "bukhari-texts.json"
 
 LAYOUTS = ("firmament", "spiral", "sphere")
 GENERATIONS = {"sahabe", "tabiin", "etbaut-tabiin", "other"}
 AUTHENTICITIES = {"sahih", "muallak"}
 AYAH_LINK_KINDS = {"asbab_nuzul", "explains", "confirms"}
+VERIFICATION_STATUSES = ("curated", "cross_verified", "machine_linked")
 RELATED_TYPES = {"concept", "root", "person", "place", "story"}
 GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
+
+# Stable, cache-friendly slugs for all 97 books of Sahih al-Bukhari.
+# Unknown/future book numbers fall back to a slug derived from bookNameEn.
+BOOK_SLUGS: dict[int, str] = {
+    1: "revelation",
+    2: "belief",
+    3: "knowledge",
+    4: "ablutions",
+    5: "bathing",
+    6: "menstrual-periods",
+    7: "tayammum",
+    8: "prayer",
+    9: "prayer-times",
+    10: "adhan",
+    11: "friday-prayer",
+    12: "fear-prayer",
+    13: "eids",
+    14: "witr",
+    15: "rain-prayer",
+    16: "eclipses",
+    17: "prostration",
+    18: "shortening-prayer",
+    19: "night-prayer",
+    20: "prayer-places",
+    21: "actions-in-prayer",
+    22: "forgetfulness",
+    23: "funerals",
+    24: "zakat",
+    25: "hajj",
+    26: "umrah",
+    27: "prevented-pilgrimage",
+    28: "hunting-penalty",
+    29: "virtues-of-madinah",
+    30: "fasting",
+    31: "taraweeh",
+    32: "qadr",
+    33: "itikaf",
+    34: "sales",
+    35: "salam",
+    36: "shufa",
+    37: "hiring",
+    38: "hawala",
+    39: "kafalah",
+    40: "representation",
+    41: "agriculture",
+    42: "water",
+    43: "loans",
+    44: "disputes",
+    45: "lost-things",
+    46: "oppressions",
+    47: "partnership",
+    48: "mortgaging",
+    49: "manumission",
+    50: "makatib",
+    51: "gifts",
+    52: "witnesses",
+    53: "peacemaking",
+    54: "conditions",
+    55: "wills",
+    56: "jihad",
+    57: "khumus",
+    58: "jizyah",
+    59: "creation",
+    60: "prophets",
+    61: "virtues-of-prophet",
+    62: "companions",
+    63: "ansar",
+    64: "maghazi",
+    65: "tafsir",
+    66: "virtues-of-the-quran",
+    67: "marriage",
+    68: "divorce",
+    69: "family-support",
+    70: "food",
+    71: "aqiqa",
+    72: "hunting",
+    73: "sacrifice",
+    74: "drinks",
+    75: "patients",
+    76: "medicine",
+    77: "dress",
+    78: "manners",
+    79: "permission",
+    80: "invocations",
+    81: "heart-softening",
+    82: "qadar",
+    83: "oaths",
+    84: "oath-expiation",
+    85: "inheritance",
+    86: "hudud",
+    87: "blood-money",
+    88: "apostates",
+    89: "coercion",
+    90: "tricks",
+    91: "dreams",
+    92: "afflictions",
+    93: "judgments",
+    94: "wishes",
+    95: "single-reports",
+    96: "holding-fast",
+    97: "tawhid",
+}
+
+
+def book_slug(book_no: int, book_name_en: str = "") -> str:
+    if book_no in BOOK_SLUGS:
+        return BOOK_SLUGS[book_no]
+    # Fallback for unexpected book numbers: derive a readable slug from the title.
+    name = re.sub(r"\([^)]*\)", " ", book_name_en)
+    name = re.sub(r"^\s*(?:the\s+)?book\s+of\s+", "", name, flags=re.IGNORECASE)
+    name = name.lower().replace("'", "").replace("`", "").replace("’", "")
+    name = re.sub(r"[^a-z0-9]+", "-", name).strip("-")
+    return name[:48] or f"book-{book_no}"
+
+
+def book_filename(book_no: int, book_name_en: str = "") -> str:
+    return f"{book_no:02d}-{book_slug(book_no, book_name_en)}.json"
+
+
+def book_chunk_path(book_no: int, book_name_en: str = "") -> str:
+    return f"/data/hadith/books/{book_filename(book_no, book_name_en)}"
+
+
+def verification_edge_key(hadith_id: str, kind: str, target: str) -> str:
+    return f"{hadith_id}|{kind}|{target}"
 
 TR_LOWER = str.maketrans(
     {"â": "a", "ä": "a", "î": "i", "ï": "i", "ı": "i", "û": "u", "ü": "u", "ô": "o", "ö": "o", "ğ": "g", "ş": "s", "ç": "c"}
@@ -100,8 +231,29 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     require(bool(manifest.get("numbering", {}).get("scheme")), "manifest.numbering.scheme is required")
     require(seed.get("source", {}).get("sourceCommit") == commit, "seed.source.sourceCommit must equal manifest.source.commit")
     require(manifest.get("outputs", {}).get("meta") == "public/data/hadith/bukhari-meta.json", "manifest.outputs.meta mismatch")
-    require(manifest.get("outputs", {}).get("texts") == "public/data/hadith/bukhari-texts.json", "manifest.outputs.texts mismatch")
+    require(manifest.get("outputs", {}).get("booksIndex") == "public/data/hadith/books-index.json", "manifest.outputs.booksIndex mismatch")
+    require(manifest.get("outputs", {}).get("booksDir") == "public/data/hadith/books", "manifest.outputs.booksDir mismatch")
+    require(manifest.get("outputs", {}).get("narrators") == "public/data/hadith/bukhari-narrators.json", "manifest.outputs.narrators mismatch")
     require(manifest.get("outputs", {}).get("search") == "public/data/hadith/bukhari-search.json", "manifest.outputs.search mismatch")
+
+    # ── Verification manifest ──────────────────────────────────────────────
+    verification_cfg = manifest.get("verification", {})
+    require(isinstance(verification_cfg, dict), "manifest.verification must be an object")
+    require(verification_cfg.get("field") == "verificationStatus", "manifest.verification.field must be verificationStatus")
+    declared_statuses = set(verification_cfg.get("values", []))
+    require(
+        declared_statuses == set(VERIFICATION_STATUSES),
+        f"manifest.verification.values must be {list(VERIFICATION_STATUSES)}",
+    )
+    definitions = verification_cfg.get("definitions", {})
+    for status in VERIFICATION_STATUSES:
+        require(bool(str(definitions.get(status, "")).strip()), f"manifest.verification.definitions.{status} is required")
+    default_status = verification_cfg.get("default")
+    require(default_status in VERIFICATION_STATUSES, "manifest.verification.default must be a verificationStatus value")
+    manifest_edge_status = verification_cfg.get("edgeVerificationStatus", {})
+    require(isinstance(manifest_edge_status, dict), "manifest.verification.edgeVerificationStatus must be an object")
+    for edge_key, status in manifest_edge_status.items():
+        require(status in VERIFICATION_STATUSES, f"manifest.verification.edgeVerificationStatus[{edge_key!r}] has invalid status {status!r}")
 
     base_nodes = {n["id"]: n for n in base["nodes"]}
     base_edges = base["edges"]
@@ -126,10 +278,11 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
 
     # ── Hadiths ────────────────────────────────────────────────────────────
     hadiths = seed.get("hadiths", [])
-    require(10 <= len(hadiths) <= 15, f"seed must contain 10-15 hadiths, found {len(hadiths)}")
+    require(1 <= len(hadiths) <= 7563, f"seed must contain 1-7563 hadiths, found {len(hadiths)}")
     hadith_by_id: dict[str, dict] = {}
     seen_numbers: set[int] = set()
     books_seen: set[int] = set()
+    book_names: dict[int, tuple[str, str]] = {}
     auth_seen: set[str] = set()
     link_kinds_seen: set[str] = set()
     node_edges: list[dict] = []
@@ -138,16 +291,28 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
     transmitted_adj: dict[str, set[str]] = defaultdict(set)
     used_narrators: set[str] = set()
     raw_hadith_links: dict[str, list[str]] = {}
+    link_edge_keys_seen: set[str] = set()
 
     edge_dedupe: set[tuple[str, str, str]] = set()
 
-    def add_edge(s: str, t: str, kind: str, tr: str, en: str, w: float = 1.0) -> None:
+    def add_edge(
+        s: str,
+        t: str,
+        kind: str,
+        tr: str,
+        en: str,
+        w: float = 1.0,
+        verification_status: str | None = None,
+    ) -> None:
         key = (s, t, kind)
         # Shared isnad segments (e.g. Musaddad -> al-Bukhari) are emitted once.
         if key in edge_dedupe:
             return
         edge_dedupe.add(key)
-        node_edges.append({"s": s, "t": t, "l": "hadith", "kind": kind, "tr": tr, "en": en, "w": round(float(w), 3)})
+        edge = {"s": s, "t": t, "l": "hadith", "kind": kind, "tr": tr, "en": en, "w": round(float(w), 3)}
+        if verification_status is not None:
+            edge["verificationStatus"] = verification_status
+        node_edges.append(edge)
 
     for h in hadiths:
         hid = h.get("id", "?")
@@ -163,6 +328,12 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
         require(isinstance(h.get("bookNo"), int) and 1 <= h["bookNo"] <= 97, f"hadith {hid}: bookNo must be 1-97")
         require(isinstance(h.get("inBookNo"), int) and h["inBookNo"] >= 1, f"hadith {hid}: inBookNo must be a positive integer")
         require(bool(str(h.get("bookNameTr", "")).strip()) and bool(str(h.get("bookNameEn", "")).strip()), f"hadith {hid}: book names required")
+        if isinstance(h.get("bookNo"), int):
+            book_names_seen = book_names.setdefault(h["bookNo"], (str(h.get("bookNameTr", "")), str(h.get("bookNameEn", ""))))
+            require(
+                book_names_seen == (str(h.get("bookNameTr", "")), str(h.get("bookNameEn", ""))),
+                f"hadith {hid}: inconsistent book names for bookNo {h['bookNo']}",
+            )
         require(h.get("authenticity") in AUTHENTICITIES, f"hadith {hid}: invalid authenticity")
         if h.get("bookNo") is not None:
             books_seen.add(h["bookNo"])
@@ -203,8 +374,20 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
                 link_targets.add(target)
                 raw_hadith_links[hid].append(target)
             require(bool(str(link.get("noteTr", "")).strip()) and bool(str(link.get("noteEn", "")).strip()), f"hadith {hid}: every {kind} link needs a note in both languages ({target})")
+            link_key = verification_edge_key(hid, str(kind), target)
+            link_edge_keys_seen.add(link_key)
+            seed_status = link.get("verificationStatus")
+            manifest_status = manifest_edge_status.get(link_key)
+            if seed_status is not None:
+                require(seed_status in VERIFICATION_STATUSES, f"hadith {hid}: link {target} has invalid verificationStatus {seed_status!r}")
+            if manifest_status is not None:
+                require(manifest_status in VERIFICATION_STATUSES, f"manifest verificationStatus for {link_key} is invalid: {manifest_status!r}")
+            if seed_status is not None and manifest_status is not None:
+                require(seed_status == manifest_status, f"hadith {hid}: link {target} verificationStatus disagrees between seed ({seed_status!r}) and manifest ({manifest_status!r})")
+            status = seed_status or manifest_status or default_status
+            require(status in VERIFICATION_STATUSES, f"hadith {hid}: link {target} has no valid verificationStatus")
             kind_weight = {"asbab_nuzul": 1.08, "explains": 1.05, "confirms": 1.0}.get(kind, 1.0)
-            add_edge(hid, target, kind, link.get("noteTr", ""), link.get("noteEn", ""), link.get("w", kind_weight))
+            add_edge(hid, target, kind, link.get("noteTr", ""), link.get("noteEn", ""), link.get("w", kind_weight), verification_status=status)
 
         # ── Related ontology nodes ─────────────────────────────────────────
         related = h.get("related", [])
@@ -296,6 +479,9 @@ def validate(seed: dict, manifest: dict, base: dict, errors: list[str]) -> dict:
             })
 
         hadith_by_id[hid] = h
+
+    unknown_manifest_edges = sorted(set(manifest_edge_status) - link_edge_keys_seen)
+    require(not unknown_manifest_edges, f"manifest.verification.edgeVerificationStatus references unknown links: {unknown_manifest_edges[:5]}")
 
     require({2, 8, 65}.issubset(books_seen), f"seed must cover Books 2, 8 and 65; found books {sorted(books_seen)}")
     require("sahih" in auth_seen, "seed must contain at least one sahih narration")
@@ -416,23 +602,37 @@ def compute_positions(seed: dict, ctx: dict) -> dict[str, dict]:
             pz = cz + tangent[2] * math.cos(angle) * ring + bitangent[2] * math.sin(angle) * ring * 0.72 + direction[2] * 5.0
             positions[nid][layout] = [round(px, 2), round(py, 2), round(pz, 2)]
 
-        # Structural sanity checks on the generated coordinates.
+        # Structural sanity checks on the generated coordinates. A spatial hash
+        # keeps the minimum-distance check linear instead of O(n^2) when the
+        # corpus scales from the seed to all ~7,563 narrations.
         new_ids = list(ctx["hadith_by_id"]) + narrator_ids
-        seen: list[tuple[str, tuple[float, float, float]]] = []
+        min_distance = 2.5
+        cell_size = min_distance
+        occupied: dict[tuple[int, int, int], list[tuple[str, tuple[float, float, float]]]] = defaultdict(list)
         for nid in new_ids:
             p = positions[nid][layout]
             if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in p):
                 raise ValidationError(f"non-finite position for {nid} in layout {layout}")
             if max(abs(v) for v in p) > 320:
                 raise ValidationError(f"position out of bounds for {nid} in layout {layout}: {p}")
-            for other_id, other in seen:
-                if math.dist(p, other) < 2.5:
-                    raise ValidationError(f"overlapping generated positions for {nid} and {other_id} in {layout}")
-            seen.append((nid, tuple(p)))
+            cell = (
+                math.floor(p[0] / cell_size),
+                math.floor(p[1] / cell_size),
+                math.floor(p[2] / cell_size),
+            )
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for other_id, other in occupied.get((cell[0] + dx, cell[1] + dy, cell[2] + dz), ()):
+                            if math.dist(p, other) < min_distance:
+                                raise ValidationError(
+                                    f"overlapping generated positions for {nid} and {other_id} in {layout}"
+                                )
+            occupied[cell].append((nid, tuple(p)))
     return positions
 
 
-def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict, dict]:
+def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict, dict, dict, dict]:
     # ── Aggregate degree and position data ─────────────────────────────────
     deg: dict[str, int] = defaultdict(int)
     for e in ctx["node_edges"]:
@@ -496,35 +696,28 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
             "isnadMatchForms": n.get("isnadMatchForms", []),
         })
 
+    source_name = "Sahih al-Bukhari — Fawaz Ahmed Hadith API (Unlicense)"
+    source_commit = manifest["source"]["commit"]
+
     meta_out = {
         "meta": {
             "seedCount": len(seed["hadiths"]),
             "narratorCount": len(seed["narrators"]),
+            "bookCount": len({h["bookNo"] for h in seed["hadiths"]}),
             "edgeCount": len(ctx["node_edges"]),
-            "sourceName": "Sahih al-Bukhari — Fawaz Ahmed Hadith API (Unlicense)",
-            "sourceCommit": manifest["source"]["commit"],
+            "sourceName": source_name,
+            "sourceCommit": source_commit,
         },
         "nodes": nodes_out,
         "edges": ctx["node_edges"],
         "chains": ctx["chains"],
     }
 
-    texts_out = {
+    narrators_out = {
         "meta": {
-            "seedCount": len(seed["hadiths"]),
             "narratorCount": len(seed["narrators"]),
-            "sourceName": "Sahih al-Bukhari — Fawaz Ahmed Hadith API (Unlicense)",
-        },
-        "texts": {
-            h["id"]: {
-                "id": h["id"],
-                "arabicText": h["arabicText"],
-                "turkishText": h["turkishText"],
-                "englishText": h["englishText"],
-                "translationTr": "Türkçe tercüme (editoryal düzenleme)",
-                "translationEn": "Dr. Muhammad Muhsin Khan",
-            }
-            for h in seed["hadiths"]
+            "sourceName": source_name,
+            "sourceCommit": source_commit,
         },
         "narrators": {
             n["id"]: {
@@ -536,6 +729,49 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
             for n in seed["narrators"]
         },
     }
+
+    # Per-book text chunks + a lightweight book index. The startup meta file
+    # never carries the full Arabic/Turkish/English texts.
+    books: dict[int, list[dict]] = defaultdict(list)
+    for h in seed["hadiths"]:
+        books[h["bookNo"]].append(h)
+
+    books_index_out: dict[str, dict] = {}
+    book_chunks_out: dict[str, dict] = {}
+    for book_no in sorted(books):
+        book_hadiths = sorted(books[book_no], key=lambda item: item["hadithNo"])
+        first = book_hadiths[0]
+        filename = book_filename(book_no, str(first["bookNameEn"]))
+        chunk_path = book_chunk_path(book_no, str(first["bookNameEn"]))
+        books_index_out[str(book_no)] = {
+            "bookNo": book_no,
+            "bookNameTr": first["bookNameTr"],
+            "bookNameEn": first["bookNameEn"],
+            "chunkPath": chunk_path,
+            "hadithCount": len(book_hadiths),
+        }
+        book_chunks_out[filename] = {
+            "meta": {
+                "bookNo": book_no,
+                "bookNameTr": first["bookNameTr"],
+                "bookNameEn": first["bookNameEn"],
+                "hadithCount": len(book_hadiths),
+                "sourceName": source_name,
+                "sourceCommit": source_commit,
+            },
+            "texts": {
+                h["id"]: {
+                    "id": h["id"],
+                    "bookNo": book_no,
+                    "arabicText": h["arabicText"],
+                    "turkishText": h["turkishText"],
+                    "englishText": h["englishText"],
+                    "translationTr": "Türkçe tercüme (editoryal düzenleme)",
+                    "translationEn": "Dr. Muhammad Muhsin Khan",
+                }
+                for h in book_hadiths
+            },
+        }
 
     entries = []
     alias_map: dict[str, str] = {}
@@ -566,7 +802,7 @@ def build(seed: dict, manifest: dict, base: dict, ctx: dict) -> tuple[dict, dict
         "entries": entries,
         "aliases": [{"alias": a, "nodeId": hid} for a, hid in sorted(alias_map.items())],
     }
-    return meta_out, texts_out, search_out
+    return meta_out, narrators_out, books_index_out, book_chunks_out, search_out
 
 
 def dump(path: Path, data: dict) -> None:
@@ -593,32 +829,54 @@ def main() -> int:
         return 1
 
     try:
-        meta_out, texts_out, search_out = build(seed, manifest, base, ctx)
+        meta_out, narrators_out, books_index_out, book_chunks_out, search_out = build(seed, manifest, base, ctx)
     except ValidationError as exc:
         print(f"Hadith layer build FAILED: {exc}")
         return 1
 
+    expected_files: list[tuple[Path, dict]] = [
+        (META_PATH, meta_out),
+        (NARRATORS_PATH, narrators_out),
+        (BOOKS_INDEX_PATH, books_index_out),
+        (SEARCH_PATH, search_out),
+    ]
+    expected_files.extend((BOOKS_DIR / name, data) for name, data in sorted(book_chunks_out.items()))
+
     if check_only:
-        for path, expected in ((META_PATH, meta_out), (TEXTS_PATH, texts_out), (SEARCH_PATH, search_out)):
+        for path, expected in expected_files:
             if not path.exists():
                 print(f"CHECK FAILED: missing generated file {path.relative_to(ROOT)}")
                 return 1
             if load_json(path) != expected:
                 print(f"CHECK FAILED: {path.relative_to(ROOT)} is stale; run python scripts/build_hadith_layer.py")
                 return 1
+        if BOOKS_DIR.exists():
+            expected_names = set(book_chunks_out)
+            stale_chunks = sorted(p.name for p in BOOKS_DIR.glob("*.json") if p.name not in expected_names)
+            if stale_chunks:
+                print(f"CHECK FAILED: stale book chunks present: {stale_chunks}")
+                return 1
         print(
-            f"Hadith layer OK: {meta_out['meta']['seedCount']} hadiths, "
+            f"Hadith layer OK: {meta_out['meta']['seedCount']} hadiths across {len(book_chunks_out)} book chunks, "
             f"{meta_out['meta']['narratorCount']} narrators, {meta_out['meta']['edgeCount']} hadith-layer edges, "
             f"{len(meta_out['chains'])} chains."
         )
         return 0
 
-    dump(META_PATH, meta_out)
-    dump(TEXTS_PATH, texts_out)
-    dump(SEARCH_PATH, search_out)
+    for path, data in expected_files:
+        dump(path, data)
+    if BOOKS_DIR.exists():
+        expected_names = set(book_chunks_out)
+        for stale in BOOKS_DIR.glob("*.json"):
+            if stale.name not in expected_names:
+                stale.unlink()
+    if LEGACY_TEXTS_PATH.exists():
+        LEGACY_TEXTS_PATH.unlink()
     print(
         f"Wrote {META_PATH.relative_to(ROOT)} ({META_PATH.stat().st_size:,} bytes), "
-        f"{TEXTS_PATH.relative_to(ROOT)} ({TEXTS_PATH.stat().st_size:,} bytes), "
+        f"{BOOKS_INDEX_PATH.relative_to(ROOT)} ({BOOKS_INDEX_PATH.stat().st_size:,} bytes), "
+        f"{NARRATORS_PATH.relative_to(ROOT)} ({NARRATORS_PATH.stat().st_size:,} bytes), "
+        f"{len(book_chunks_out)} book chunks under {BOOKS_DIR.relative_to(ROOT)}, "
         f"{SEARCH_PATH.relative_to(ROOT)} ({SEARCH_PATH.stat().st_size:,} bytes)."
     )
     print(
