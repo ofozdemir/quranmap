@@ -11,9 +11,13 @@ import {
   X,
 } from "lucide-react";
 import type {
+  AuthenticityFilter,
   FirmamentGraphData,
   GraphEdge,
   GraphNode,
+  HadithSearchIndex,
+  HadithTextsData,
+  IsnadChain,
   LayoutMode,
   Locale,
   NodeType,
@@ -23,6 +27,12 @@ import type {
   VersesMap,
 } from "@/types/firmament";
 import { findShortestPath } from "@/lib/graphUtils";
+import {
+  loadHadithMeta,
+  loadHadithSearchIndex,
+  loadHadithTexts,
+  mergeHadithMeta,
+} from "@/lib/hadith";
 import type { SmartQueryResult } from "@/lib/smartQuery";
 import { TEXTS } from "@/lib/i18n";
 import FirmamentCanvas from "./FirmamentCanvas";
@@ -40,9 +50,12 @@ const ALL_NODE_TYPES: NodeType[] = [
   "story",
   "concept",
   "root",
+  "hadith",
+  "narrator",
 ];
 
 const ALL_LAYERS: ProvenanceLayer[] = [
+  "hadith",
   "narrative",
   "thematic",
   "linguistic",
@@ -50,11 +63,22 @@ const ALL_LAYERS: ProvenanceLayer[] = [
   "structural",
 ];
 
+const EMPTY_CHAINS: IsnadChain[] = [];
+
 export default function QuranFirmamentApp() {
   const [locale, setLocale] = useState<Locale>("tr");
   const [graph, setGraph] = useState<FirmamentGraphData | null>(null);
+  const [chains, setChains] = useState<IsnadChain[]>(EMPTY_CHAINS);
   const [verses, setVerses] = useState<VersesMap | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Phase 9 lazy data: meta is merged before the canvas mounts; texts and the
+  // full-text search index are fetched only when first needed.
+  const [hadithTexts, setHadithTexts] = useState<HadithTextsData | null>(null);
+  const [hadithTextsLoading, setHadithTextsLoading] = useState(false);
+  const [hadithTextsError, setHadithTextsError] = useState<string | null>(null);
+  const [hadithSearch, setHadithSearch] = useState<HadithSearchIndex | null>(null);
+  const [hadithSearchLoading, setHadithSearchLoading] = useState(false);
 
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("firmament");
   const [visibleTypes, setVisibleTypes] = useState<Set<NodeType>>(
@@ -63,6 +87,9 @@ export default function QuranFirmamentApp() {
   const [activeLayers, setActiveLayers] = useState<Set<ProvenanceLayer>>(
     () => new Set(ALL_LAYERS)
   );
+  const [authenticityFilter, setAuthenticityFilter] =
+    useState<AuthenticityFilter>("all");
+  const [showIsnadChains, setShowIsnadChains] = useState(false);
   const [revelationFilter, setRevelationFilter] = useState<RevelationFilter>("all");
   const [surahFilter, setSurahFilter] = useState<number | null>(null);
   const [showLabels, setShowLabels] = useState(true);
@@ -88,16 +115,25 @@ export default function QuranFirmamentApp() {
 
   const t = TEXTS[locale];
 
-  // Fetch static graph + full 6,236 verses JSON
+  // Fetch the base graph + compact hadith metadata together, then merge BEFORE
+  // the first FirmamentCanvas mount (the canvas rebuilds its scene when `nodes`
+  // changes). Full hadith texts and the search index remain lazy-loaded.
   useEffect(() => {
     let cancelled = false;
-    fetch("/data/firmament-graph.json")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data: FirmamentGraphData) => {
-        if (!cancelled) setGraph(data);
+    const baseGraphPromise = fetch("/data/firmament-graph.json").then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<FirmamentGraphData>;
+    });
+    const hadithMetaPromise = loadHadithMeta().catch((err) => {
+      console.error("Hadith metadata load failed:", err);
+      return null;
+    });
+
+    Promise.all([baseGraphPromise, hadithMetaPromise])
+      .then(([baseData, hadithMeta]) => {
+        if (cancelled) return;
+        setChains(hadithMeta?.chains ?? EMPTY_CHAINS);
+        setGraph(mergeHadithMeta(baseData, hadithMeta));
       })
       .catch((err) => {
         if (!cancelled) setLoadError(String(err));
@@ -119,6 +155,27 @@ export default function QuranFirmamentApp() {
       cancelled = true;
     };
   }, []);
+
+  const requestHadithTexts = useCallback((forceRetry = false) => {
+    setHadithTextsLoading(true);
+    setHadithTextsError(null);
+    loadHadithTexts(forceRetry)
+      .then((data) => setHadithTexts(data))
+      .catch((err) => {
+        console.error("Hadith texts load failed:", err);
+        setHadithTextsError(String(err));
+      })
+      .finally(() => setHadithTextsLoading(false));
+  }, []);
+
+  const requestHadithSearch = useCallback(() => {
+    if (hadithSearch || hadithSearchLoading) return;
+    setHadithSearchLoading(true);
+    loadHadithSearchIndex()
+      .then((data) => setHadithSearch(data))
+      .catch((err) => console.error("Hadith search index load failed:", err))
+      .finally(() => setHadithSearchLoading(false));
+  }, [hadithSearch, hadithSearchLoading]);
 
   const { nodesById, adjacency } = useMemo(() => {
     const nMap = new Map<string, GraphNode>();
@@ -224,7 +281,14 @@ export default function QuranFirmamentApp() {
         end,
         nodesById,
         adjacency,
-        activeLayers
+        activeLayers,
+        {
+          // The Show Isnad Chains toggle governs narrator traversal; the
+          // pathfinder itself overrides this when an endpoint is a narrator.
+          allowTransmission: showIsnadChains,
+          authenticityFilter,
+          visibleTypes,
+        }
       );
       if (result) {
         setPathSteps(result);
@@ -235,8 +299,23 @@ export default function QuranFirmamentApp() {
         setPathNotFound(true);
       }
     },
-    [nodesById, adjacency, activeLayers, handleSelectNode]
+    [
+      nodesById,
+      adjacency,
+      activeLayers,
+      authenticityFilter,
+      showIsnadChains,
+      visibleTypes,
+      handleSelectNode,
+    ]
   );
+
+  // A traced path is only valid under the filters it was computed with.
+  // Clear it when provenance, authenticity, narrator traversal or type filters change.
+  useEffect(() => {
+    setPathSteps(null);
+    setPathNotFound(false);
+  }, [activeLayers, authenticityFilter, showIsnadChains, visibleTypes]);
 
   const rootVerseIndex = useMemo(() => {
     if (!verses) return null;
@@ -292,6 +371,16 @@ export default function QuranFirmamentApp() {
       } else {
         setPathSteps(null);
         setPathNotFound(false);
+        // A hadith-focused smart query must be able to show its results even if
+        // the user had previously hidden the hadith layer/type.
+        if (res.nodeIds.some((id) => nodesById.get(id)?.type === "hadith")) {
+          setActiveLayers((prev) =>
+            prev.has("hadith") ? prev : new Set(prev).add("hadith")
+          );
+          setVisibleTypes((prev) =>
+            prev.has("hadith") ? prev : new Set(prev).add("hadith")
+          );
+        }
         setQueryHighlight({
           title: res.title,
           subtitle: res.subtitle,
@@ -302,10 +391,18 @@ export default function QuranFirmamentApp() {
         }
       }
     },
-    [handleTracePath, handleSelectNode]
+    [handleTracePath, handleSelectNode, nodesById]
   );
 
   const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) || null : null;
+
+  // Lazy-load full hadith texts + narrator biographies on first inspection.
+  useEffect(() => {
+    if (!selectedNode) return;
+    if (selectedNode.type !== "hadith" && selectedNode.type !== "narrator") return;
+    if (hadithTexts || hadithTextsLoading || hadithTextsError) return;
+    requestHadithTexts();
+  }, [selectedNode, hadithTexts, hadithTextsLoading, hadithTextsError, requestHadithTexts]);
 
   if (loadError) {
     return (
@@ -336,10 +433,13 @@ export default function QuranFirmamentApp() {
         nodes={graph.nodes}
         nodesById={nodesById}
         adjacency={adjacency}
+        chains={chains}
         layoutMode={layoutMode}
         locale={locale}
         visibleTypes={visibleTypes}
         activeLayers={activeLayers}
+        authenticityFilter={authenticityFilter}
+        showIsnadChains={showIsnadChains}
         revelationFilter={revelationFilter}
         surahFilter={surahFilter}
         selectedNodeId={selectedNodeId}
@@ -380,6 +480,9 @@ export default function QuranFirmamentApp() {
             graph={graph}
             verses={verses}
             rootVerseIndex={rootVerseIndex}
+            hadithSearch={hadithSearch}
+            hadithSearchLoading={hadithSearchLoading}
+            onRequestHadithSearch={requestHadithSearch}
             locale={locale}
             onSelect={(id) => handleSelectNode(id)}
             onRunSmartQuery={handleRunSmartQuery}
@@ -461,6 +564,10 @@ export default function QuranFirmamentApp() {
             surahFilter={surahFilter}
             onSurahFilterChange={setSurahFilter}
             surahs={graph.surahs}
+            authenticityFilter={authenticityFilter}
+            onAuthenticityChange={setAuthenticityFilter}
+            showIsnadChains={showIsnadChains}
+            onToggleIsnadChains={() => setShowIsnadChains((v) => !v)}
             showLabels={showLabels}
             onToggleLabels={() => setShowLabels((v) => !v)}
             onClose={() => setLeftDrawer(null)}
@@ -500,11 +607,16 @@ export default function QuranFirmamentApp() {
             node={selectedNode}
             nodesById={nodesById}
             adjacency={adjacency}
+            chains={chains}
             verses={verses}
             surahs={graph.surahs}
             rootAyahs={graph.rootAyahs}
             allRoots={graph.allRoots}
             activeLayers={activeLayers}
+            hadithTexts={hadithTexts}
+            hadithTextsLoading={hadithTextsLoading}
+            hadithTextsError={hadithTextsError}
+            onRetryHadithTexts={() => requestHadithTexts(true)}
             locale={locale}
             canGoBack={canGoBack}
             canGoForward={canGoForward}
@@ -616,6 +728,7 @@ export default function QuranFirmamentApp() {
           </span>
           <span className="hidden text-slate-500 sm:inline">•</span>
           <span className="hidden sm:inline">{t.guideHint}</span>
+          <span className="hidden text-emerald-300/70 xl:inline">• {t.hadithCoverageNote}</span>
         </div>
       </footer>
     </div>

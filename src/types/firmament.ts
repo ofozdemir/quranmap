@@ -10,16 +10,30 @@ export type NodeType =
   | "place"
   | "story"
   | "concept"
-  | "root";
+  | "root"
+  | "hadith"
+  | "narrator";
 
 export type ProvenanceLayer =
   | "structural"
   | "linguistic"
   | "narrative"
   | "thematic"
-  | "crossref";
+  | "crossref"
+  | "hadith";
 
 export type RevelationFilter = "all" | "meccan" | "medinan";
+
+export type Authenticity = "sahih" | "muallak";
+export type AuthenticityFilter = "all" | Authenticity;
+
+export type NarratorGeneration = "sahabe" | "tabiin" | "etbaut-tabiin" | "other";
+
+export type EdgeKind =
+  | "explains"
+  | "confirms"
+  | "transmitted_to"
+  | "related_concept";
 
 export interface SurahMeta {
   number: number;
@@ -33,6 +47,27 @@ export interface SurahMeta {
   ayahCount: number;
   juz: number[];
   dna?: [string, number, number][];
+}
+
+export interface HadithRef {
+  reference: string;
+  bookNo: number;
+  bookNameTr: string;
+  bookNameEn: string;
+  hadithNo: number;
+  inBookNo: number;
+  authenticity: Authenticity;
+  chainIds: string[];
+  /** Snippet used while the lazy text chunk has not loaded yet. */
+  summaryTr?: string;
+  summaryEn?: string;
+}
+
+export interface NarratorRef {
+  generation: NarratorGeneration;
+  reliability: string;
+  reliabilityTr?: string;
+  deathAh?: string;
 }
 
 export interface GraphNode {
@@ -59,6 +94,10 @@ export interface GraphNode {
     spiral: [number, number, number];
     sphere: [number, number, number];
   };
+  hadithRef?: HadithRef;
+  narratorRef?: NarratorRef;
+  /** Arabic name forms that can appear inside an isnad text (validation only). */
+  isnadMatchForms?: string[];
 }
 
 export interface GraphEdge {
@@ -68,6 +107,8 @@ export interface GraphEdge {
   tr: string;
   en: string;
   w: number;
+  /** Required for hadith-layer edges; omitted on legacy Quran-only edges. */
+  kind?: EdgeKind;
 }
 
 export interface GuidedJourney {
@@ -113,4 +154,84 @@ export type VersesMap = Record<string, VerseEntry>;
 export interface PathStep {
   node: GraphNode;
   viaEdge?: GraphEdge;
+}
+
+/* ───────────────────────── Phase 9: Hadith provenance layer ───────────────────────── */
+
+export interface IsnadChain {
+  id: string;
+  hadithId: string;
+  /**
+   * Chronological transmission order: companion first, collector (al-Bukhari)
+   * last. The inspector renders the reverse, from the Prophet ﷺ down.
+   */
+  narratorIds: string[];
+  complete: boolean;
+  /**
+   * For muʿallaq chains: the gap sits immediately after this narrator and
+   * before the next id in `narratorIds` (normally Imam al-Bukhari).
+   */
+  gapAfterNarratorId?: string;
+  noteTr?: string;
+  noteEn?: string;
+}
+
+export interface HadithTextEntry {
+  id: string;
+  arabicText: string;
+  turkishText: string;
+  englishText: string;
+  translationTr?: string;
+  translationEn?: string;
+}
+
+export interface NarratorBio {
+  id: string;
+  bioTr: string;
+  bioEn: string;
+  deathAh?: string;
+}
+
+export interface HadithMetaData {
+  meta: {
+    seedCount: number;
+    narratorCount: number;
+    edgeCount: number;
+    sourceName: string;
+    sourceCommit: string;
+  };
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  chains: IsnadChain[];
+}
+
+export interface HadithTextsData {
+  meta: {
+    seedCount: number;
+    narratorCount: number;
+    sourceName: string;
+  };
+  texts: Record<string, HadithTextEntry>;
+  narrators: Record<string, NarratorBio>;
+}
+
+export interface HadithSearchEntry {
+  id: string;
+  reference: string;
+  normTr: string;
+  normEn: string;
+  normAr: string;
+  snippetTr: string;
+  snippetEn: string;
+}
+
+export interface HadithSearchData {
+  entries: HadithSearchEntry[];
+  aliases?: { alias: string; nodeId: string }[];
+}
+
+/** Normalized full-text index held in memory after `bukhari-search.json` loads. */
+export interface HadithSearchIndex {
+  entries: (HadithSearchEntry & { nodeId: string })[];
+  aliases: { alias: string; nodeId: string }[];
 }

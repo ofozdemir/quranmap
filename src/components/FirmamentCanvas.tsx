@@ -4,8 +4,10 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type {
+  AuthenticityFilter,
   GraphEdge,
   GraphNode,
+  IsnadChain,
   LayoutMode,
   Locale,
   NodeType,
@@ -13,20 +15,24 @@ import type {
   ProvenanceLayer,
   RevelationFilter,
 } from "@/types/firmament";
+import { LAYER_COLORS } from "@/lib/i18n";
 import {
-  AYAH_MEDINAN_COLOR,
-  LAYER_COLORS,
-  NODE_COLORS,
-} from "@/lib/i18n";
+  EDGE_KIND_STYLES,
+  getEdgeColor,
+  getNodeColorHex,
+} from "@/lib/hadith";
 
 interface FirmamentCanvasProps {
   nodes: GraphNode[];
   nodesById: Map<string, GraphNode>;
   adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>;
+  chains: IsnadChain[];
   layoutMode: LayoutMode;
   locale: Locale;
   visibleTypes: Set<NodeType>;
   activeLayers: Set<ProvenanceLayer>;
+  authenticityFilter: AuthenticityFilter;
+  showIsnadChains: boolean;
   revelationFilter: RevelationFilter;
   surahFilter: number | null;
   selectedNodeId: string | null;
@@ -51,19 +57,24 @@ const STAR_VERTEX_SHADER = `
   attribute float aSize;
   attribute float aAlpha;
   attribute float aPulse;
+  attribute float aShape;
   attribute vec3 aColor;
   uniform float uTime;
   uniform float uPixelRatio;
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vShape;
 
   void main() {
     vColor = aColor;
     vAlpha = aAlpha;
+    vShape = aShape;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
     float pulse = aPulse > 0.5 ? (1.0 + 0.22 * sin(uTime * 3.4)) : 1.0;
     float dist = max(18.0, -mvPosition.z);
-    gl_PointSize = clamp((aSize * pulse * uPixelRatio * 240.0) / dist, 2.0, 56.0);
+    // Slightly enlarge crafted markers so their geometry reads at a distance.
+    float shapeBoost = aShape > 1.5 ? 1.22 : (aShape > 0.5 ? 1.1 : 1.0);
+    gl_PointSize = clamp((aSize * shapeBoost * pulse * uPixelRatio * 240.0) / dist, 2.0, 64.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -71,6 +82,7 @@ const STAR_VERTEX_SHADER = `
 const STAR_FRAGMENT_SHADER = `
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vShape;
 
   void main() {
     if (vAlpha < 0.01) discard;
@@ -78,7 +90,31 @@ const STAR_FRAGMENT_SHADER = `
     float d = length(uv) * 2.0;
     if (d > 1.0) discard;
 
-    // Sharp glowing core + soft atmospheric halo
+    // Shape 1 — hadith: eight-pointed marker (two interlocked squares).
+    if (vShape > 0.5 && vShape < 1.5) {
+      float angle = atan(uv.y, uv.x);
+      float edge = 0.56 + 0.4 * abs(cos(4.0 * angle));
+      if (d > edge) discard;
+      float core = exp(-d * d * 7.0);
+      float ring = smoothstep(edge, edge - 0.07, d) - smoothstep(edge * 0.55, edge * 0.45, d);
+      vec3 finalColor = mix(vColor, vec3(1.0, 0.98, 0.9), core * 0.45 + ring * 0.35);
+      gl_FragColor = vec4(finalColor, (0.42 + core * 0.62 + ring * 0.35) * vAlpha);
+      return;
+    }
+
+    // Shape 2 — narrator: hollow ring, visibly lighter than the stars.
+    if (vShape > 1.5) {
+      if (d > 0.98) discard;
+      float outer = smoothstep(0.98, 0.86, d);
+      float inner = smoothstep(0.56, 0.68, d);
+      float ring = clamp(outer - inner, 0.0, 1.0);
+      float halo = exp(-d * d * 3.0) * 0.22;
+      vec3 finalColor = mix(vColor, vec3(1.0, 1.0, 1.0), ring * 0.35);
+      gl_FragColor = vec4(finalColor, (ring * 0.95 + halo) * vAlpha);
+      return;
+    }
+
+    // Shape 0 — legacy star: sharp glowing core + soft atmospheric halo.
     float core = exp(-d * d * 9.5);
     float halo = exp(-d * 3.1) * 0.55;
     float intensity = core + halo;
@@ -87,21 +123,17 @@ const STAR_FRAGMENT_SHADER = `
   }
 `;
 
-function getNodeColorHex(node: GraphNode): string {
-  if (node.type === "ayah") {
-    return node.rev === "medinan" ? AYAH_MEDINAN_COLOR : NODE_COLORS.ayah;
-  }
-  return NODE_COLORS[node.type] || "#ffffff";
-}
-
 export default function FirmamentCanvas({
   nodes,
   nodesById,
   adjacency,
+  chains,
   layoutMode,
   locale,
   visibleTypes,
   activeLayers,
+  authenticityFilter,
+  showIsnadChains,
   revelationFilter,
   surahFilter,
   selectedNodeId,
@@ -121,10 +153,13 @@ export default function FirmamentCanvas({
     nodes,
     nodesById,
     adjacency,
+    chains,
     layoutMode,
     locale,
     visibleTypes,
     activeLayers,
+    authenticityFilter,
+    showIsnadChains,
     revelationFilter,
     surahFilter,
     selectedNodeId,
@@ -138,10 +173,13 @@ export default function FirmamentCanvas({
     nodes,
     nodesById,
     adjacency,
+    chains,
     layoutMode,
     locale,
     visibleTypes,
     activeLayers,
+    authenticityFilter,
+    showIsnadChains,
     revelationFilter,
     surahFilter,
     selectedNodeId,
@@ -153,10 +191,12 @@ export default function FirmamentCanvas({
   };
 
   // Precompute filter mask + neighbor highlight + path sets
-  const { visibleMask, neighborIds, pathNodeIds } = useMemo(() => {
+  const { visibleMask, neighborIds, pathNodeIds, revealNarratorIds } = useMemo(() => {
     const mask = new Uint8Array(nodes.length);
     const nSet = new Set<string>();
     const pSet = new Set<string>();
+    const hadithLayerOn = activeLayers.has("hadith");
+    const chainById = new Map(chains.map((c) => [c.id, c]));
 
     if (pathSteps) {
       for (const s of pathSteps) pSet.add(s.node.id);
@@ -172,25 +212,92 @@ export default function FirmamentCanvas({
       }
     }
 
+    // Narrators revealed by selecting a hadith / narrator, a path or a query highlight.
+    const revealNarrators = new Set<string>();
+    const revealFromNode = (nodeId: string) => {
+      const n = nodesById.get(nodeId);
+      if (!n) return;
+      if (n.type === "hadith" && n.hadithRef) {
+        for (const cid of n.hadithRef.chainIds) {
+          for (const nid of chainById.get(cid)?.narratorIds ?? []) {
+            revealNarrators.add(nid);
+          }
+        }
+      } else if (n.type === "narrator") {
+        for (const c of chains) {
+          if (c.narratorIds.includes(nodeId)) {
+            for (const nid of c.narratorIds) revealNarrators.add(nid);
+          }
+        }
+      }
+    };
+    // Narrators are revealed only by an explicit selection or the Show Isnad
+    // Chains toggle. Path/highlight hadiths do not expose whole chains.
+    if (hadithLayerOn && selectedNodeId) {
+      revealFromNode(selectedNodeId);
+    }
+
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      let ok = visibleTypes.has(n.type);
-      if (ok && revelationFilter !== "all" && (n.type === "ayah" || n.type === "surah")) {
-        ok = n.rev === revelationFilter;
+      let baseOk = visibleTypes.has(n.type);
+      if (n.type === "hadith") {
+        baseOk =
+          hadithLayerOn &&
+          visibleTypes.has("hadith") &&
+          (authenticityFilter === "all" ||
+            n.hadithRef?.authenticity === authenticityFilter);
+      } else if (n.type === "narrator") {
+        baseOk = hadithLayerOn && visibleTypes.has("narrator") && showIsnadChains;
       }
-      if (ok && surahFilter !== null && (n.type === "ayah" || n.type === "surah")) {
-        ok = n.surah === surahFilter;
+      if (baseOk && revelationFilter !== "all" && (n.type === "ayah" || n.type === "surah")) {
+        baseOk = n.rev === revelationFilter;
       }
-      // Always show nodes on active path, query highlights, or directly connected to selected node
-      if (pSet.has(n.id) || nSet.has(n.id) || highlightedNodeIds?.has(n.id)) ok = true;
+      if (baseOk && surahFilter !== null && (n.type === "ayah" || n.type === "surah")) {
+        baseOk = n.surah === surahFilter;
+      }
+
+      const isExplicit =
+        n.id === selectedNodeId ||
+        pSet.has(n.id) ||
+        Boolean(highlightedNodeIds?.has(n.id));
+      const isNeighbor = nSet.has(n.id);
+      let ok = baseOk || isExplicit || isNeighbor;
+
+      if (n.type === "hadith") {
+        // Master layer off hides every hadith-layer node. Selection/path/highlight
+        // can override the authenticity/type filter, but ordinary neighbors cannot.
+        ok = hadithLayerOn && (baseOk || isExplicit);
+      } else if (n.type === "narrator") {
+        if (!hadithLayerOn) ok = false;
+        else ok = baseOk || revealNarrators.has(n.id) || isExplicit;
+      }
       mask[i] = ok ? 1 : 0;
     }
 
-    return { visibleMask: mask, neighborIds: nSet, pathNodeIds: pSet };
-  }, [nodes, adjacency, visibleTypes, activeLayers, revelationFilter, surahFilter, selectedNodeId, highlightedNodeIds, pathSteps]);
+    return {
+      visibleMask: mask,
+      neighborIds: nSet,
+      pathNodeIds: pSet,
+      revealNarratorIds: revealNarrators,
+    };
+  }, [
+    nodes,
+    adjacency,
+    chains,
+    visibleTypes,
+    activeLayers,
+    authenticityFilter,
+    showIsnadChains,
+    revelationFilter,
+    surahFilter,
+    selectedNodeId,
+    highlightedNodeIds,
+    pathSteps,
+    nodesById,
+  ]);
 
-  const filterRef = useRef({ visibleMask, neighborIds, pathNodeIds });
-  filterRef.current = { visibleMask, neighborIds, pathNodeIds };
+  const filterRef = useRef({ visibleMask, neighborIds, pathNodeIds, revealNarratorIds });
+  filterRef.current = { visibleMask, neighborIds, pathNodeIds, revealNarratorIds };
 
   // Camera fly-to target ref
   const cameraAnimRef = useRef<{
@@ -327,6 +434,7 @@ export default function FirmamentCanvas({
     const sizes = new Float32Array(count);
     const alphas = new Float32Array(count);
     const pulses = new Float32Array(count);
+    const shapes = new Float32Array(count);
 
     const tmpColor = new THREE.Color();
     for (let i = 0; i < count; i++) {
@@ -343,6 +451,8 @@ export default function FirmamentCanvas({
       colors[i * 3] = tmpColor.r;
       colors[i * 3 + 1] = tmpColor.g;
       colors[i * 3 + 2] = tmpColor.b;
+      // 0 = legacy star, 1 = hadith 8-point marker, 2 = narrator hollow ring
+      shapes[i] = n.type === "hadith" ? 1 : n.type === "narrator" ? 2 : 0;
     }
 
     const starGeo = new THREE.BufferGeometry();
@@ -351,6 +461,7 @@ export default function FirmamentCanvas({
     starGeo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
     starGeo.setAttribute("aAlpha", new THREE.BufferAttribute(alphas, 1));
     starGeo.setAttribute("aPulse", new THREE.BufferAttribute(pulses, 1));
+    starGeo.setAttribute("aShape", new THREE.BufferAttribute(shapes, 1));
 
     const starMat = new THREE.ShaderMaterial({
       vertexShader: STAR_VERTEX_SHADER,
@@ -378,7 +489,12 @@ export default function FirmamentCanvas({
         pathSteps: pSteps,
         highlightedNodeIds: hSet,
       } = propsRef.current;
-      const { visibleMask: mask, neighborIds: nSet, pathNodeIds: pSet } = filterRef.current;
+      const {
+        visibleMask: mask,
+        neighborIds: nSet,
+        pathNodeIds: pSet,
+        revealNarratorIds: revealedSet,
+      } = filterRef.current;
       const hasHighlightSet = Boolean(hSet && hSet.size > 0);
       const hasFocus = Boolean(selId || (pSteps && pSteps.length > 0) || hasHighlightSet);
 
@@ -390,17 +506,21 @@ export default function FirmamentCanvas({
         const isPath = pSet.has(n.id);
         const isQueryHit = Boolean(hSet && hSet.has(n.id));
         const isNeighbor = nSet.has(n.id);
+        const isRevealedNarrator = Boolean(revealedSet && revealedSet.has(n.id));
 
         let baseSize = 1.9;
         if (n.type === "surah") baseSize = 4.2;
         else if (n.type === "concept" || n.type === "person") baseSize = 5.6 + Math.min(3.5, n.deg * 0.08);
         else if (n.type === "story" || n.type === "place" || n.type === "nation") baseSize = 4.8;
         else if (n.type === "root") baseSize = 4.4;
+        else if (n.type === "hadith") baseSize = 5.4 + Math.min(1.8, n.deg * 0.12);
+        else if (n.type === "narrator") baseSize = 2.5;
         else if (n.type === "ayah") baseSize = n.deg > 2 ? 2.8 : 1.7;
 
         if (isSel || isPath) baseSize *= 1.85;
         else if (isQueryHit) baseSize *= 1.75;
         else if (isHov || isNeighbor) baseSize *= 1.45;
+        else if (isRevealedNarrator) baseSize *= 1.3;
 
         sizes[i] = baseSize;
 
@@ -409,9 +529,16 @@ export default function FirmamentCanvas({
         } else if (isSel || isPath || isHov || isQueryHit) {
           alphas[i] = 1.0;
         } else if (hasFocus) {
-          alphas[i] = isNeighbor ? 0.96 : 0.12;
+          alphas[i] = isNeighbor || isRevealedNarrator ? 0.96 : 0.12;
         } else {
-          alphas[i] = n.type === "ayah" ? (n.deg > 2 ? 0.72 : 0.48) : 0.92;
+          alphas[i] =
+            n.type === "ayah"
+              ? n.deg > 2
+                ? 0.72
+                : 0.48
+              : n.type === "narrator"
+                ? 0.86
+                : 0.94;
         }
 
         pulses[i] = isSel || isPath || isQueryHit ? 1.0 : 0.0;
@@ -436,9 +563,11 @@ export default function FirmamentCanvas({
         hoveredId: hovId,
         pathSteps: pSteps,
         adjacency: adj,
+        chains: chainList,
         activeLayers: layers,
         layoutMode: lMode,
         nodesById: nMap,
+        showIsnadChains: showIsnad,
       } = propsRef.current;
 
       const addArc = (
@@ -446,7 +575,10 @@ export default function FirmamentCanvas({
         b: GraphNode,
         colorHex: string,
         opacity: number,
-        arcLift = 0.18
+        arcLift = 0.18,
+        dashed = false,
+        dashSize = 2.2,
+        gapSize = 1.5
       ) => {
         const pa = a.pos[lMode];
         const pb = b.pos[lMode];
@@ -457,16 +589,53 @@ export default function FirmamentCanvas({
         mid.y += Math.min(34, dist * arcLift);
 
         const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
-        const pts = curve.getPoints(24);
+        const pts = curve.getPoints(dashed ? 36 : 24);
         const geo = new THREE.BufferGeometry().setFromPoints(pts);
-        const mat = new THREE.LineBasicMaterial({
-          color: colorHex,
-          transparent: true,
-          opacity,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-        });
-        edgeGroup.add(new THREE.Line(geo, mat));
+        if (dashed) {
+          const mat = new THREE.LineDashedMaterial({
+            color: colorHex,
+            transparent: true,
+            opacity,
+            dashSize,
+            gapSize,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+          const line = new THREE.Line(geo, mat);
+          line.computeLineDistances();
+          edgeGroup.add(line);
+        } else {
+          const mat = new THREE.LineBasicMaterial({
+            color: colorHex,
+            transparent: true,
+            opacity,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+          edgeGroup.add(new THREE.Line(geo, mat));
+        }
+      };
+
+      /** Draw an arc with Phase 9 edge-kind styling, falling back to layer colors. */
+      const drawEdgeArc = (a: GraphNode, b: GraphNode, edge: GraphEdge, multiplier = 1) => {
+        if (edge.kind) {
+          const style = EDGE_KIND_STYLES[edge.kind];
+          addArc(
+            a,
+            b,
+            style.color,
+            style.opacity * multiplier,
+            style.arcLift,
+            style.dashed,
+            style.dashSize,
+            style.gapSize
+          );
+          if (style.glow && multiplier >= 0.8) {
+            addArc(a, b, "#bae6fd", 0.3 * multiplier, style.arcLift + 0.02);
+          }
+          return;
+        }
+        addArc(a, b, LAYER_COLORS[edge.l], 0.58 * multiplier, 0.16);
       };
 
       // Draw active node's provenance-colored edges
@@ -475,15 +644,61 @@ export default function FirmamentCanvas({
         const list = adj.get(inspectId) || [];
         const srcNode = nMap.get(inspectId);
         if (srcNode) {
-          const maxArcs = 90;
+          const isSelected = selId === inspectId;
+          const allowChainArcs =
+            showIsnad ||
+            (Boolean(selId) && (srcNode.type === "hadith" || srcNode.type === "narrator"));
+          const maxArcs = 100;
           let drawn = 0;
           for (const { neighbor, edge } of list) {
             if (!layers.has(edge.l)) continue;
+            if (edge.kind === "transmitted_to" && !allowChainArcs) continue;
             const dstNode = nMap.get(neighbor);
             if (!dstNode) continue;
-            addArc(srcNode, dstNode, LAYER_COLORS[edge.l], selId ? 0.58 : 0.35, 0.16);
+            const dstIdx = nodeIndexMap.get(dstNode.id);
+            if (dstIdx === undefined || filterRef.current.visibleMask[dstIdx] === 0) continue;
+            drawEdgeArc(srcNode, dstNode, edge, isSelected ? 1 : 0.6);
             drawn++;
             if (drawn >= maxArcs) break;
+          }
+        }
+      }
+
+      // Full isnad chain arcs for a focused hadith or narrator (drawn across the
+      // chain, never across an explicit muʿallaq gap).
+      if (layers.has("hadith") && (selId || showIsnad)) {
+        const anchorId = selId || inspectId;
+        const anchor = anchorId ? nMap.get(anchorId) : null;
+        if (anchor && (anchor.type === "hadith" || anchor.type === "narrator")) {
+          const style = EDGE_KIND_STYLES.transmitted_to;
+          let chainArcs = 0;
+          for (const chain of chainList) {
+            const applies =
+              anchor.type === "hadith"
+                ? Boolean(anchor.hadithRef?.chainIds.includes(chain.id))
+                : chain.narratorIds.includes(anchor.id);
+            if (!applies) continue;
+            const gapIdx = chain.complete
+              ? -1
+              : chain.narratorIds.indexOf(chain.gapAfterNarratorId ?? "");
+            for (let j = 0; j < chain.narratorIds.length - 1 && chainArcs < 80; j++) {
+              if (j === gapIdx) continue;
+              const a = nMap.get(chain.narratorIds[j]);
+              const b = nMap.get(chain.narratorIds[j + 1]);
+              if (!a || !b) continue;
+              const aIdx = nodeIndexMap.get(a.id);
+              const bIdx = nodeIndexMap.get(b.id);
+              if (
+                aIdx === undefined ||
+                bIdx === undefined ||
+                filterRef.current.visibleMask[aIdx] === 0 ||
+                filterRef.current.visibleMask[bIdx] === 0
+              ) {
+                continue;
+              }
+              addArc(a, b, style.color, 0.78, style.arcLift, true, style.dashSize, style.gapSize);
+              chainArcs++;
+            }
           }
         }
       }
@@ -493,9 +708,16 @@ export default function FirmamentCanvas({
         for (let i = 0; i < pSteps.length - 1; i++) {
           const a = pSteps[i].node;
           const b = pSteps[i + 1].node;
-          const edgeLayer = pSteps[i + 1].viaEdge?.l || "narrative";
-          addArc(a, b, "#ffffff", 0.92, 0.22);
-          addArc(a, b, LAYER_COLORS[edgeLayer], 0.85, 0.22);
+          const edge = pSteps[i + 1].viaEdge;
+          if (edge?.kind) {
+            const style = EDGE_KIND_STYLES[edge.kind];
+            addArc(a, b, "#ffffff", 0.5, style.arcLift + 0.006);
+            drawEdgeArc(a, b, edge, 1.0);
+          } else {
+            const edgeLayer = edge?.l || "narrative";
+            addArc(a, b, "#ffffff", 0.92, 0.22);
+            addArc(a, b, LAYER_COLORS[edgeLayer], 0.85, 0.22);
+          }
         }
       }
     };
@@ -812,7 +1034,18 @@ export default function FirmamentCanvas({
     if (!refs) return;
     refs.updateAttributes();
     refs.rebuildEdges();
-  }, [visibleMask, neighborIds, pathNodeIds, selectedNodeId, highlightedNodeIds, hoveredId, activeLayers, pathSteps]);
+  }, [
+    visibleMask,
+    neighborIds,
+    pathNodeIds,
+    selectedNodeId,
+    highlightedNodeIds,
+    hoveredId,
+    activeLayers,
+    pathSteps,
+    showIsnadChains,
+    chains,
+  ]);
 
   // Fly camera to focused node
   useEffect(() => {
@@ -827,7 +1060,8 @@ export default function FirmamentCanvas({
       .normalize();
     if (offsetDir.lengthSq() < 0.01) offsetDir.set(0, 0.45, 0.9).normalize();
 
-    const zoomDist = node.type === "ayah" ? 42 : 76;
+    const zoomDist =
+      node.type === "ayah" ? 42 : node.type === "narrator" ? 68 : 76;
     const endPos = target.clone().addScaledVector(offsetDir, zoomDist);
     endPos.y += 8;
 

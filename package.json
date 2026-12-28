@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "build-data": "python scripts/build_quran_graph.py"
+    "build-data": "python scripts/build_quran_graph.py",
+    "build-hadith": "python scripts/build_hadith_layer.py",
+    "validate:hadith": "python scripts/build_hadith_layer.py --check"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

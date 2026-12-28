@@ -14,28 +14,33 @@ import {
 import type {
   GraphEdge,
   GraphNode,
+  HadithTextsData,
+  IsnadChain,
   Locale,
   ProvenanceLayer,
   SurahMeta,
   VersesMap,
 } from "@/types/firmament";
-import {
-  AYAH_MEDINAN_COLOR,
-  LAYER_COLORS,
-  NODE_COLORS,
-  TEXTS,
-} from "@/lib/i18n";
+import { getNodeColorHex } from "@/lib/hadith";
+import { LAYER_COLORS, TEXTS } from "@/lib/i18n";
 import SurahDnaChart from "./SurahDnaChart";
+import HadithInspector from "./HadithInspector";
+import NarratorInspector from "./NarratorInspector";
 
 interface InspectorPanelProps {
   node: GraphNode;
   nodesById: Map<string, GraphNode>;
   adjacency: Map<string, { neighbor: string; edge: GraphEdge }[]>;
+  chains: IsnadChain[];
   verses: VersesMap | null;
   surahs: SurahMeta[];
   rootAyahs: Record<string, string[]>;
   allRoots?: Record<string, [number, number, number]>;
   activeLayers: Set<ProvenanceLayer>;
+  hadithTexts: HadithTextsData | null;
+  hadithTextsLoading: boolean;
+  hadithTextsError: string | null;
+  onRetryHadithTexts: () => void;
   locale: Locale;
   canGoBack: boolean;
   canGoForward: boolean;
@@ -50,6 +55,7 @@ interface InspectorPanelProps {
 }
 
 const LAYER_ORDER: ProvenanceLayer[] = [
+  "hadith",
   "narrative",
   "thematic",
   "linguistic",
@@ -61,11 +67,16 @@ export default function InspectorPanel({
   node,
   nodesById,
   adjacency,
+  chains,
   verses,
   surahs,
   rootAyahs,
   allRoots,
   activeLayers,
+  hadithTexts,
+  hadithTextsLoading,
+  hadithTextsError,
+  onRetryHadithTexts,
   locale,
   canGoBack,
   canGoForward,
@@ -85,16 +96,14 @@ export default function InspectorPanel({
   const surahMeta =
     node.surah && surahs[node.surah - 1] ? surahs[node.surah - 1] : null;
 
-  const badgeColor =
-    node.type === "ayah" && node.rev === "medinan"
-      ? AYAH_MEDINAN_COLOR
-      : NODE_COLORS[node.type];
+  const badgeColor = getNodeColorHex(node);
 
   const groupedConnections = useMemo(() => {
     const groups: Record<
       ProvenanceLayer,
       { neighbor: GraphNode; edge: GraphEdge }[]
     > = {
+      hadith: [],
       narrative: [],
       thematic: [],
       linguistic: [],
@@ -227,11 +236,38 @@ export default function InspectorPanel({
 
       {/* Scrollable Body */}
       <div className="space-y-4 overflow-y-auto p-4 text-xs">
-        {/* Description for Ontology/Surah/Root nodes */}
-        {(node.descTr || node.descEn) && (
+        {/* Description for Ontology/Surah/Root nodes (hadith & narrator views render their own) */}
+        {node.type !== "hadith" && node.type !== "narrator" && (node.descTr || node.descEn) && (
           <p className="leading-relaxed text-slate-300">
             {locale === "tr" ? node.descTr : node.descEn}
           </p>
+        )}
+
+        {/* Phase 9 — Hadith / Narrator dedicated views */}
+        {node.type === "hadith" && (
+          <HadithInspector
+            node={node}
+            nodesById={nodesById}
+            adjacency={adjacency}
+            chains={chains}
+            verses={verses}
+            hadithTexts={hadithTexts}
+            textsLoading={hadithTextsLoading}
+            textsError={hadithTextsError}
+            onRetryTexts={onRetryHadithTexts}
+            locale={locale}
+            onSelectNode={onSelectNode}
+          />
+        )}
+        {node.type === "narrator" && (
+          <NarratorInspector
+            node={node}
+            nodesById={nodesById}
+            chains={chains}
+            hadithTexts={hadithTexts}
+            locale={locale}
+            onSelectNode={onSelectNode}
+          />
         )}
 
         {/* Surah Radial DNA Fingerprint */}
@@ -432,7 +468,8 @@ export default function InspectorPanel({
           </div>
         )}
 
-        {/* Connections Grouped by Provenance */}
+        {/* Connections Grouped by Provenance (hadith/narrator views already list their links) */}
+        {node.type !== "hadith" && node.type !== "narrator" && (
         <div className="border-t border-white/10 pt-3">
           <div className="mb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wider text-slate-300">
@@ -466,10 +503,7 @@ export default function InspectorPanel({
                     </div>
                     <div className="space-y-1">
                       {items.slice(0, 40).map(({ neighbor, edge }) => {
-                        const nColor =
-                          neighbor.type === "ayah" && neighbor.rev === "medinan"
-                            ? AYAH_MEDINAN_COLOR
-                            : NODE_COLORS[neighbor.type];
+                        const nColor = getNodeColorHex(neighbor);
                         const vPreview =
                           neighbor.type === "ayah" && neighbor.key && verses
                             ? verses[neighbor.key]
@@ -492,6 +526,14 @@ export default function InspectorPanel({
                                 </span>
                               </div>
                               <div className="mt-0.5 truncate pl-4 text-[10px] text-slate-400">
+                                {edge.kind ? (
+                                  <span
+                                    className="mr-1 font-semibold"
+                                    style={{ color: LAYER_COLORS.hadith }}
+                                  >
+                                    {t.edgeKinds[edge.kind]} ·
+                                  </span>
+                                ) : null}
                                 {locale === "tr" ? edge.tr : edge.en}
                                 {vPreview
                                   ? ` — ${locale === "tr" ? vPreview.tr : vPreview.en}`
@@ -509,6 +551,7 @@ export default function InspectorPanel({
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );

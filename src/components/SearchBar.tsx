@@ -4,33 +4,40 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Search, Sparkles, Wand2, X } from "lucide-react";
 import type {
   FirmamentGraphData,
+  HadithSearchIndex,
   Locale,
   VersesMap,
 } from "@/types/firmament";
 import { searchFirmament } from "@/lib/graphUtils";
+import { getNodeColorHex } from "@/lib/hadith";
 import { parseAndRunSmartQuery, type SmartQueryResult } from "@/lib/smartQuery";
-import { AYAH_MEDINAN_COLOR, NODE_COLORS, TEXTS } from "@/lib/i18n";
+import { TEXTS } from "@/lib/i18n";
 
 interface SearchBarProps {
   graph: FirmamentGraphData;
   verses: VersesMap | null;
   rootVerseIndex: Map<string, string[]> | null;
+  hadithSearch: HadithSearchIndex | null;
+  hadithSearchLoading: boolean;
+  onRequestHadithSearch: () => void;
   locale: Locale;
   onSelect: (nodeId: string) => void;
   onRunSmartQuery: (result: SmartQueryResult) => void;
 }
 
 const SMART_EXAMPLES_TR = [
+  "Namazı açıklayan hadisler",
+  "Buhârî'nin 2:255 ile bağlantısı",
   "Sabır ve şükür",
-  "Mûsâ ve Hızır",
   "Secde ayetleri",
   "30. cüz",
   "Âdem'den Muhammed'e bağ kur",
 ];
 
 const SMART_EXAMPLES_EN = [
+  "Hadiths explaining prayer",
+  "Bukhari links to 2:255",
   "Patience and gratitude",
-  "Moses and Khidr",
   "Prostration verses",
   "Juz 30",
   "Connect Adam to Muhammad",
@@ -40,6 +47,9 @@ export default function SearchBar({
   graph,
   verses,
   rootVerseIndex,
+  hadithSearch,
+  hadithSearchLoading,
+  onRequestHadithSearch,
   locale,
   onSelect,
   onRunSmartQuery,
@@ -52,13 +62,20 @@ export default function SearchBar({
 
   const smartPreview = useMemo(() => {
     if (query.trim().length < 3) return null;
-    return parseAndRunSmartQuery(query, graph, verses, rootVerseIndex, locale);
-  }, [query, graph, verses, rootVerseIndex, locale]);
+    return parseAndRunSmartQuery(
+      query,
+      graph,
+      verses,
+      rootVerseIndex,
+      locale,
+      hadithSearch
+    );
+  }, [query, graph, verses, rootVerseIndex, locale, hadithSearch]);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchFirmament(query, graph.nodes, verses, locale, 16);
-  }, [query, graph.nodes, verses, locale]);
+    return searchFirmament(query, graph.nodes, verses, locale, 16, hadithSearch);
+  }, [query, graph.nodes, verses, locale, hadithSearch]);
 
   // '/' shortcut to focus search, Esc to close
   useEffect(() => {
@@ -71,6 +88,7 @@ export default function SearchBar({
         e.preventDefault();
         inputRef.current?.focus();
         setOpen(true);
+        onRequestHadithSearch();
       } else if (e.key === "Escape") {
         setOpen(false);
         inputRef.current?.blur();
@@ -78,7 +96,7 @@ export default function SearchBar({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [onRequestHadithSearch]);
 
   // Outside click closes dropdown
   useEffect(() => {
@@ -115,10 +133,14 @@ export default function SearchBar({
           ref={inputRef}
           type="text"
           value={query}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            onRequestHadithSearch();
+          }}
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
+            onRequestHadithSearch();
           }}
           placeholder={t.searchPlaceholder}
           className="w-full bg-transparent text-xs text-slate-100 placeholder-slate-400 outline-none sm:text-sm"
@@ -153,12 +175,14 @@ export default function SearchBar({
                 type="button"
                 onClick={() => {
                   setQuery(ex);
+                  onRequestHadithSearch();
                   const res = parseAndRunSmartQuery(
                     ex,
                     graph,
                     verses,
                     rootVerseIndex,
-                    locale
+                    locale,
+                    hadithSearch
                   );
                   if (res) {
                     onRunSmartQuery(res);
@@ -202,6 +226,12 @@ export default function SearchBar({
             </button>
           )}
 
+          {hadithSearchLoading && (
+            <div className="px-3 pb-1.5 pt-1 text-[10px] text-amber-200/80">
+              {t.hadithLoadingIndex}
+            </div>
+          )}
+
           {results.length === 0 && !smartPreview ? (
             <div className="px-3 py-4 text-center text-xs text-slate-400">
               {t.noResults}
@@ -209,10 +239,7 @@ export default function SearchBar({
           ) : (
             results.map((hit) => {
               const n = hit.node;
-              const dotColor =
-                n.type === "ayah" && n.rev === "medinan"
-                  ? AYAH_MEDINAN_COLOR
-                  : NODE_COLORS[n.type];
+              const dotColor = getNodeColorHex(n);
               return (
                 <button
                   key={n.id}

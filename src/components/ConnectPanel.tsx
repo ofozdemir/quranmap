@@ -10,7 +10,8 @@ import type {
   VersesMap,
 } from "@/types/firmament";
 import { searchFirmament } from "@/lib/graphUtils";
-import { LAYER_COLORS, NODE_COLORS, TEXTS } from "@/lib/i18n";
+import { getEdgeColor, getNodeColorHex } from "@/lib/hadith";
+import { TEXTS } from "@/lib/i18n";
 
 interface ConnectPanelProps {
   nodes: GraphNode[];
@@ -75,7 +76,7 @@ function NodePicker({
           >
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: NODE_COLORS[selectedNode.type] }}
+              style={{ backgroundColor: getNodeColorHex(selectedNode) }}
             />
             <span className="truncate font-semibold text-amber-100">
               {locale === "tr" ? selectedNode.nameTr : selectedNode.nameEn}
@@ -117,7 +118,7 @@ function NodePicker({
             >
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: NODE_COLORS[h.node.type] }}
+                style={{ backgroundColor: getNodeColorHex(h.node) }}
               />
               <span className="truncate">
                 {locale === "tr" ? h.node.nameTr : h.node.nameEn}
@@ -243,20 +244,29 @@ export default function ConnectPanel({
               {pathSteps.map((step, i) => (
                 <div key={`${step.node.id}-${i}`} className="space-y-1">
                   {step.viaEdge && (
-                    <div className="ml-3 flex items-center gap-2 text-[11px] text-slate-400">
+                    <div className="ml-3 flex items-start gap-2 text-[11px] text-slate-400">
                       <span
-                        className="h-4 w-0.5 rounded-full"
-                        style={{ backgroundColor: LAYER_COLORS[step.viaEdge.l] }}
+                        className="mt-0.5 h-4 w-0.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: getEdgeColor(step.viaEdge) }}
                       />
                       <span
                         className="rounded px-1.5 py-0.5 text-[10px] font-medium"
                         style={{
-                          backgroundColor: `${LAYER_COLORS[step.viaEdge.l]}22`,
-                          color: LAYER_COLORS[step.viaEdge.l],
+                          backgroundColor: `${getEdgeColor(step.viaEdge)}22`,
+                          color: getEdgeColor(step.viaEdge),
                         }}
                       >
-                        {locale === "tr" ? step.viaEdge.tr : step.viaEdge.en}
+                        {step.viaEdge.kind
+                          ? t.edgeKinds[step.viaEdge.kind]
+                          : locale === "tr"
+                            ? step.viaEdge.tr
+                            : step.viaEdge.en}
                       </span>
+                      {step.viaEdge.kind && (
+                        <span className="pt-0.5 text-[10px] leading-snug text-slate-500">
+                          {locale === "tr" ? step.viaEdge.tr : step.viaEdge.en}
+                        </span>
+                      )}
                     </div>
                   )}
                   <button
@@ -266,7 +276,7 @@ export default function ConnectPanel({
                   >
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: NODE_COLORS[step.node.type] }}
+                      style={{ backgroundColor: getNodeColorHex(step.node) }}
                     />
                     <span className="truncate font-medium text-slate-100">
                       {locale === "tr" ? step.node.nameTr : step.node.nameEn}

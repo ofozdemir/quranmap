@@ -61,3 +61,16 @@
 - [x] **Özellik 1 — Müteşâbihât & Ayet Benzerliği (`crossref` katmanı):** 6.236 ayet arası TF-IDF Arapça kök benzerliğiyle 5.000+ çapraz referans bağlantısı
 - [x] **Özellik 6 — Sure Kök DNA Parmak İzi & 1.651 Kök İndeksi:** Her sure için SVG radyal DNA grafiği, tüm ayet köklerine tıklanabilir erişim ve Mekkî/Medenî dağılım barı
 - [x] **Özellik 7 — Doğal Dil Akıllı Keşif (Smart Query):** *"Sabır ve şükür"*, *"Secde ayetleri"*, *"30. cüz"*, *"Âdem'den Muhammed'e bağ kur"* gibi sorgularla 3D çoklu yıldız parlatma ve yol çizimi
+
+## Faz 9: Sahih al-Bukhari, İsnad Zincirleri & Kuran–Hadis Kanıt Katmanı
+- [x] **Şema genişletmesi:** `hadith` ve `narrator` düğüm tipleri, `hadith` kanıt katmanı, `GraphEdge.kind` (`explains`, `confirms`, `transmitted_to`, `related_concept`), `hadithRef` / `narratorRef`, metin/biyografi/zincir tipleri
+- [x] **Kaynak sabitleme:** `scripts/hadith/manifest.json` içinde Fawaz Ahmed Hadith API (`fawazahmed0/hadith-api`) Unlicense lisansı, commit `df57907`, Arapça + Muhsin Khan İngilizce + Türkçe edisyonlar ve 1–7563 numaralandırma şeması belgelendi
+- [x] **12 seçili rivayet:** Kitâbü'l-Îmân (2), Kitâbü's-Salât (8), Kitâbü't-Tefsîr (65) ve Âyetü'l-Kürsî bağlantısı için Kitâbü Fedâili'l-Kur'ân (66); biri açık `complete: false` boşluklu muʿallak (Buhârî 4786)
+- [x] **Veri hattı:** `scripts/hadith/bukhari-seed.json` + `scripts/build_hadith_layer.py`; 54 râvi, 12 zincir, 114 hadis katmanı kenarı; kırık ID, döngü, sırasız isnad, boş metin ve boşluk ihlalleri doğrulanır
+- [x] **Tembel yükleme:** `firmament-graph.json` değiştirilmedi; `bukhari-meta.json` ilk `FirmamentCanvas` mount'undan önce birleştirilir, metin/biyografi (`bukhari-texts.json`) incelemede, arama dizini (`bukhari-search.json`) arama odağında yüklenir
+- [x] **3D motor:** GLSL `aShape` ile sekiz köşeli hadis işareti ve halka biçimli râvi düğümü; sahih zümrüt / muʿallak kehribar renkleri; üç düzende de hadis ve râvi konumları; `explains` açık, `confirms` kesikli, `transmitted_to` noktalı yay stilleri
+- [x] **Râvi görünürlüğü:** Varsayılan gizli; hadis/râvi seçilince veya **İsnad Zincirlerini Göster** açılınca görünür. Aynı anahtar Connect'te ağırlıklı Dijkstra'nın `transmitted_to` geçişini yönetir (râvi uç noktada otomatik geçersiz kılma)
+- [x] **Filtreler & arama:** Hadis katmanı, hadis/râvi türleri, `Tümü / Sahih / Muallak` sıhhat filtresi; `Bukhari 8`, `Buhari 8`, râvi adları ve AR/TR/EN hadis metni araması; *"Namazı açıklayan hadisler"* ve *"Buhârî'nin 2:255 ile bağlantısı"* sorguları
+- [x] **Inspector:** Kaynak künyesi + sıhhat rozeti, Arapça metin ve dil anahtarına bağlı TR/EN tercüme, **Açıklar (Tefsir)** / **Teyit Eder** ayet grupları, ilgili ontoloji düğümleri, peygamberden İmam Buhârî'ye dikey isnad zaman çizelgesi ve muʿallak boşluk kartı; `Alt + ←/→` geçmişi korunur
+- [x] **Kuran tarafı keşif:** Ayet/kavram Inspector'ında **Hadis & İsnad Bağlantıları** grubu; Connect yollarında `Açıklar`, `Teyit Eder`, `İlgili Kavram`, `Rivayet Silsilesi` rozetleri
+- [x] **Doğrulama:** `python scripts/build_hadith_layer.py --check`, `npx tsc --noEmit`, `npm run build` ve tarayıcıda arama, akıllı sorgu, muʿallak zaman çizelgesi, râvi görünümü, dil geçişi, geçmiş ve Connect yolları test edildi

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "collection": "Sahih al-Bukhari",
+  "seedFile": "scripts/hadith/bukhari-seed.json",
+  "outputs": {
+    "meta": "public/data/hadith/bukhari-meta.json",
+    "texts": "public/data/hadith/bukhari-texts.json",
+    "search": "public/data/hadith/bukhari-search.json"
+  },
+  "source": {
+    "name": "Fawaz Ahmed Hadith API",
+    "repository": "https://github.com/fawazahmed0/hadith-api",
+    "license": "The Unlicense (public-domain dedication)",
+    "licenseUrl": "https://github.com/fawazahmed0/hadith-api/blob/1/LICENSE",
+    "apiVersion": "1",
+    "commit": "df57907be35291c91ad6a6691180e22ca9920784",
+    "retrievedAt": "2026-12-28",
+    "note": "The repository is pinned to a commit SHA. The CDN URL uses @1 for convenience only; the commit URL below is the reproducible source of truth."
+  },
+  "editions": {
+    "arabic": {
+      "id": "ara-bukhari",
+      "language": "ar",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.min.json",
+      "content": "Isnād and matn in the Arabic edition.",
+      "edits": "None. Arabic text is copied verbatim."
+    },
+    "turkish": {
+      "id": "tur-bukhari",
+      "language": "tr",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-bukhari.min.json",
+      "translator": "Edition attributed to the Turkish translation of Sahih al-Bukhari with Fethu'l-Bari notes; translator not named in the API metadata.",
+      "content": "Turkish translation of the narration; the source appends Fethu'l-Bari commentary and cross-reference footnotes.",
+      "edits": "Commentary and footnotes are trimmed. Obvious OCR/typographic errors are corrected and the quoted Qur'anic passages are rendered in modern Turkish orthography. Bukhari 4786 is re-rendered faithfully from the Arabic because the source Turkish text is visibly corrupted."
+    },
+    "english": {
+      "id": "eng-bukhari",
+      "language": "en",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/eng-bukhari.min.json",
+      "translator": "Dr. Muhammad Muhsin Khan",
+      "content": "English translation of the narration.",
+      "edits": "Minor punctuation repair only. In Bukhari 32 the misprinted Qur'anic citation (6:83) is corrected to 6:82, in agreement with the Arabic text, the Turkish edition, and the Qur'anic verse itself (al-An'am 6:82)."
+    }
+  },
+  "numbering": {
+    "scheme": "Fawaz Ahmed Hadith API / sunnah.com in-book numbering (Muhammad Fu'ad Abd al-Baqi based)",
+    "hadithNumbers": "1-7563",
+    "bookNumbers": "1-97",
+    "seedPolicy": "Only integer hadith numbers with verified Arabic, Turkish and English texts in the pinned edition are admitted. The API's 7,589 rows include suffixed variants (e.g. 402.2); those are not used as seed ids.",
+    "referenceFormat": "Sahih al-Bukhari {hadithNo} · Book {bookNo}, Hadith {inBookNo}",
+    "identifierScheme": "h:bukhari:{hadithNo} for hadiths; isnad:bukhari:{hadithNo} for chains; n:{slug} for narrators."
+  },
+  "seedCriteria": {
+    "books": [
+      "Book 2 - Belief (Kitab al-Iman)",
+      "Book 8 - Prayers (Kitab as-Salat)",
+      "Book 65 - Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "Book 66 - Virtues of the Qur'an (added to support the Ayat al-Kursi query)"
+    ],
+    "authenticity": [
+      "sahih - connected narration in Sahih al-Bukhari",
+      "muallak - narration whose chain from al-Bukhari is explicitly incomplete; the missing link is shown as a gap and never filled speculatively"
+    ],
+    "mappingPolicy": "Every explains/confirms edge points to a verse that the narration quotes, comments on, or directly corroborates. related_concept edges use only existing Quran ontology ids. Notes on each edge state the basis of the mapping."
+  },
+  "reliabilityNote": "Narrator reliability labels are concise summaries drawn from standard rijal works (Taqrib al-Tahdhib, Tahdhib al-Kamal and Siyar A'lam al-Nubala). They are educational summaries, not a substitute for a full isnad analysis. Companions are labelled by the accepted principle of 'adalah.",
+  "reviewedAt": "2026-12-28"
+}

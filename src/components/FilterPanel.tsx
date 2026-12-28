@@ -3,6 +3,7 @@
 import React from "react";
 import { Layers, Sparkles, Tag, X } from "lucide-react";
 import type {
+  AuthenticityFilter,
   LayoutMode,
   Locale,
   NodeType,
@@ -25,6 +26,10 @@ interface FilterPanelProps {
   surahFilter: number | null;
   onSurahFilterChange: (surah: number | null) => void;
   surahs: SurahMeta[];
+  authenticityFilter: AuthenticityFilter;
+  onAuthenticityChange: (value: AuthenticityFilter) => void;
+  showIsnadChains: boolean;
+  onToggleIsnadChains: () => void;
   showLabels: boolean;
   onToggleLabels: () => void;
   onClose: () => void;
@@ -37,17 +42,22 @@ const NODE_TYPE_ORDER: NodeType[] = [
   "place",
   "nation",
   "root",
+  "hadith",
+  "narrator",
   "surah",
   "ayah",
 ];
 
 const LAYER_ORDER: ProvenanceLayer[] = [
+  "hadith",
   "narrative",
   "thematic",
   "linguistic",
   "crossref",
   "structural",
 ];
+
+const AUTH_ORDER: AuthenticityFilter[] = ["all", "sahih", "muallak"];
 
 const LAYOUT_ORDER: LayoutMode[] = ["firmament", "spiral", "sphere"];
 
@@ -64,6 +74,10 @@ export default function FilterPanel({
   surahFilter,
   onSurahFilterChange,
   surahs,
+  authenticityFilter,
+  onAuthenticityChange,
+  showIsnadChains,
+  onToggleIsnadChains,
   showLabels,
   onToggleLabels,
   onClose,
@@ -166,6 +180,65 @@ export default function FilterPanel({
               );
             })}
           </div>
+        </section>
+
+        {/* Hadith & Isnad controls */}
+        <section className="space-y-2.5 rounded-xl border border-emerald-400/20 bg-emerald-950/15 p-3">
+          <h3 className="font-semibold uppercase tracking-wider text-emerald-200/90">
+            {t.hadithFiltersTitle}
+          </h3>
+          <div>
+            <div className="mb-1.5 text-[11px] font-medium text-slate-400">
+              {t.authenticityTitle}
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {AUTH_ORDER.map((auth) => (
+                <button
+                  key={auth}
+                  type="button"
+                  onClick={() => onAuthenticityChange(auth)}
+                  className={`rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium transition ${
+                    authenticityFilter === auth
+                      ? auth === "muallak"
+                        ? "border-amber-300/60 bg-amber-400/20 text-amber-100"
+                        : auth === "sahih"
+                          ? "border-emerald-300/60 bg-emerald-400/20 text-emerald-100"
+                          : "border-cyan-300/60 bg-cyan-400/15 text-cyan-100"
+                      : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {t.authenticity[auth]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleIsnadChains}
+            aria-pressed={showIsnadChains}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
+              showIsnadChains
+                ? "border-violet-300/55 bg-violet-400/15 text-violet-100"
+                : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <span
+                className={`relative h-4 w-7 rounded-full transition ${
+                  showIsnadChains ? "bg-violet-400/80" : "bg-slate-700"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${
+                    showIsnadChains ? "left-3.5" : "left-0.5"
+                  }`}
+                />
+              </span>
+              <span className="font-medium">{t.showIsnad}</span>
+            </span>
+          </button>
+          <p className="text-[10px] leading-snug text-slate-400">{t.showIsnadHint}</p>
         </section>
 
         {/* Entity Types */}

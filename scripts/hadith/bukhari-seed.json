@@ -1,0 +1,1937 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "manifest": "scripts/hadith/manifest.json",
+    "collection": "Sahih al-Bukhari",
+    "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784"
+  },
+  "narrators": [
+    {
+      "id": "n:bukhari",
+      "nameTr": "İmâm Buhârî",
+      "nameEn": "Imam al-Bukhari",
+      "nameAr": "أبو عبد الله محمد بن إسماعيل البخاري",
+      "generation": "other",
+      "reliability": "Amīr al-Muʾminīn in Hadith (leading hadith authority)",
+      "reliabilityTr": "Hadis ilminde emîrü’l-mü’minîn (otorite imam)",
+      "deathAh": "256",
+      "aliases": [
+        "Buhârî",
+        "Bukhari",
+        "al-Bukhari",
+        "İmam Buhari"
+      ],
+      "bioTr": "Ebû Abdillah Muhammed b. İsmâil el-Buhârî (194-256/810-870), Buhara doğumlu hadis âlimi ve el-Câmiu’s-Sahîh’in derleyicisidir. Sahih’i, hadis ilminin en titiz tasniflerinden biri kabul edilir.",
+      "bioEn": "Abu Abdullah Muhammad ibn Ismail al-Bukhari (194–256 AH / 810–870 CE) was born in Bukhara and compiled al-Jamiʿ al-Sahih, widely regarded as one of the most rigorously authenticated collections of hadith.",
+      "isnadMatchForms": []
+    },
+    {
+      "id": "n:ibn_umar",
+      "nameTr": "Abdullah b. Ömer (r.a.)",
+      "nameEn": "Abdullah ibn Umar",
+      "nameAr": "عبد الله بن عمر بن الخطاب",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "73",
+      "aliases": [
+        "İbn Ömer",
+        "Ibn Umar"
+      ],
+      "bioTr": "Hz. Ömer’in oğlu, ashaptan fakih ve çok hadis rivayet eden sahâbîlerden biridir. 73/692 yılında vefat etmiştir.",
+      "bioEn": "Son of the second caliph Umar and one of the most prolific narrators among the Companions, known for his scrupulous adherence to the Sunnah. Died 73 AH.",
+      "isnadMatchForms": [
+        "ابن عمر"
+      ]
+    },
+    {
+      "id": "n:ikrima_khalid",
+      "nameTr": "İkrime b. Hâlid",
+      "nameEn": "Ikrima ibn Khalid",
+      "nameAr": "عكرمة بن خالد المخزومي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "115",
+      "aliases": [
+        "Ikrima bin Khalid"
+      ],
+      "bioTr": "Mekkeli tâbiî, İbn Ömer ve İbn Abbas’tan rivayet etmiştir. 115/733 civarında vefat etmiştir.",
+      "bioEn": "A Meccan Successor (tabiʿi) who narrated from Ibn Umar and Ibn Abbas. He died around 115 AH.",
+      "isnadMatchForms": [
+        "عكرمة بن خالد"
+      ]
+    },
+    {
+      "id": "n:hanzala",
+      "nameTr": "Hanzale b. Ebî Süfyân",
+      "nameEn": "Hanzala ibn Abi Sufyan",
+      "nameAr": "حنظلة بن أبي سفيان الجمحي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "151",
+      "aliases": [
+        "Hanzala bin Abi Sufyan"
+      ],
+      "bioTr": "Mekkeli tâbiîlerin ardından gelen güvenilir râvilerden olup İkrime b. Hâlid’den rivayet etmiştir. 151/768 civarında vefat etmiştir.",
+      "bioEn": "A trustworthy narrator of the generation after the Successors, who narrated from Ikrima ibn Khalid. He died around 151 AH.",
+      "isnadMatchForms": [
+        "حنظلة بن أبي سفيان"
+      ]
+    },
+    {
+      "id": "n:ubaydullah_musa",
+      "nameTr": "Ubeydullah b. Mûsâ",
+      "nameEn": "Ubaydullah ibn Musa",
+      "nameAr": "عبيد الله بن موسى العبسي",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "other",
+      "deathAh": "213",
+      "aliases": [
+        "Ubayd Allah b. Musa"
+      ],
+      "bioTr": "Kûfeli muhaddis, İmam Buhârî’nin hocalarındandır; hıfzı ve rivayet titizliğiyle tanınır. 213/828 yılında vefat etmiştir.",
+      "bioEn": "A Kufan hadith scholar and teacher of al-Bukhari, known for his strong memory and reliability. Died 213 AH.",
+      "isnadMatchForms": [
+        "عبيد الله بن موسى"
+      ]
+    },
+    {
+      "id": "n:ibn_masud",
+      "nameTr": "Abdullah b. Mes‘ûd (r.a.)",
+      "nameEn": "Abdullah ibn Masʿud",
+      "nameAr": "عبد الله بن مسعود الهذلي",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "32",
+      "aliases": [
+        "İbn Mesud",
+        "Ibn Masud"
+      ],
+      "bioTr": "Kur’an ve fıkıh ilminde önde gelen ashaptan olup Hz. Peygamber’in yakın arkadaşlarındandır. 32/653 yılında vefat etmiştir.",
+      "bioEn": "One of the foremost Companions in Qur’anic recitation and jurisprudence, and a close associate of the Prophet. Died 32 AH.",
+      "isnadMatchForms": [
+        "عبد الله",
+        "ابن مسعود"
+      ]
+    },
+    {
+      "id": "n:alqama",
+      "nameTr": "Alkame b. Kays",
+      "nameEn": "Alqama ibn Qays",
+      "nameAr": "علقمة بن قيس النخعي",
+      "reliability": "Thiqah faqīh (trustworthy jurist)",
+      "reliabilityTr": "Sika fakih (güvenilir, fıkıh bilgini)",
+      "generation": "tabiin",
+      "deathAh": "62",
+      "aliases": [
+        "Alqama"
+      ],
+      "bioTr": "Kûfe’nin önde gelen tâbiîlerinden, İbn Mes‘ûd’un ilim geleneğinin en önemli talebelerindendir. 62/682 civarında vefat etmiştir.",
+      "bioEn": "A leading Kufan Successor and the foremost student in Ibn Masʿud’s scholarly circle. He died around 62 AH.",
+      "isnadMatchForms": [
+        "علقمة"
+      ]
+    },
+    {
+      "id": "n:ibrahim_nakhai",
+      "nameTr": "İbrâhim en-Nehaî",
+      "nameEn": "Ibrahim al-Nakhaʿi",
+      "nameAr": "إبراهيم بن يزيد النخعي",
+      "reliability": "Thiqah faqīh (trustworthy jurist)",
+      "reliabilityTr": "Sika fakih (güvenilir, fıkıh bilgini)",
+      "generation": "tabiin",
+      "deathAh": "96",
+      "aliases": [
+        "Ibrahim an-Nakhai",
+        "İbrahim Nehai"
+      ],
+      "bioTr": "Kûfe fıkıh ve hadis ekolünün önde gelen tâbiîlerinden biridir; Alkame ve Esved’den ilim almıştır. 96/715 yılında vefat etmiştir.",
+      "bioEn": "One of the leading Successors of Kufa and a central figure in its legal and hadith tradition; he studied with Alqama and al-Aswad. Died 96 AH.",
+      "isnadMatchForms": [
+        "إبراهيم"
+      ]
+    },
+    {
+      "id": "n:amash",
+      "nameTr": "Süleymân el-A‘meş",
+      "nameEn": "Sulayman al-Aʿmash",
+      "nameAr": "سليمان بن مهران الأعمش",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "147-148",
+      "aliases": [
+        "A’meş",
+        "al-A mash",
+        "Sulaiman al-A'mash"
+      ],
+      "bioTr": "Kûfeli büyük muhaddis ve kıraat âlimi; hadis hıfzı ve geniş rivayet ağıyla tanınır. 147/148 yılında vefat etmiştir.",
+      "bioEn": "A celebrated Kufan hadith scholar and recitation authority, known for his extensive narration network and memory. Died 147–148 AH.",
+      "isnadMatchForms": [
+        "سليمان",
+        "الأعمش"
+      ]
+    },
+    {
+      "id": "n:shuba",
+      "nameTr": "Şu‘be b. Haccâc",
+      "nameEn": "Shuʿba ibn al-Hajjaj",
+      "nameAr": "شعبة بن الحجاج العتكي",
+      "reliability": "Amīr al-Muʾminīn in Hadith; thiqah ḥāfiẓ",
+      "reliabilityTr": "Hadiste emîrü’l-mü’minîn; sika hâfız",
+      "generation": "etbaut-tabiin",
+      "deathAh": "160",
+      "aliases": [
+        "Shu’ba",
+        "Şube"
+      ],
+      "bioTr": "Basralı meşhur hadis tenkitçisi ve râvilerin durumunu titizlikle inceleyen büyük hâfızdır. 160/776 yılında vefat etmiştir.",
+      "bioEn": "A renowned Basran hadith critic and transmitter, famed for his meticulous scrutiny of narrators. Died 160 AH.",
+      "isnadMatchForms": [
+        "شعبة"
+      ]
+    },
+    {
+      "id": "n:abu_al_walid",
+      "nameTr": "Ebû Velîd et-Tayâlisî",
+      "nameEn": "Abu al-Walid al-Tayalisi",
+      "nameAr": "هشام بن عبد الملك الطيالسي أبو الوليد",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "other",
+      "deathAh": "227",
+      "aliases": [
+        "Hisham b. Abd al-Malik",
+        "Ebu Velid Tayalisi"
+      ],
+      "bioTr": "Basralı hâfız muhaddis ve İmam Buhârî’nin hocalarındandır. 227/842 yılında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar with a strong memory and a teacher of al-Bukhari. Died 227 AH.",
+      "isnadMatchForms": [
+        "أبو الوليد"
+      ]
+    },
+    {
+      "id": "n:hasan_sabbah",
+      "nameTr": "Hasan b. Sabbâh",
+      "nameEn": "al-Hasan ibn al-Sabbah",
+      "nameAr": "الحسن بن الصباح البزار",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "other",
+      "deathAh": "249",
+      "aliases": [
+        "Hasan b. Sabbah"
+      ],
+      "bioTr": "Bağdatlı muhaddis ve İmam Buhârî’nin hocalarından biridir. 249/863 yılında vefat etmiştir.",
+      "bioEn": "A Baghdadi hadith scholar and one of al-Bukhari’s teachers. Died 249 AH.",
+      "isnadMatchForms": [
+        "الحسن بن الصباح"
+      ]
+    },
+    {
+      "id": "n:jafar_awn",
+      "nameTr": "Ca‘fer b. Avn",
+      "nameEn": "Jaʿfar ibn Awn",
+      "nameAr": "جعفر بن عون العبسي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "other",
+      "deathAh": "207",
+      "aliases": [
+        "Cafer b. Avn"
+      ],
+      "bioTr": "Kûfeli muhaddis, hadis tahammülünde güvenilirliğiyle tanınır. 207/822 yılında vefat etmiştir.",
+      "bioEn": "A Kufan hadith scholar known for his reliability in transmission. Died 207 AH.",
+      "isnadMatchForms": [
+        "جعفر بن عون"
+      ]
+    },
+    {
+      "id": "n:abu_umays",
+      "nameTr": "Ebü’l-Umeys Utbe b. Abdullah",
+      "nameEn": "Abu al-Umays ʿUtba ibn Abdullah",
+      "nameAr": "عتبة بن عبد الله المسعودي أبو العميس",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "etbaut-tabiin",
+      "aliases": [
+        "Abu al-Umays",
+        "Ebul Umeys"
+      ],
+      "bioTr": "Kûfeli tâbiîlerin ardından gelen güvenilir râvilerden olup İbn Mes‘ûd ailesinin ilmî çevresine mensuptur.",
+      "bioEn": "A trustworthy Kufan narrator of the generation after the Successors, associated with the scholarly circle of Ibn Masʿud’s family.",
+      "isnadMatchForms": [
+        "أبو العميس"
+      ]
+    },
+    {
+      "id": "n:qays_muslim",
+      "nameTr": "Kays b. Müslim",
+      "nameEn": "Qays ibn Muslim",
+      "nameAr": "قيس بن مسلم الجريري",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "120",
+      "aliases": [
+        "Qays b. Muslim"
+      ],
+      "bioTr": "Kûfeli tâbiî, Târık b. Şihâb ve diğer sahâbîlerden rivayet etmiştir. 120/738 civarında vefat etmiştir.",
+      "bioEn": "A Kufan Successor who narrated from Tariq ibn Shihab and other Companions. He died around 120 AH.",
+      "isnadMatchForms": [
+        "قيس بن مسلم"
+      ]
+    },
+    {
+      "id": "n:tariq_shihab",
+      "nameTr": "Târık b. Şihâb",
+      "nameEn": "Tariq ibn Shihab",
+      "nameAr": "طارق بن شهاب الأحمسي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "aliases": [
+        "Tarik b. Shihab"
+      ],
+      "bioTr": "Hz. Peygamber dönemine yetişmiş (muhadram) Kûfeli tâbiîlerden olup Hz. Ömer ve Ebû Bekir’den rivayet etmiştir.",
+      "bioEn": "A Kufan Successor of the mukhadram generation who lived into the Prophet’s era and narrated from Umar and Abu Bakr.",
+      "isnadMatchForms": [
+        "طارق بن شهاب"
+      ]
+    },
+    {
+      "id": "n:umar",
+      "nameTr": "Ömer b. Hattâb (r.a.)",
+      "nameEn": "Umar ibn al-Khattab",
+      "nameAr": "عمر بن الخطاب",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "23",
+      "aliases": [
+        "Hz. Ömer",
+        "Omar",
+        "Umar"
+      ],
+      "bioTr": "İkinci halife ve ashaptan büyük sahâbîdir. 23/644 yılında şehit edilmiştir.",
+      "bioEn": "The second caliph and one of the most influential Companions. Died 23 AH.",
+      "isnadMatchForms": [
+        "عمر بن الخطاب",
+        "قال عمر"
+      ]
+    },
+    {
+      "id": "n:bara_azib",
+      "nameTr": "Berâ b. Âzib (r.a.)",
+      "nameEn": "al-Bara ibn Azib",
+      "nameAr": "البراء بن عازب الأنصاري",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "72",
+      "aliases": [
+        "Bera b. Azib",
+        "al-Bara bin Azib"
+      ],
+      "bioTr": "Medineli ashaptan olup birçok gazvede bulunmuş ve hadis rivayet etmiştir. 72/691 yılında vefat etmiştir.",
+      "bioEn": "A Medinan Companion who participated in many expeditions and narrated hadith. Died 72 AH.",
+      "isnadMatchForms": [
+        "البراء بن عازب"
+      ]
+    },
+    {
+      "id": "n:abu_ishaq",
+      "nameTr": "Ebû İshâk es-Sebîî",
+      "nameEn": "Abu Ishaq al-Sabiʿi",
+      "nameAr": "عمرو بن عبد الله السبيعي أبو إسحاق",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "127",
+      "aliases": [
+        "Amr b. Abdullah",
+        "Ebu Ishak Sebii"
+      ],
+      "bioTr": "Kûfe’nin en çok rivayet eden tâbiîlerinden biridir; Berâ b. Âzib’den de hadis almıştır. 127/745 yılında vefat etmiştir.",
+      "bioEn": "One of the most prolific Successors of Kufa, who narrated from al-Bara ibn Azib among others. Died 127 AH.",
+      "isnadMatchForms": [
+        "أبي إسحاق"
+      ]
+    },
+    {
+      "id": "n:israil",
+      "nameTr": "İsrâîl b. Yûnus",
+      "nameEn": "Israʾil ibn Yunus",
+      "nameAr": "إسرائيل بن يونس السبيعي",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "160",
+      "aliases": [
+        "Israil b. Yunus"
+      ],
+      "bioTr": "Kûfeli hâfız muhaddis, Ebû İshâk es-Sebîî’nin torunudur. 160/777 yılında vefat etmiştir.",
+      "bioEn": "A Kufan hadith scholar with a strong memory and the grandson of Abu Ishaq al-Sabiʿi. Died 160 AH.",
+      "isnadMatchForms": [
+        "إسرائيل"
+      ]
+    },
+    {
+      "id": "n:abdullah_raja",
+      "nameTr": "Abdullah b. Recâ",
+      "nameEn": "Abdullah ibn Raja",
+      "nameAr": "عبد الله بن رجاء الغداني",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "other",
+      "deathAh": "219",
+      "aliases": [
+        "Abdullah b. Raja"
+      ],
+      "bioTr": "Basralı muhaddis ve İmam Buhârî’nin hocalarındandır. 219/834 yılında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar and teacher of al-Bukhari. Died 219 AH.",
+      "isnadMatchForms": [
+        "عبد الله بن رجاء"
+      ]
+    },
+    {
+      "id": "n:anas",
+      "nameTr": "Enes b. Mâlik (r.a.)",
+      "nameEn": "Anas ibn Malik",
+      "nameAr": "أنس بن مالك الأنصاري",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "93",
+      "aliases": [
+        "Hz. Enes",
+        "Anas"
+      ],
+      "bioTr": "Hz. Peygamber’e on yıl hizmet etmiş, Medineli meşhur sahâbîdir. 93/712 yılında vefat etmiştir.",
+      "bioEn": "The famous Medinan Companion who served the Prophet for ten years and narrated extensively. Died 93 AH.",
+      "isnadMatchForms": [
+        "أنس"
+      ]
+    },
+    {
+      "id": "n:humayd",
+      "nameTr": "Humeyd et-Tavîl",
+      "nameEn": "Humayd al-Tawil",
+      "nameAr": "حميد بن أبي حميد الطويل",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "142",
+      "aliases": [
+        "Humayd b. Abi Humayd"
+      ],
+      "bioTr": "Basralı tâbiî, Enes b. Mâlik’in en güvenilir talebelerinden biridir. 142/759 yılında vefat etmiştir.",
+      "bioEn": "A Basran Successor and one of the most reliable students of Anas ibn Malik. Died 142 AH.",
+      "isnadMatchForms": [
+        "حميد"
+      ]
+    },
+    {
+      "id": "n:hushaym",
+      "nameTr": "Hüşeym b. Beşîr",
+      "nameEn": "Hushaym ibn Bashir",
+      "nameAr": "هشيم بن بشير السلمي",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory; known for tadlis)",
+      "reliabilityTr": "Sika hâfız (güvenilir; tedlis ile bilinir)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "183",
+      "aliases": [
+        "Huseym",
+        "Hushaim"
+      ],
+      "bioTr": "Basralı meşhur hâfız muhaddistir; geniş rivayet ağı ve tedlis yönüyle tartışılmıştır. 183/799 yılında vefat etmiştir.",
+      "bioEn": "A famous Basran hadith scholar with a broad narration network; he is noted in rijal literature for tadlis. Died 183 AH.",
+      "isnadMatchForms": [
+        "هشيم"
+      ]
+    },
+    {
+      "id": "n:amr_awn",
+      "nameTr": "Amr b. Avn",
+      "nameEn": "Amr ibn Awn",
+      "nameAr": "عمرو بن عون البزاز",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "other",
+      "deathAh": "225",
+      "aliases": [
+        "Amr b. Awn"
+      ],
+      "bioTr": "Basralı muhaddis ve İmam Buhârî’nin hocalarındandır. 225/840 yılında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar and teacher of al-Bukhari. Died 225 AH.",
+      "isnadMatchForms": [
+        "عمرو بن عون"
+      ]
+    },
+    {
+      "id": "n:aisha",
+      "nameTr": "Âişe bint Ebî Bekir (r.anhâ)",
+      "nameEn": "Aisha bint Abi Bakr",
+      "nameAr": "عائشة بنت أبي بكر الصديق",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "58",
+      "aliases": [
+        "Hz. Aişe",
+        "Aishah",
+        "Ayesha"
+      ],
+      "bioTr": "Mü’minlerin annesi, Hz. Peygamber’in eşi ve İslâm tarihinin en önemli kadın âlimlerindendir. 58/678 yılında vefat etmiştir.",
+      "bioEn": "Mother of the Believers, wife of the Prophet, and one of the most important women scholars in Islamic history. Died 58 AH.",
+      "isnadMatchForms": [
+        "عائشة"
+      ]
+    },
+    {
+      "id": "n:masruq",
+      "nameTr": "Mesrûk b. Ecda‘",
+      "nameEn": "Masruq ibn al-Ajdaʿ",
+      "nameAr": "مسروق بن الأجدع الهمداني",
+      "reliability": "Thiqah faqīh ʿābid (trustworthy jurist and worshipper)",
+      "reliabilityTr": "Sika fakih âbid (güvenilir, fakih, ibadete düşkün)",
+      "generation": "tabiin",
+      "deathAh": "62-63",
+      "aliases": [
+        "Mesruk",
+        "Masruq"
+      ],
+      "bioTr": "Kûfeli muhadram tâbiî, Hz. Âişe ve İbn Mes‘ûd’un önde gelen talebelerindendir. 62/682 civarında vefat etmiştir.",
+      "bioEn": "A Kufan Successor of the mukhadram generation and a leading student of Aisha and Ibn Masʿud. Died around 62–63 AH.",
+      "isnadMatchForms": [
+        "مسروق"
+      ]
+    },
+    {
+      "id": "n:muslim_abu_duha",
+      "nameTr": "Müslim b. Subayh (Ebü’d-Duhâ)",
+      "nameEn": "Muslim ibn Subayh (Abu al-Duha)",
+      "nameAr": "مسلم بن صبيح الهمداني أبو الضحى",
+      "reliability": "Thiqah fāḍil (trustworthy and virtuous)",
+      "reliabilityTr": "Sika fâzıl (güvenilir ve faziletli)",
+      "generation": "tabiin",
+      "deathAh": "82",
+      "aliases": [
+        "Abu al-Duha",
+        "Ebu’d-Duha",
+        "Muslim b. Subayh"
+      ],
+      "bioTr": "Kûfeli tâbiî, Mesrûk ve diğer tâbiîlerden rivayet etmiştir. 82/701 yılında vefat etmiştir.",
+      "bioEn": "A Kufan Successor who narrated from Masruq and others. Died 82 AH.",
+      "isnadMatchForms": [
+        "عن مسلم"
+      ]
+    },
+    {
+      "id": "n:abu_hamza",
+      "nameTr": "Ebû Hamza es-Sükkerî",
+      "nameEn": "Abu Hamza al-Sukkari",
+      "nameAr": "محمد بن ميمون المروزي أبو حمزة السكري",
+      "reliability": "Thiqah fāḍil (trustworthy and virtuous)",
+      "reliabilityTr": "Sika fâzıl (güvenilir ve faziletli)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "167-168",
+      "aliases": [
+        "Muhammad b. Maymun",
+        "Ebu Hamza Sukkeri"
+      ],
+      "bioTr": "Mervli muhaddis, A‘meş’ten geniş rivayette bulunmuştur. 167/784 civarında vefat etmiştir.",
+      "bioEn": "A hadith scholar from Merv who narrated extensively from al-Aʿmash. He died around 167–168 AH.",
+      "isnadMatchForms": [
+        "أبي حمزة"
+      ]
+    },
+    {
+      "id": "n:abdan",
+      "nameTr": "Abdan (Abdullah b. Osmân)",
+      "nameEn": "ʿAbdan (Abdullah ibn Uthman)",
+      "nameAr": "عبد الله بن عثمان بن جبلة عبدان",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "other",
+      "deathAh": "221",
+      "aliases": [
+        "Abdullah b. Uthman",
+        "Abdan al-Marwazi"
+      ],
+      "bioTr": "Mervli hâfız muhaddis, İmam Buhârî’nin hocalarındandır. 221/836 yılında vefat etmiştir.",
+      "bioEn": "A hadith scholar from Merv with a strong memory and a teacher of al-Bukhari. Died 221 AH.",
+      "isnadMatchForms": [
+        "عبدان"
+      ]
+    },
+    {
+      "id": "n:abu_said_mualla",
+      "nameTr": "Ebû Saîd b. Muallâ (r.a.)",
+      "nameEn": "Abu Saʿid ibn al-Muʿalla",
+      "nameAr": "أبو سعيد بن المعلى الأنصاري",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "aliases": [
+        "Ebu Said b. Mualla",
+        "Abu Said bin Al-Mualla"
+      ],
+      "bioTr": "Medineli ashaptan olup kıraatle meşgul olmuş ve Hz. Peygamber’den hadis rivayet etmiştir.",
+      "bioEn": "A Medinan Companion devoted to Qur’anic recitation who narrated this well-known hadith from the Prophet.",
+      "isnadMatchForms": [
+        "أبي سعيد بن المعلى"
+      ]
+    },
+    {
+      "id": "n:hafs_asim",
+      "nameTr": "Hafs b. Âsım",
+      "nameEn": "Hafs ibn Asim",
+      "nameAr": "حفص بن عاصم بن عمر بن الخطاب",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "90",
+      "aliases": [
+        "Hafs b. Asim"
+      ],
+      "bioTr": "Medineli tâbiî, Hz. Ömer’in torunu olup Ebû Saîd b. Muallâ’dan rivayet etmiştir. 90/709 civarında vefat etmiştir.",
+      "bioEn": "A Medinan Successor and grandson of Umar ibn al-Khattab who narrated from Abu Saʿid ibn al-Muʿalla. He died around 90 AH.",
+      "isnadMatchForms": [
+        "حفص بن عاصم"
+      ]
+    },
+    {
+      "id": "n:khubayb",
+      "nameTr": "Hubeyb b. Abdurrahman",
+      "nameEn": "Khubayb ibn Abd al-Rahman",
+      "nameAr": "خبيب بن عبد الرحمن الأنصاري",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "132",
+      "aliases": [
+        "Khubayb b. Abd al-Rahman",
+        "Hubeyb"
+      ],
+      "bioTr": "Medineli tâbiî, Hafs b. Âsım’dan rivayet etmiştir. 132/750 civarında vefat etmiştir.",
+      "bioEn": "A Medinan Successor who narrated from Hafs ibn Asim. He died around 132 AH.",
+      "isnadMatchForms": [
+        "خبيب بن عبد الرحمن"
+      ]
+    },
+    {
+      "id": "n:yahya_qattan",
+      "nameTr": "Yahyâ b. Saîd el-Kattân",
+      "nameEn": "Yahya ibn Saʿid al-Qattan",
+      "nameAr": "يحيى بن سعيد القطان",
+      "reliability": "Thiqah ḥāfiẓ mutqin (trustworthy, precise memorizer)",
+      "reliabilityTr": "Sika hâfız mutkın (güvenilir, kusursuz hâfız)",
+      "generation": "other",
+      "deathAh": "198",
+      "aliases": [
+        "Yahya al-Qattan",
+        "Yahya b. Said"
+      ],
+      "bioTr": "Basralı büyük hadis tenkitçisi ve râvi değerlendirmeleriyle meşhur hâfızdır. 198/813 yılında vefat etmiştir.",
+      "bioEn": "A great Basran hadith critic, famous for his rigorous narrator assessments and precision. Died 198 AH.",
+      "isnadMatchForms": [
+        "يحيى"
+      ]
+    },
+    {
+      "id": "n:musaddad",
+      "nameTr": "Müsedded b. Müserhed",
+      "nameEn": "Musaddad ibn Musarhad",
+      "nameAr": "مسدد بن مسرهد الأسدي",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "other",
+      "deathAh": "228",
+      "aliases": [
+        "Musaddad b. Musarhad"
+      ],
+      "bioTr": "Basralı hâfız muhaddis ve İmam Buhârî’nin en çok rivayet ettiği hocalarından biridir. 228/843 yılında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar with a strong memory and one of al-Bukhari’s most frequently used teachers. Died 228 AH.",
+      "isnadMatchForms": [
+        "مسدد"
+      ]
+    },
+    {
+      "id": "n:zayd_arqam",
+      "nameTr": "Zeyd b. Erkam (r.a.)",
+      "nameEn": "Zayd ibn Arqam",
+      "nameAr": "زيد بن أرقم الأنصاري",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "66-68",
+      "aliases": [
+        "Zaid bin Arqam"
+      ],
+      "bioTr": "Medineli ashaptan olup birçok hadis rivayet etmiştir. 66-68/685-687 yıllarında vefat etmiştir.",
+      "bioEn": "A Medinan Companion who narrated a number of hadiths. He died 66–68 AH.",
+      "isnadMatchForms": [
+        "زيد بن أرقم"
+      ]
+    },
+    {
+      "id": "n:abu_amr_shaybani",
+      "nameTr": "Ebû Amr eş-Şeybânî",
+      "nameEn": "Abu Amr al-Shaybani",
+      "nameAr": "سعد بن إياس الشيباني أبو عمرو",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "95",
+      "aliases": [
+        "Sa’d b. Iyad",
+        "Ebu Amr Seybani"
+      ],
+      "bioTr": "Kûfeli tâbiî, Zeyd b. Erkam ve İbn Mes‘ûd’dan rivayet etmiştir. 95/714 civarında vefat etmiştir.",
+      "bioEn": "A Kufan Successor who narrated from Zayd ibn Arqam and Ibn Masʿud. He died around 95 AH.",
+      "isnadMatchForms": [
+        "أبي عمرو الشيباني"
+      ]
+    },
+    {
+      "id": "n:harith_shubayl",
+      "nameTr": "Hâris b. Şübeyl",
+      "nameEn": "al-Harith ibn Shubayl",
+      "nameAr": "الحارث بن شبيل البصري",
+      "reliability": "Ṣadūq (truthful, acceptable)",
+      "reliabilityTr": "Sadûk (doğru sözlü, rivayeti kabul edilir)",
+      "generation": "etbaut-tabiin",
+      "aliases": [
+        "Harith b. Shubayl",
+        "Hâris b. Şebîl"
+      ],
+      "bioTr": "Basralı râvi, Ebû Amr eş-Şeybânî’den rivayet etmiştir. Rivayeti makbul kabul edilir.",
+      "bioEn": "A Basran narrator who transmitted from Abu Amr al-Shaybani; his narration is accepted as truthful.",
+      "isnadMatchForms": [
+        "الحارث بن شبيل"
+      ]
+    },
+    {
+      "id": "n:ismail_abi_khalid",
+      "nameTr": "İsmâil b. Ebî Hâlid",
+      "nameEn": "Ismail ibn Abi Khalid",
+      "nameAr": "إسماعيل بن أبي خالد البجلي",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "146",
+      "aliases": [
+        "Ismail b. Abi Khalid"
+      ],
+      "bioTr": "Kûfeli hâfız muhaddis ve Şa‘bî’nin talebesidir. 146/763 yılında vefat etmiştir.",
+      "bioEn": "A Kufan hadith scholar with a strong memory and a student of al-Shaʿbi. Died 146 AH.",
+      "isnadMatchForms": [
+        "إسماعيل بن أبي خالد"
+      ]
+    },
+    {
+      "id": "n:abu_uthman_nahdi",
+      "nameTr": "Ebû Osmân en-Nehdî",
+      "nameEn": "Abu Uthman al-Nahdi",
+      "nameAr": "عبد الرحمن بن مل النهدي أبو عثمان",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "95",
+      "aliases": [
+        "Abd al-Rahman b. Mall",
+        "Ebu Osman Nehdi"
+      ],
+      "bioTr": "Basralı tâbiî, Hz. Ömer dönemine yetişmiş ve birçok sahâbîden rivayet etmiştir. 95/714 civarında vefat etmiştir.",
+      "bioEn": "A Basran Successor who lived into the time of Umar and narrated from many Companions. He died around 95 AH.",
+      "isnadMatchForms": [
+        "أبي عثمان"
+      ]
+    },
+    {
+      "id": "n:sulayman_taymi",
+      "nameTr": "Süleymân et-Teymî",
+      "nameEn": "Sulayman al-Taymi",
+      "nameAr": "سليمان بن طرخان التيمي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "tabiin",
+      "deathAh": "143",
+      "aliases": [
+        "Sulaiman al-Taymi",
+        "Süleyman Teymi"
+      ],
+      "bioTr": "Basralı tâbiî ve güvenilir muhaddistir. 143/761 yılında vefat etmiştir.",
+      "bioEn": "A Basran Successor and trustworthy hadith narrator. Died 143 AH.",
+      "isnadMatchForms": [
+        "سليمان التيمي"
+      ]
+    },
+    {
+      "id": "n:yazid_zuray",
+      "nameTr": "Yezîd b. Zürey‘",
+      "nameEn": "Yazid ibn Zurayʿ",
+      "nameAr": "يزيد بن زريع العتكي",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "182",
+      "aliases": [
+        "Yazid b. Zuray",
+        "Yezid b. Zurey"
+      ],
+      "bioTr": "Basralı hâfız muhaddis, Süleymân et-Teymî ve Saîd b. Ebî Arûbe’den rivayet etmiştir. 182/798 yılında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar with a strong memory who narrated from Sulayman al-Taymi and others. Died 182 AH.",
+      "isnadMatchForms": [
+        "يزيد"
+      ]
+    },
+    {
+      "id": "n:abu_huraira",
+      "nameTr": "Ebû Hüreyre (r.a.)",
+      "nameEn": "Abu Huraira",
+      "nameAr": "عبد الرحمن بن صخر أبو هريرة الدوسي",
+      "generation": "sahabe",
+      "reliability": "Companion — accepted as upright (ʿadālah)",
+      "reliabilityTr": "Sahabî — adalet sahibi",
+      "deathAh": "57",
+      "aliases": [
+        "Ebu Hureyre",
+        "Abu Hurayrah"
+      ],
+      "bioTr": "Ashaptan en çok hadis rivayet eden sahâbî olup İslâm’a Yermük yılı civarında girmiştir. 57/676 yılında vefat etmiştir.",
+      "bioEn": "The most prolific Companion in hadith narration, who accepted Islam around the time of the Battle of Yarmuk. Died 57 AH.",
+      "isnadMatchForms": [
+        "أبي هريرة",
+        "أبو هريرة"
+      ]
+    },
+    {
+      "id": "n:araj",
+      "nameTr": "A‘rec (Abdurrahman b. Hürmüz)",
+      "nameEn": "al-Aʿraj (Abd al-Rahman ibn Hurmuz)",
+      "nameAr": "عبد الرحمن بن هرمز الأعرج",
+      "reliability": "Thiqah ḥāfiẓ (trustworthy, strong memory)",
+      "reliabilityTr": "Sika hâfız (güvenilir, güçlü hafıza)",
+      "generation": "tabiin",
+      "deathAh": "117",
+      "aliases": [
+        "Abd al-Rahman b. Hurmuz",
+        "A’raj"
+      ],
+      "bioTr": "Medineli meşhur tâbiî ve kıraat âlimidir; Ebû Hüreyre’nin en önemli talebelerindendir. 117/735 yılında vefat etmiştir.",
+      "bioEn": "A famous Medinan Successor and Qur’an reciter, and a principal student of Abu Huraira. Died 117 AH.",
+      "isnadMatchForms": [
+        "الأعرج"
+      ]
+    },
+    {
+      "id": "n:abu_zinad",
+      "nameTr": "Ebû Zinâd (Abdullah b. Zekvân)",
+      "nameEn": "Abu al-Zinad (Abdullah ibn Dhakwan)",
+      "nameAr": "عبد الله بن ذكوان المدني أبو الزناد",
+      "reliability": "Thiqah faqīh (trustworthy jurist)",
+      "reliabilityTr": "Sika fakih (güvenilir, fakih)",
+      "generation": "tabiin",
+      "deathAh": "130-131",
+      "aliases": [
+        "Abdullah b. Dhakwan",
+        "Ebu Zinad"
+      ],
+      "bioTr": "Medineli tâbiî, fakih ve A‘rec’in talebesidir. 130/748 civarında vefat etmiştir.",
+      "bioEn": "A Medinan Successor, jurist, and student of al-Aʿraj. He died around 130–131 AH.",
+      "isnadMatchForms": [
+        "أبي الزناد",
+        "أبو الزناد"
+      ]
+    },
+    {
+      "id": "n:sufyan_uyayna",
+      "nameTr": "Süfyân b. Uyeyne",
+      "nameEn": "Sufyan ibn Uyayna",
+      "nameAr": "سفيان بن عيينة الهلالي",
+      "reliability": "Thiqah ḥāfiẓ faqīh imām",
+      "reliabilityTr": "Sika hâfız fakih imam",
+      "generation": "etbaut-tabiin",
+      "deathAh": "198",
+      "aliases": [
+        "Sufyan b. Uyaynah",
+        "Süfyan b. Uyeyne"
+      ],
+      "bioTr": "Mekkeli büyük hadis ve fıkıh âlimi, Amr b. Dînâr’ın talebesidir. 198/813 yılında vefat etmiştir.",
+      "bioEn": "A great Meccan scholar of hadith and jurisprudence and a student of Amr ibn Dinar. Died 198 AH.",
+      "isnadMatchForms": [
+        "سفيان"
+      ]
+    },
+    {
+      "id": "n:ali_madini",
+      "nameTr": "Ali b. el-Medînî",
+      "nameEn": "Ali ibn al-Madini",
+      "nameAr": "علي بن عبد الله بن جعفر المديني",
+      "reliability": "Thiqah ḥāfiẓ; imām in hadith sciences",
+      "reliabilityTr": "Sika hâfız; hadis ilimlerinde imam",
+      "generation": "other",
+      "deathAh": "234",
+      "aliases": [
+        "Ali b. Abdullah",
+        "Ali al-Madini"
+      ],
+      "bioTr": "Basralı büyük hadis tenkitçisi ve İmam Buhârî’nin önde gelen hocalarındandır. 234/849 yılında vefat etmiştir.",
+      "bioEn": "A great Basran hadith critic and one of al-Bukhari’s foremost teachers. Died 234 AH.",
+      "isnadMatchForms": [
+        "علي بن عبد الله"
+      ]
+    },
+    {
+      "id": "n:abu_salama",
+      "nameTr": "Ebû Seleme b. Abdurrahman",
+      "nameEn": "Abu Salama ibn Abd al-Rahman",
+      "nameAr": "أبو سلمة بن عبد الرحمن بن عوف",
+      "reliability": "Thiqah faqīh (trustworthy jurist)",
+      "reliabilityTr": "Sika fakih (güvenilir, fakih)",
+      "generation": "tabiin",
+      "deathAh": "94",
+      "aliases": [
+        "Abu Salama b. Abd al-Rahman",
+        "Ebu Seleme"
+      ],
+      "bioTr": "Medineli tâbiîlerin önde gelenlerinden ve Hz. Âişe’nin talebelerindendir. 94/713 yılında vefat etmiştir.",
+      "bioEn": "One of the leading Medinan Successors and a student of Aisha. Died 94 AH.",
+      "isnadMatchForms": [
+        "أبو سلمة بن عبد الرحمن",
+        "أبي سلمة بن عبد الرحمن"
+      ]
+    },
+    {
+      "id": "n:zuhri",
+      "nameTr": "İbn Şihâb ez-Zührî",
+      "nameEn": "Ibn Shihab al-Zuhri",
+      "nameAr": "محمد بن مسلم بن عبيد الله الزهري",
+      "reliability": "Thiqah ḥāfiẓ faqīh (trustworthy, memorizer, jurist)",
+      "reliabilityTr": "Sika hâfız fakih (güvenilir, hâfız, fakih)",
+      "generation": "tabiin",
+      "deathAh": "124",
+      "aliases": [
+        "al-Zuhri",
+        "Zuhri",
+        "Muḥammad b. Muslim"
+      ],
+      "bioTr": "Medineli büyük tâbiî, hadis tedvininin öncüsü ve isnad sisteminin gelişiminde merkezî şahsiyettir. 124/742 yılında vefat etmiştir.",
+      "bioEn": "A leading Medinan Successor, pioneer of hadith compilation, and a central figure in the development of the isnad system. Died 124 AH.",
+      "isnadMatchForms": [
+        "ابن شهاب"
+      ]
+    },
+    {
+      "id": "n:yunus",
+      "nameTr": "Yûnus b. Yezîd",
+      "nameEn": "Yunus ibn Yazid",
+      "nameAr": "يونس بن يزيد الأيلي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "159",
+      "aliases": [
+        "Yunus b. Yazid"
+      ],
+      "bioTr": "Mısırlı (Eyle) muhaddis ve İbn Şihâb ez-Zührî’nin en güvenilir talebelerinden biridir. 159/776 yılında vefat etmiştir.",
+      "bioEn": "An Egyptian (Ayla) hadith scholar and one of al-Zuhri’s most reliable students. Died 159 AH.",
+      "isnadMatchForms": [
+        "يونس"
+      ]
+    },
+    {
+      "id": "n:layth",
+      "nameTr": "İmam Leys b. Sa‘d",
+      "nameEn": "al-Layth ibn Saʿd",
+      "nameAr": "الليث بن سعد الفهمي",
+      "reliability": "Thiqah ḥāfiẓ faqīh imām",
+      "reliabilityTr": "Sika hâfız fakih imam",
+      "generation": "etbaut-tabiin",
+      "deathAh": "175",
+      "aliases": [
+        "Layth b. Sa’d",
+        "Leys b. Sad",
+        "Imam al-Layth"
+      ],
+      "bioTr": "Mısır’ın büyük fıkıh ve hadis imamıdır; İbn Şihâb ez-Zührî’den rivayet etmiştir. 175/791 yılında vefat etmiştir.",
+      "bioEn": "The great imam of jurisprudence and hadith in Egypt, who narrated from al-Zuhri. Died 175 AH.",
+      "isnadMatchForms": [
+        "الليث"
+      ]
+    },
+    {
+      "id": "n:awf",
+      "nameTr": "Avf b. Ebî Cemîle",
+      "nameEn": "Awf ibn Abi Jamila",
+      "nameAr": "عوف بن أبي جميلة الأعرابي",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "etbaut-tabiin",
+      "deathAh": "146-147",
+      "aliases": [
+        "Awf al-A’rabi",
+        "Avf b. Ebi Cemile"
+      ],
+      "bioTr": "Basralı muhaddis, İbn Sîrîn’in önde gelen talebelerindendir. 146/763 civarında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar and a principal student of Ibn Sirin. He died around 146–147 AH.",
+      "isnadMatchForms": [
+        "عوف"
+      ]
+    },
+    {
+      "id": "n:ibn_sirin",
+      "nameTr": "Muhammed b. Sîrîn",
+      "nameEn": "Muhammad ibn Sirin",
+      "nameAr": "محمد بن سيرين الأنصاري",
+      "reliability": "Thiqah faqīh imām (trustworthy jurist and imam)",
+      "reliabilityTr": "Sika fakih imam (güvenilir fakih ve imam)",
+      "generation": "tabiin",
+      "deathAh": "110",
+      "aliases": [
+        "Ibn Sirin",
+        "İbn Sîrîn"
+      ],
+      "bioTr": "Basralı meşhur tâbiî, fakih ve rüya tabiriyle tanınan âlimdir. 110/729 yılında vefat etmiştir.",
+      "bioEn": "A famous Basran Successor, jurist, and scholar, also well known for dream interpretation. Died 110 AH.",
+      "isnadMatchForms": [
+        "محمد بن سيرين"
+      ]
+    },
+    {
+      "id": "n:uthman_haytham",
+      "nameTr": "Osmân b. Heysem",
+      "nameEn": "Uthman ibn al-Haytham",
+      "nameAr": "عثمان بن الهيثم المؤذن",
+      "reliability": "Thiqah (trustworthy)",
+      "reliabilityTr": "Sika (güvenilir)",
+      "generation": "other",
+      "deathAh": "223",
+      "aliases": [
+        "Uthman b. al-Haytham",
+        "Osman b. Heysem"
+      ],
+      "bioTr": "Basralı muhaddis ve İmam Buhârî’nin hocalarındandır. 223/838 civarında vefat etmiştir.",
+      "bioEn": "A Basran hadith scholar and teacher of al-Bukhari. He died around 223 AH.",
+      "isnadMatchForms": [
+        "عثمان بن الهيثم"
+      ]
+    }
+  ],
+  "hadiths": [
+    {
+      "id": "h:bukhari:8",
+      "bookNo": 2,
+      "bookNameTr": "Îmân Kitabı",
+      "bookNameEn": "Book of Belief (Kitab al-Iman)",
+      "hadithNo": 8,
+      "inBookNo": 1,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا عُبَيْدُ اللَّهِ بْنُ مُوسَى، قَالَ أَخْبَرَنَا حَنْظَلَةُ بْنُ أَبِي سُفْيَانَ، عَنْ عِكْرِمَةَ بْنِ خَالِدٍ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلاَةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ ‏\"‏‏.‏",
+      "turkishText": "İbn Ömer'den (r.a.) rivayet edildiğine göre Resûlullah (s.a.v.) şöyle buyurdu: «İslâm beş esas üzerine kurulmuştur: Allah'tan başka ilâh olmadığına ve Muhammed'in (s.a.v.) Allah'ın Resûlü olduğuna şahitlik etmek, namazı dosdoğru kılmak, zekâtı vermek, haccı ifa etmek ve Ramazan orucunu tutmak.»",
+      "englishText": "Narrated Ibn 'Umar: Allah's Messenger (ﷺ) said: Islam is based on (the following) five (principles): 1. To testify that none has the right to be worshipped but Allah and Muhammad is Allah's Messenger (ﷺ). 2. To offer the (compulsory congregational) prayers dutifully and perfectly. 3. To pay Zakat (i.e. obligatory charity) . 4. To perform Hajj. (i.e. Pilgrimage to Mecca) 5. To observe fast during the month of Ramadan",
+      "summaryTr": "İslâm’ın beş temel esasını sayan sahih rivayet.",
+      "summaryEn": "The sahih narration listing the five foundational pillars of Islam.",
+      "topics": [
+        "iman",
+        "islam",
+        "namaz",
+        "zekat",
+        "hac",
+        "oruç",
+        "prayer",
+        "zakat",
+        "hajj",
+        "fasting",
+        "five pillars"
+      ],
+      "aliases": [
+        "Bukhari 8",
+        "Buhari 8",
+        "Buhârî 8",
+        "Sahih al-Bukhari 8",
+        "Beş esas",
+        "Five Pillars"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:8",
+          "narratorIds": [
+            "n:ibn_umar",
+            "n:ikrima_khalid",
+            "n:hanzala",
+            "n:ubaydullah_musa",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:2:43",
+          "kind": "confirms",
+          "noteTr": "Namazı kılmayı ve zekâtı vermeyi emreden ayeti teyit eder.",
+          "noteEn": "Corroborates the command to establish prayer and give zakat."
+        },
+        {
+          "target": "a:2:183",
+          "kind": "confirms",
+          "noteTr": "Ramazan orucunun farziyetini teyit eder.",
+          "noteEn": "Corroborates the obligation of fasting in Ramadan."
+        },
+        {
+          "target": "a:3:97",
+          "kind": "confirms",
+          "noteTr": "Haccın farziyetini teyit eder.",
+          "noteEn": "Corroborates the obligation of Hajj."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:salat_dua",
+          "noteTr": "Namaz İslâm’ın beş esasından biridir.",
+          "noteEn": "Prayer is one of the five pillars of Islam."
+        },
+        {
+          "target": "c:infak",
+          "noteTr": "Zekât İslâm’ın beş esasından biridir.",
+          "noteEn": "Zakat is one of the five pillars of Islam."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: commentary and cross-reference footnotes removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:32",
+      "bookNo": 2,
+      "bookNameTr": "Îmân Kitabı",
+      "bookNameEn": "Book of Belief (Kitab al-Iman)",
+      "hadithNo": 32,
+      "inBookNo": 25,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا أَبُو الْوَلِيدِ، قَالَ حَدَّثَنَا شُعْبَةُ، ح‏.‏ قَالَ وَحَدَّثَنِي بِشْرٌ، قَالَ حَدَّثَنَا مُحَمَّدٌ، عَنْ شُعْبَةَ، عَنْ سُلَيْمَانَ، عَنْ إِبْرَاهِيمَ، عَنْ عَلْقَمَةَ، عَنْ عَبْدِ اللَّهِ، قَالَ لَمَّا نَزَلَتِ ‏{‏الَّذِينَ آمَنُوا وَلَمْ يَلْبِسُوا إِيمَانَهُمْ بِظُلْمٍ‏}‏ قَالَ أَصْحَابُ رَسُولِ اللَّهِ صلى الله عليه وسلم أَيُّنَا لَمْ يَظْلِمْ فَأَنْزَلَ اللَّهُ ‏{‏إِنَّ الشِّرْكَ لَظُلْمٌ عَظِيمٌ‏}‏‏.‏",
+      "turkishText": "Abdullah (İbn Mes'ûd)'dan rivayet edildiğine göre: «İman edip de imanlarına zulüm karıştırmayanlar...» (En'âm, 82) ayeti inince Resûlullah'ın (s.a.v.) ashabı: «Hangimiz zulüm işlemedik ki?» dediler. Bunun üzerine Allah: «Muhakkak ki şirk, büyük bir zulümdür.» (Lokmân, 13) ayetini indirdi.",
+      "englishText": "Narrated 'Abdullah: When the following Verse was revealed: \"It is those who believe and confuse not their belief with wrong (worshipping others besides Allah.)\" (6:82), the companions of Allah's Messenger (ﷺ) asked, \"Who is amongst us who had not done injustice (wrong)?\" Allah revealed: \"No doubt, joining others in worship with Allah is a great injustice (wrong) indeed",
+      "summaryTr": "“İmanlarına zulüm karıştırmayanlar” ayetindeki zulmün şirk olduğunu açıklayan rivayet.",
+      "summaryEn": "Explains that the “wrong” mixed with faith in 6:82 means shirk.",
+      "topics": [
+        "iman",
+        "şirk",
+        "zulüm",
+        "tevhid",
+        "faith",
+        "shirk",
+        "wrong",
+        "injustice",
+        "tawhid"
+      ],
+      "aliases": [
+        "Bukhari 32",
+        "Buhari 32",
+        "Buhârî 32",
+        "Sahih al-Bukhari 32",
+        "Enam 82",
+        "Lokman 13"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:32",
+          "narratorIds": [
+            "n:ibn_masud",
+            "n:alqama",
+            "n:ibrahim_nakhai",
+            "n:amash",
+            "n:shuba",
+            "n:abu_al_walid",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:6:82",
+          "kind": "explains",
+          "noteTr": "Ayetteki “zulüm”ü şirk olarak açıklar; nüzul sebebini bildirir.",
+          "noteEn": "Explains “wrong” in 6:82 as shirk and gives the occasion of revelation."
+        },
+        {
+          "target": "a:31:13",
+          "kind": "explains",
+          "noteTr": "“Şirk büyük bir zulümdür” ayetini 6:82’nin açıklaması olarak zikreder.",
+          "noteEn": "Cites “shirk is a great wrong” (31:13) as the explanation of 6:82."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:tevhid",
+          "noteTr": "Zulmün şirk olduğunu bildirerek tevhidin önemini açıklar.",
+          "noteEn": "Clarifies the centrality of tawhid by identifying shirk as the great wrong."
+        },
+        {
+          "target": "c:zulm_sirk",
+          "noteTr": "Zulüm ile şirki aynı ayetler üzerinden birleştirir.",
+          "noteEn": "Links wrongdoing and shirk through the two cited verses."
+        }
+      ],
+      "sourceEdits": [
+        "English: misprinted citation (6:83) corrected to (6:82).",
+        "Turkish: cross-reference footnote removed and language lightly copy-edited."
+      ]
+    },
+    {
+      "id": "h:bukhari:45",
+      "bookNo": 2,
+      "bookNameTr": "Îmân Kitabı",
+      "bookNameEn": "Book of Belief (Kitab al-Iman)",
+      "hadithNo": 45,
+      "inBookNo": 38,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا الْحَسَنُ بْنُ الصَّبَّاحِ، سَمِعَ جَعْفَرَ بْنَ عَوْنٍ، حَدَّثَنَا أَبُو الْعُمَيْسِ، أَخْبَرَنَا قَيْسُ بْنُ مُسْلِمٍ، عَنْ طَارِقِ بْنِ شِهَابٍ، عَنْ عُمَرَ بْنِ الْخَطَّابِ، أَنَّ رَجُلاً، مِنَ الْيَهُودِ قَالَ لَهُ يَا أَمِيرَ الْمُؤْمِنِينَ، آيَةٌ فِي كِتَابِكُمْ تَقْرَءُونَهَا لَوْ عَلَيْنَا مَعْشَرَ الْيَهُودِ نَزَلَتْ لاَتَّخَذْنَا ذَلِكَ الْيَوْمَ عِيدًا‏.‏ قَالَ أَىُّ آيَةٍ قَالَ ‏{‏الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِي وَرَضِيتُ لَكُمُ الإِسْلاَمَ دِينًا‏}‏‏.‏ قَالَ عُمَرُ قَدْ عَرَفْنَا ذَلِكَ الْيَوْمَ وَالْمَكَانَ الَّذِي نَزَلَتْ فِيهِ عَلَى النَّبِيِّ صلى الله عليه وسلم وَهُوَ قَائِمٌ بِعَرَفَةَ يَوْمَ جُمُعَةٍ‏.‏",
+      "turkishText": "Ömer ibnü'l-Hattâb'dan (r.a.) rivayet edildiğine göre Yahudilerden bir adam ona şöyle dedi: «Ey müminlerin emîri! Kitabınızda okuduğunuz bir ayet var ki, o biz Yahudilere inmiş olsaydı, indiği günü mutlaka bayram edinirdik.» Ömer: «Hangi ayet?» diye sordu. Adam: «Bugün sizin için dininizi kemale erdirdim, üzerinizdeki nimetimi tamamladım ve sizin için din olarak İslâm'dan razı oldum.» (Mâide, 3) ayetini okudu. Ömer şöyle dedi: «Biz o günü ve o ayetin Resûlullah'a (s.a.v.) hangi yerde indiğini çok iyi biliriz: Cuma günü Arafat'ta ayakta dururken inmişti.»",
+      "englishText": "Narrated 'Umar bin Al-Khattab: Once a Jew said to me, \"O the chief of believers! There is a verse in your Holy Book Which is read by all of you (Muslims), and had it been revealed to us, we would have taken that day (on which it was revealed as a day of celebration.\" 'Umar bin Al-Khattab asked, \"Which is that verse?\" The Jew replied, \"This day I have perfected your religion For you, completed My favor upon you, And have chosen for you Islam as your religion.\" (5:3) 'Umar replied,\"No doubt, we know when and where this verse was revealed to the Prophet. It was Friday and the Prophet (ﷺ) was standing at 'Arafat (i.e. the Day of Hajj)",
+      "summaryTr": "“Bugün sizin için dininizi kemale erdirdim” (Mâide 3) ayetinin inişini ve Ömer’in cevabını anlatan rivayet.",
+      "summaryEn": "Relates the revelation of 5:3 and Umar’s response about when and where it was revealed.",
+      "topics": [
+        "vahiy",
+        "din",
+        "nimet",
+        "arefe",
+        "hac",
+        "revelation",
+        "religion",
+        "favor",
+        "arafat"
+      ],
+      "aliases": [
+        "Bukhari 45",
+        "Buhari 45",
+        "Buhârî 45",
+        "Sahih al-Bukhari 45",
+        "Maide 3"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:45",
+          "narratorIds": [
+            "n:umar",
+            "n:tariq_shihab",
+            "n:qays_muslim",
+            "n:abu_umays",
+            "n:jafar_awn",
+            "n:hasan_sabbah",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:5:3",
+          "kind": "explains",
+          "noteTr": "Ayeti metin içinde nakleder ve iniş zamanı hakkında bağlam bilgisi verir.",
+          "noteEn": "Quotes the verse and supplies context about the time and place of its revelation."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:rahmet",
+          "noteTr": "Dinin kemale erdirilmesi ve nimetin tamamlanması rahmetin tezahürüdür.",
+          "noteEn": "The completion of religion and favor is presented as an expression of divine mercy."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: cross-reference footnote removed and language lightly copy-edited."
+      ]
+    },
+    {
+      "id": "h:bukhari:399",
+      "bookNo": 8,
+      "bookNameTr": "Namaz Kitabı",
+      "bookNameEn": "Book of Prayers (Kitab as-Salat)",
+      "hadithNo": 399,
+      "inBookNo": 50,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ رَجَاءٍ، قَالَ حَدَّثَنَا إِسْرَائِيلُ، عَنْ أَبِي إِسْحَاقَ، عَنِ الْبَرَاءِ بْنِ عَازِبٍ ـ رضى الله عنهما ـ قَالَ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم صَلَّى نَحْوَ بَيْتِ الْمَقْدِسِ سِتَّةَ عَشَرَ أَوْ سَبْعَةَ عَشَرَ شَهْرًا، وَكَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يُحِبُّ أَنْ يُوَجَّهَ إِلَى الْكَعْبَةِ، فَأَنْزَلَ اللَّهُ ‏{‏قَدْ نَرَى تَقَلُّبَ وَجْهِكَ فِي السَّمَاءِ‏}‏ فَتَوَجَّهَ نَحْوَ الْكَعْبَةِ، وَقَالَ السُّفَهَاءُ مِنَ النَّاسِ ـ وَهُمُ الْيَهُودُ ـ مَا وَلاَّهُمْ عَنْ قِبْلَتِهِمُ الَّتِي كَانُوا عَلَيْهَا ‏{‏قُلْ لِلَّهِ الْمَشْرِقُ وَالْمَغْرِبُ يَهْدِي مَنْ يَشَاءُ إِلَى صِرَاطٍ مُسْتَقِيمٍ‏}‏ فَصَلَّى مَعَ النَّبِيِّ صلى الله عليه وسلم رَجُلٌ ثُمَّ خَرَجَ بَعْدَ مَا صَلَّى، فَمَرَّ عَلَى قَوْمٍ مِنَ الأَنْصَارِ فِي صَلاَةِ الْعَصْرِ نَحْوَ بَيْتِ الْمَقْدِسِ فَقَالَ هُوَ يَشْهَدُ أَنَّهُ صَلَّى مَعَ رَسُولِ اللَّهِ صلى الله عليه وسلم، وَأَنَّهُ تَوَجَّهَ نَحْوَ الْكَعْبَةِ‏.‏ فَتَحَرَّفَ الْقَوْمُ حَتَّى تَوَجَّهُوا نَحْوَ الْكَعْبَةِ‏.‏",
+      "turkishText": "Berâ ibn Âzib'den (r.a.) rivayet edildiğine göre şöyle demiştir: Resûlullah (s.a.v.) on altı veya on yedi ay Beytü'l-Makdis'e doğru namaz kıldı. O, Kâbe'ye yönelmeyi arzuluyordu. Bunun üzerine Allah: «Biz senin yüzünün göğe doğru çevrilip durduğunu görüyoruz.» (Bakara, 144) ayetini indirdi ve o Kâbe'ye yöneldi. İnsanların beyinsizleri -ki onlar Yahudilerdi-: «Onları daha önce üzerinde bulundukları kıbleden çeviren nedir?» dediler. Allah: «De ki: Doğu da Batı da Allah'ındır. O, dilediğini doğru yola iletir.» (Bakara, 142) ayetini indirdi. Resûlullah (s.a.v.) ile birlikte bir adam namaz kılmış, sonra çıkıp Beytü'l-Makdis'e doğru ikindi namazı kılan Ensar'dan bir topluluğa uğramıştı. Onlara, Resûlullah (s.a.v.) ile birlikte namaz kıldığını ve onun Kâbe'ye yöneldiğini söyledi. Bunun üzerine topluluk hemen Kâbe'ye doğru döndü.",
+      "englishText": "Narrated Bara' bin `Azib:Allah's Messenger (ﷺ) prayed facing Baitul-Maqdis for sixteen or seventeen months but he loved to face the Ka`ba (at Mecca) so Allah revealed: \"Verily, We have seen the turning of your face to the heaven!\" (2:144) So the Prophet (ﷺ) faced the Ka`ba and the fools amongst the people namely \"the Jews\" said, \"What has turned them from their Qibla (Baitul-Maqdis) which they formerly observed\"\" (Allah revealed): \"Say: 'To Allah belongs the East and the West. He guides whom He wills to a straight path'.\" (2:142) A man prayed with the Prophet (facing the Ka`ba) and went out. He saw some of the Ansar praying the `Asr prayer with their faces towards Baitul-Maqdis, he said, \"I bear witness that I prayed with Allah's Messenger (ﷺ) facing the Ka`ba.\" So all the people turned their faces towards the Ka`ba",
+      "summaryTr": "Kıblenin Kâbe’ye çevrilmesini ve Bakara 142 ile 144’ün inişini anlatan rivayet.",
+      "summaryEn": "Relates the change of qiblah to the Kaaba and the revelation of 2:142 and 2:144.",
+      "topics": [
+        "namaz",
+        "kıble",
+        "kabe",
+        "kudüs",
+        "bakara 144",
+        "prayer",
+        "qiblah",
+        "qibla",
+        "kaaba",
+        "jerusalem"
+      ],
+      "aliases": [
+        "Bukhari 399",
+        "Buhari 399",
+        "Buhârî 399",
+        "Sahih al-Bukhari 399",
+        "Kıble",
+        "Qibla"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:399",
+          "narratorIds": [
+            "n:bara_azib",
+            "n:abu_ishaq",
+            "n:israil",
+            "n:abdullah_raja",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:2:144",
+          "kind": "explains",
+          "noteTr": "Kıblenin Kâbe’ye çevrilmesini bu ayetin inişiyle açıklar.",
+          "noteEn": "Explains the change of qiblah through the revelation of this verse."
+        },
+        {
+          "target": "a:2:142",
+          "kind": "explains",
+          "noteTr": "Kıble değişimine yönelik itiraza verilen ayet cevabını nakleder.",
+          "noteEn": "Quotes the verse answering the objection to the change of qiblah."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:salat_dua",
+          "noteTr": "Namazda kıble yönüyle ilgilidir.",
+          "noteEn": "Concerns the direction of prayer (qiblah)."
+        },
+        {
+          "target": "pl:kabe",
+          "noteTr": "Namazda yönelinmesi emredilen Kâbe’yi konu edinir.",
+          "noteEn": "Concerns the Kaaba, the direction commanded in prayer."
+        },
+        {
+          "target": "pl:kudus",
+          "noteTr": "Önceki kıble olan Beytü’l-Makdis’ten söz eder.",
+          "noteEn": "Mentions Bayt al-Maqdis, the former qiblah."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: commentary sentence and cross-reference footnotes removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:402",
+      "bookNo": 8,
+      "bookNameTr": "Namaz Kitabı",
+      "bookNameEn": "Book of Prayers (Kitab as-Salat)",
+      "hadithNo": 402,
+      "inBookNo": 53,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا عَمْرُو بْنُ عَوْنٍ، قَالَ حَدَّثَنَا هُشَيْمٌ، عَنْ حُمَيْدٍ، عَنْ أَنَسٍ، قَالَ قَالَ عُمَرُ وَافَقْتُ رَبِّي فِي ثَلاَثٍ، فَقُلْتُ يَا رَسُولَ اللَّهِ لَوِ اتَّخَذْنَا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى فَنَزَلَتْ ‏{‏وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى‏}‏ وَآيَةُ الْحِجَابِ قُلْتُ يَا رَسُولَ اللَّهِ، لَوْ أَمَرْتَ نِسَاءَكَ أَنْ يَحْتَجِبْنَ، فَإِنَّهُ يُكَلِّمُهُنَّ الْبَرُّ وَالْفَاجِرُ‏.‏ فَنَزَلَتْ آيَةُ الْحِجَابِ، وَاجْتَمَعَ نِسَاءُ النَّبِيِّ صلى الله عليه وسلم فِي الْغَيْرَةِ عَلَيْهِ فَقُلْتُ لَهُنَّ عَسَى رَبُّهُ إِنْ طَلَّقَكُنَّ أَنْ يُبَدِّلَهُ أَزْوَاجًا خَيْرًا مِنْكُنَّ‏.‏ فَنَزَلَتْ هَذِهِ الآيَةُ‏.‏",
+      "turkishText": "Enes'ten rivayet edildiğine göre Ömer şöyle demiştir: «Üç konuda Rabbime uygun düştüm: Ey Allah'ın Resûlü, İbrahim'in makamını namaz kılınacak bir yer edinsek dedim; bunun üzerine “Siz de İbrahim'in makamından bir namaz yeri edinin.” (Bakara, 125) ayeti indi. Örtü ayeti hakkında da: Ey Allah'ın Resûlü, hanımlarına örtünmelerini emretsen; çünkü onlarla iyi de kötü de konuşuyor, demiştim; bunun üzerine örtü ayeti indi. Nebî'nin (s.a.v.) hanımları kıskançlıkla ona karşı bir araya gelmişlerdi; ben onlara: “Belki de Rabbi, sizi boşarsa ona sizden daha hayırlı eşler verir.” dedim; bunun üzerine bu ayet indi.»",
+      "englishText": "Narrated `Umar (bin Al-Khattab):My Lord agreed with me in three things: -1. I said, \"O Allah's Messenger (ﷺ), I wish we took the station of Abraham as our praying place (for some of our prayers). So came the Divine Inspiration: And take you (people) the station of Abraham as a place of prayer (for some of your prayers e.g. two rak`at of Tawaf of Ka`ba)\". (2.125) -2. And as regards the (verse of) the veiling of the women, I said, 'O Allah's Messenger (ﷺ)! I wish you ordered your wives to cover themselves from the men because good and bad ones talk to them.' So the verse of the veiling of the women was revealed. -3. Once the wives of the Prophet (ﷺ) made a united front against the Prophet (ﷺ) and I said to them, 'It may be if he (the Prophet) divorced you, (all) that his Lord (Allah) will give him instead of you wives better than you.' So this verse (the same as I had said) was revealed",
+      "summaryTr": "Hz. Ömer’in üç konudaki görüşünün ayetlerin inişiyle uygun düşmesini anlatan rivayet; İbrahim Makamı’nı namaz yeri edinmeyi kapsar.",
+      "summaryEn": "Relates three occasions when Umar’s view coincided with revelation, including taking Maqam Ibrahim as a place of prayer.",
+      "topics": [
+        "namaz",
+        "ibrahim makamı",
+        "kabe",
+        "kıble",
+        "hicab",
+        "prayer",
+        "maqam ibrahim",
+        "station of abraham",
+        "kaaba"
+      ],
+      "aliases": [
+        "Bukhari 402",
+        "Buhari 402",
+        "Buhârî 402",
+        "Sahih al-Bukhari 402",
+        "İbrahim Makamı",
+        "Maqam Ibrahim"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:402",
+          "narratorIds": [
+            "n:umar",
+            "n:anas",
+            "n:humayd",
+            "n:hushaym",
+            "n:amr_awn",
+            "n:bukhari"
+          ],
+          "complete": true,
+          "noteTr": "Senedde Enes b. Mâlik, Hz. Ömer’den rivayet etmiştir.",
+          "noteEn": "In the chain, Anas ibn Malik narrates from Umar."
+        }
+      ],
+      "links": [
+        {
+          "target": "a:2:125",
+          "kind": "explains",
+          "noteTr": "İbrahim Makamı’nın namaz yeri edinilmesi emrinin iniş sebebini Hz. Ömer’in sözüne bağlar.",
+          "noteEn": "Gives the occasion of revelation for taking Maqam Ibrahim as a place of prayer."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:salat_dua",
+          "noteTr": "İbrahim Makamı’nda namaz kılınmasıyla ilgilidir.",
+          "noteEn": "Concerns praying at the Station of Abraham."
+        },
+        {
+          "target": "pl:kabe",
+          "noteTr": "Kâbe’nin yanındaki İbrahim Makamı’ndan söz eder.",
+          "noteEn": "Mentions the Station of Abraham beside the Kaaba."
+        },
+        {
+          "target": "p:ibrahim",
+          "noteTr": "Hz. İbrahim’in makamına atıf yapar.",
+          "noteEn": "Refers to the station (maqam) of Prophet Abraham."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: cross-reference footnote removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:459",
+      "bookNo": 8,
+      "bookNameTr": "Namaz Kitabı",
+      "bookNameEn": "Book of Prayers (Kitab as-Salat)",
+      "hadithNo": 459,
+      "inBookNo": 107,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا عَبْدَانُ، عَنْ أَبِي حَمْزَةَ، عَنِ الأَعْمَشِ، عَنْ مُسْلِمٍ، عَنْ مَسْرُوقٍ، عَنْ عَائِشَةَ، قَالَتْ لَمَّا أُنْزِلَ الآيَاتُ مِنْ سُورَةِ الْبَقَرَةِ فِي الرِّبَا، خَرَجَ النَّبِيُّ صلى الله عليه وسلم إِلَى الْمَسْجِدِ، فَقَرَأَهُنَّ عَلَى النَّاسِ، ثُمَّ حَرَّمَ تِجَارَةَ الْخَمْرِ‏.‏",
+      "turkishText": "Âişe'den (r.anhâ) rivayet edildiğine göre şöyle demiştir: «Bakara sûresinde ribâ hakkındaki ayetler indirildiğinde Resûlullah (s.a.v.) mescide çıktı, onları insanlara okudu, sonra da içki ticaretini haram kıldı.»",
+      "englishText": "Narrated `Aisha:When the verses of Surat \"Al-Baqara\"' about the usury Riba were revealed, the Prophet (ﷺ) went to the mosque and recited them in front of the people and then banned the trade of alcohol",
+      "summaryTr": "Bakara sûresindeki ribâ ayetlerinin inişini ve sonrasında içki ticaretinin yasaklanışını anlatan rivayet.",
+      "summaryEn": "Mentions the revelation of the riba verses of al-Baqarah and the subsequent prohibition of trading in alcohol.",
+      "topics": [
+        "riba",
+        "faiz",
+        "bakara",
+        "içki",
+        "usury",
+        "interest",
+        "al-baqarah",
+        "alcohol",
+        "trade"
+      ],
+      "aliases": [
+        "Bukhari 459",
+        "Buhari 459",
+        "Buhârî 459",
+        "Sahih al-Bukhari 459",
+        "Riba",
+        "Faiz"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:459",
+          "narratorIds": [
+            "n:aisha",
+            "n:masruq",
+            "n:muslim_abu_duha",
+            "n:amash",
+            "n:abu_hamza",
+            "n:abdan",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:2:275",
+          "kind": "explains",
+          "noteTr": "Bakara’daki ribâ ayetlerinin inişini ve topluma ilan edilişini bağlamlandırır.",
+          "noteEn": "Contextualizes the revelation and public proclamation of the riba verses in al-Baqarah."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:adalet",
+          "noteTr": "Ribâ yasağının iktisadî adalet boyutuna işaret eder.",
+          "noteEn": "Points to the economic-justice dimension of the prohibition of riba."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: cross-reference footnote removed and language lightly copy-edited."
+      ]
+    },
+    {
+      "id": "h:bukhari:4474",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4474,
+      "inBookNo": 1,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا يَحْيَى، عَنْ شُعْبَةَ، قَالَ حَدَّثَنِي خُبَيْبُ بْنُ عَبْدِ الرَّحْمَنِ، عَنْ حَفْصِ بْنِ عَاصِمٍ، عَنْ أَبِي سَعِيدِ بْنِ الْمُعَلَّى، قَالَ كُنْتُ أُصَلِّي فِي الْمَسْجِدِ فَدَعَانِي رَسُولُ اللَّهِ صلى الله عليه وسلم فَلَمْ أُجِبْهُ، فَقُلْتُ يَا رَسُولَ اللَّهِ إِنِّي كُنْتُ أُصَلِّي‏.‏ فَقَالَ ‏\"‏ أَلَمْ يَقُلِ اللَّهُ ‏{‏اسْتَجِيبُوا لِلَّهِ وَلِلرَّسُولِ إِذَا دَعَاكُمْ‏}‏ ثُمَّ قَالَ لِي لأُعَلِّمَنَّكَ سُورَةً هِيَ أَعْظَمُ السُّوَرِ فِي الْقُرْآنِ قَبْلَ أَنْ تَخْرُجَ مِنَ الْمَسْجِدِ ‏\"‏‏.‏ ثُمَّ أَخَذَ بِيَدِي، فَلَمَّا أَرَادَ أَنْ يَخْرُجَ قُلْتُ لَهُ أَلَمْ تَقُلْ ‏\"‏ لأُعَلِّمَنَّكَ سُورَةً هِيَ أَعْظَمُ سُورَةٍ فِي الْقُرْآنِ ‏\"‏‏.‏ قَالَ ‏\"‏ ‏{‏الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ‏}‏ هِيَ السَّبْعُ الْمَثَانِي وَالْقُرْآنُ الْعَظِيمُ الَّذِي أُوتِيتُهُ ‏\"‏‏.‏",
+      "turkishText": "Ebû Saîd ibni'l-Muallâ'dan rivayet edildiğine göre şöyle demiştir: Mescidde namaz kılıyordum. Resûlullah (s.a.v.) beni çağırdı, fakat ona cevap vermedim. Sonra yanına gidip: «Ey Allah'ın Resûlü! Namaz kılıyordum» dedim. Bunun üzerine: «Allah, “Allah ve Resûlü sizi hayat verecek şeylere çağırdığında ona icabet edin.” (Enfâl, 24) buyurmadı mı?» dedi. Sonra: «Mescidden çıkmadan önce sana Kur'an'daki en büyük sûreyi öğreteceğim» dedi. Sonra elimden tuttu. Mescidden çıkmak istediğinde ona: «Sana Kur'an'daki en büyük sûreyi öğreteceğini söylememiş miydin?» diye sordum. Şöyle buyurdu: «Elhamdü lillâhi rabbi'l-âlemîn... İşte o, tekrarlanan yedi ayet ve bana verilen büyük Kur'an'dır.»",
+      "englishText": "Narrated Abu Sa`id bin Al-Mu'alla:While I was praying in the Mosque, Allah's Messenger (ﷺ) called me but I did not respond to him. Later I said, \"O Allah's Messenger (ﷺ)! I was praying.\" He said, \"Didn't Allah say'--\"Give your response to Allah (by obeying Him) and to His Apostle when he calls you.\" (8.24) He then said to me, \"I will teach you a Sura which is the greatest Sura in the Qur'an, before you leave the Mosque.\" Then he got hold of my hand, and when he intended to leave (the Mosque), I said to him, \"Didn't you say to me, 'I will teach you a Sura which is the greatest Sura in the Qur'an?' He said, \"Al-Hamdu-Li l-lah Rabbi-l-`alamin (i.e. Praise be to Allah, the Lord of the worlds) which is Al-Sab'a Al-Mathani (i.e. seven repeatedly recited Verses) and the Grand Qur'an which has been given to me",
+      "summaryTr": "Namaz kılarken çağrıya icabet meselesini Enfâl 24 ile açıklayan; Fâtiha’nın “tekrarlanan yedi” ve “büyük Kur’an” olduğunu bildiren rivayet.",
+      "summaryEn": "Explains responding to the Prophet’s call while praying through 8:24, and identifies al-Fatiha as the seven oft-repeated verses and the Great Qur’an.",
+      "topics": [
+        "namaz",
+        "fatiha",
+        "enfal 24",
+        "hud 87",
+        "seb’ul mesani",
+        "prayer",
+        "fatiha",
+        "seven oft-repeated",
+        "great quran",
+        "recitation"
+      ],
+      "aliases": [
+        "Bukhari 4474",
+        "Buhari 4474",
+        "Buhârî 4474",
+        "Sahih al-Bukhari 4474",
+        "Fatiha",
+        "Elham",
+        "Seb’ul Mesani"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4474",
+          "narratorIds": [
+            "n:abu_said_mualla",
+            "n:hafs_asim",
+            "n:khubayb",
+            "n:shuba",
+            "n:yahya_qattan",
+            "n:musaddad",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:8:24",
+          "kind": "explains",
+          "noteTr": "Namaz halindeyken Resûlullah’ın çağrısına icabet etmeme olayını bu ayetle açıklar.",
+          "noteEn": "Explains the incident of not answering the Prophet’s call during prayer through this verse."
+        },
+        {
+          "target": "a:1:1",
+          "kind": "confirms",
+          "noteTr": "En büyük sûrenin “Elhamdü lillâhi rabbi’l-âlemîn” ile başlayan Fâtiha olduğunu bildirir.",
+          "noteEn": "Identifies the greatest surah as al-Fatiha, beginning with “Praise be to Allah, Lord of the worlds.”"
+        },
+        {
+          "target": "a:15:87",
+          "kind": "confirms",
+          "noteTr": "Fâtiha’yı “tekrarlanan yedi” ve “büyük Kur’an” olarak tanımlar.",
+          "noteEn": "Identifies al-Fatiha as the seven oft-repeated verses and the Great Qur’an."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:salat_dua",
+          "noteTr": "Namazda okunan Fâtiha ve namazdayken çağrıya icabet meselesini konu edinir.",
+          "noteEn": "Concerns al-Fatiha recited in prayer and responding to a call while praying."
+        },
+        {
+          "target": "c:vahiy",
+          "noteTr": "Kur’an’ın en büyük sûresinin Fâtiha olduğunu bildirir.",
+          "noteEn": "Identifies al-Fatiha as the greatest surah of the Qur’an."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: Fethu’l-Bari commentary and cross-reference footnotes removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:4534",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4534,
+      "inBookNo": 57,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا يَحْيَى، عَنْ إِسْمَاعِيلَ بْنِ أَبِي خَالِدٍ، عَنِ الْحَارِثِ بْنِ شُبَيْلٍ، عَنْ أَبِي عَمْرٍو الشَّيْبَانِيِّ، عَنْ زَيْدِ بْنِ أَرْقَمَ، قَالَ كُنَّا نَتَكَلَّمُ فِي الصَّلاَةِ يُكَلِّمُ أَحَدُنَا أَخَاهُ فِي حَاجَتِهِ حَتَّى نَزَلَتْ هَذِهِ الآيَةُ ‏{‏حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلاَةِ الْوُسْطَى وَقُومُوا لِلَّهِ قَانِتِينَ‏}‏ فَأُمِرْنَا بِالسُّكُوتِ‏.‏",
+      "turkishText": "Zeyd ibn Erkam'dan rivayet edildiğine göre şöyle demiştir: «Önceleri namaz kılarken konuşuyorduk; birimiz ihtiyacı için kardeşiyle konuşurdu. Sonra “Namazlara ve orta namaza devam edin; Allah'a gönülden boyun eğerek kıyamda durun.” (Bakara, 238) ayeti indi ve bizlere susmamız emredildi.»",
+      "englishText": "Narrated Zaid bin Arqam:We used to speak while in prayer. One of us used to speak to his brother (while in prayer) about his need, till the Verse was revealed:-- \"Guard strictly the (five obligatory) prayers, especially the middle (the Best) (`Asr) Prayer and stand before Allah with obedience (and not to speak to others during the prayers).\" Then we were ordered not to speak in the prayers",
+      "summaryTr": "Namazda konuşmanın, Bakara 238 ayeti inince yasaklanışını anlatan rivayet.",
+      "summaryEn": "Relates that speaking during prayer was prohibited after 2:238 was revealed.",
+      "topics": [
+        "namaz",
+        "orta namaz",
+        "bakara 238",
+        "sükut",
+        "prayer",
+        "middle prayer",
+        "silence",
+        "guard strictly"
+      ],
+      "aliases": [
+        "Bukhari 4534",
+        "Buhari 4534",
+        "Buhârî 4534",
+        "Sahih al-Bukhari 4534",
+        "Bakara 238",
+        "Orta namaz"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4534",
+          "narratorIds": [
+            "n:zayd_arqam",
+            "n:abu_amr_shaybani",
+            "n:harith_shubayl",
+            "n:ismail_abi_khalid",
+            "n:yahya_qattan",
+            "n:musaddad",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:2:238",
+          "kind": "explains",
+          "noteTr": "Ayetin inişini, namazda konuşmanın sona ermesi ve susmanın emredilmesiyle açıklar.",
+          "noteEn": "Explains the revelation of the verse as ending speech in prayer and enjoining silence."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:salat_dua",
+          "noteTr": "Namazın âdâbı ve orta namaz hakkındadır.",
+          "noteEn": "Concerns the etiquette of prayer and the middle prayer."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: Fethu’l-Bari commentary removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:4687",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4687,
+      "inBookNo": 209,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا يَزِيدُ ـ هُوَ ابْنُ زُرَيْعٍ ـ حَدَّثَنَا سُلَيْمَانُ التَّيْمِيُّ، عَنْ أَبِي عُثْمَانَ، عَنِ ابْنِ مَسْعُودٍ ـ رضى الله عنه ـ أَنَّ رَجُلاً، أَصَابَ مِنَ امْرَأَةٍ قُبْلَةً، فَأَتَى رَسُولَ اللَّهِ صلى الله عليه وسلم فَذَكَرَ ذَلِكَ لَهُ فَأُنْزِلَتْ عَلَيْهِ ‏{‏وَأَقِمِ الصَّلاَةَ طَرَفَىِ النَّهَارِ وَزُلَفًا مِنَ اللَّيْلِ إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ ذَلِكَ ذِكْرَى لِلذَّاكِرِينَ‏}‏‏.‏ قَالَ الرَّجُلُ أَلِيَ هَذِهِ قَالَ ‏ \"‏ لِمَنْ عَمِلَ بِهَا مِنْ أُمَّتِي ‏\"‏‏.‏",
+      "turkishText": "İbn Mes'ûd'dan (r.a.) rivayet edildiğine göre bir adam bir kadını öpmüş, sonra gelip bunu Resûlullah'a (s.a.v.) anlatmıştı. Bunun üzerine şu ayet indi: «Gündüzün iki ucunda ve gecenin ilk saatlerinde namaz kıl. Muhakkak ki iyilikler kötülükleri giderir. Bu, öğüt alanlar için bir hatırlatmadır.» (Hûd, 114) Adam: «Bu hüküm yalnızca benim için mi?» diye sordu. Resûlullah (s.a.v.): «Ümmetimden bunu yapan herkes içindir.» buyurdu.",
+      "englishText": "Narrated Ibn Masud:A man kissed a woman and then came to Allah's Messenger (ﷺ) and told him of that, so this Divine Inspiration was revealed to the Prophet (ﷺ) 'And offer Prayers perfectly at the two ends of the day, and in some hours of the night; (i.e. (five) compulsory prayers). Verily, the good deeds remove the evil deeds (small sins) That is a reminder for the mindful.' (11.114) The man said, Is this instruction for me only?' The Prophet (ﷺ) said, \"It is for all those of my followers who encounter a similar situation",
+      "summaryTr": "Namazın kötülükleri giderdiğini bildiren Hûd 114 ayetinin iniş sebebini ve kapsamını açıklayan rivayet.",
+      "summaryEn": "Explains the occasion and scope of Hud 11:114: prayer at the ends of the day erases evil deeds.",
+      "topics": [
+        "namaz",
+        "tövbe",
+        "istiğfar",
+        "hud 114",
+        "günah",
+        "prayer",
+        "repentance",
+        "forgiveness",
+        "good deeds",
+        "evil deeds"
+      ],
+      "aliases": [
+        "Bukhari 4687",
+        "Buhari 4687",
+        "Buhârî 4687",
+        "Sahih al-Bukhari 4687",
+        "Hud 114",
+        "Tevbe",
+        "Repentance"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4687",
+          "narratorIds": [
+            "n:ibn_masud",
+            "n:abu_uthman_nahdi",
+            "n:sulayman_taymi",
+            "n:yazid_zuray",
+            "n:musaddad",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:11:114",
+          "kind": "explains",
+          "noteTr": "Ayetin iniş sebebini (bir günah sonrası tevbe) ve “ümmetimden bunu yapan herkes” kapsamını açıklar.",
+          "noteEn": "Explains the occasion of revelation after a sin and its scope for all who act accordingly."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:salat_dua",
+          "noteTr": "Namazın günahlara kefaret oluşunu konu edinir.",
+          "noteEn": "Concerns prayer as an expiation for sins."
+        },
+        {
+          "target": "c:tovbe",
+          "noteTr": "Günah işleyenin namaz ve iyiliklerle tevbesini gösterir.",
+          "noteEn": "Shows the repentance of a sinner through prayer and good deeds."
+        },
+        {
+          "target": "c:rahmet",
+          "noteTr": "Ayetin geniş kapsamı ilâhî rahmeti ve affı yansıtır.",
+          "noteEn": "The verse’s broad scope reflects divine mercy and forgiveness."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: Fethu’l-Bari commentary removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:4779",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4779,
+      "inBookNo": 301,
+      "authenticity": "sahih",
+      "arabicText": "حَدَّثَنَا عَلِيُّ بْنُ عَبْدِ اللَّهِ، حَدَّثَنَا سُفْيَانُ، عَنْ أَبِي الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ ‏\"‏ قَالَ اللَّهُ تَبَارَكَ وَتَعَالَى أَعْدَدْتُ لِعِبَادِي الصَّالِحِينَ مَا لاَ عَيْنٌ رَأَتْ، وَلاَ أُذُنٌ سَمِعَتْ، وَلاَ خَطَرَ عَلَى قَلْبِ بَشَرٍ ‏\"‏‏.‏ قَالَ أَبُو هُرَيْرَةَ اقْرَءُوا إِنْ شِئْتُمْ ‏{‏فَلاَ تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ‏}‏‏.‏ وَحَدَّثَنَا سُفْيَانُ حَدَّثَنَا أَبُو الزِّنَادِ عَنِ الأَعْرَجِ عَنْ أَبِي هُرَيْرَةَ قَالَ قَالَ اللَّهُ مِثْلَهُ‏.‏ قِيلَ لِسُفْيَانَ رِوَايَةً‏.‏ قَالَ فَأَىُّ شَىْءٍ قَالَ أَبُو مُعَاوِيَةَ عَنِ الأَعْمَشِ عَنْ أَبِي صَالِحٍ قَرَأَ أَبُو هُرَيْرَةَ قُرَّاتِ أَعْيُنٍ‏.‏",
+      "turkishText": "Ebû Hüreyre'den (r.a.) rivayet edildiğine göre Resûlullah (s.a.v.) şöyle buyurmuştur: «Allah Teâlâ buyurdu: Salih kullarım için hiçbir gözün görmediği, hiçbir kulağın işitmediği ve insan kalbinden geçmeyen nimetler hazırladım.» Ebû Hüreyre: «İsterseniz “Onlar için gözlerin aydın olacağı ne nimetlerin gizlendiğini kimse bilemez.” (Secde, 17) ayetini okuyun» demiştir.",
+      "englishText": "Narrated Abu Huraira:Allah's Messenger (ﷺ) said, \"Allah said, 'I have prepared for my pious worshipers such things as no eye has ever seen, no ear has ever heard of, and nobody has ever thought of.\" Abu Huraira added: If you wish you can read:-- 'No soul knows what is kept hidden (in reserve) for them of joy as reward for what they used to do.'\"",
+      "summaryTr": "Cennette salih kullar için hazırlanan nimetleri Secde 17 ayetiyle açıklayan kudsî rivayet.",
+      "summaryEn": "A hadith qudsi explaining the reward prepared for the righteous in Paradise through Q 32:17.",
+      "topics": [
+        "cennet",
+        "ahiret",
+        "secde 17",
+        "mükafat",
+        "paradise",
+        "jannah",
+        "hereafter",
+        "reward",
+        "no eye has seen"
+      ],
+      "aliases": [
+        "Bukhari 4779",
+        "Buhari 4779",
+        "Buhârî 4779",
+        "Sahih al-Bukhari 4779",
+        "Secde 17",
+        "Cennet",
+        "Paradise"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4779",
+          "narratorIds": [
+            "n:abu_huraira",
+            "n:araj",
+            "n:abu_zinad",
+            "n:sufyan_uyayna",
+            "n:ali_madini",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:32:17",
+          "kind": "explains",
+          "noteTr": "Cennette hazırlanan nimetleri bu ayetin ifade ettiği gizli mükâfatla açıklar.",
+          "noteEn": "Explains the prepared rewards of Paradise through the hidden joy mentioned in this verse."
+        }
+      ],
+      "related": [
+        {
+          "target": "pl:cennet",
+          "noteTr": "Cennette salih kullar için hazırlanan nimetleri anlatır.",
+          "noteEn": "Describes the rewards prepared for the righteous in Paradise."
+        },
+        {
+          "target": "c:ahiret",
+          "noteTr": "Âhiretteki mükâfatı konu edinir.",
+          "noteEn": "Concerns the reward of the Hereafter."
+        },
+        {
+          "target": "c:takva",
+          "noteTr": "Mükâfatın muhatabı “salih kullar”dır.",
+          "noteEn": "The recipients of the reward are the righteous servants."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: Fethu’l-Bari commentary and takhrij footnote removed; OCR errors corrected."
+      ]
+    },
+    {
+      "id": "h:bukhari:4786",
+      "bookNo": 65,
+      "bookNameTr": "Tefsir Kitabı",
+      "bookNameEn": "Book of Prophetic Commentary on the Qur'an (Kitab al-Tafsir)",
+      "hadithNo": 4786,
+      "inBookNo": 308,
+      "authenticity": "muallak",
+      "arabicText": "وَقَالَ اللَّيْثُ حَدَّثَنِي يُونُسُ، عَنِ ابْنِ شِهَابٍ، قَالَ أَخْبَرَنِي أَبُو سَلَمَةَ بْنُ عَبْدِ الرَّحْمَنِ، أَنَّ عَائِشَةَ، زَوْجَ النَّبِيِّ صلى الله عليه وسلم قَالَتْ لَمَّا أُمِرَ رَسُولُ اللَّهِ صلى الله عليه وسلم بِتَخْيِيرِ أَزْوَاجِهِ بَدَأَ بِي فَقَالَ ‏\"‏ إِنِّي ذَاكِرٌ لَكِ أَمْرًا فَلاَ عَلَيْكِ أَنْ لاَ تَعْجَلِي حَتَّى تَسْتَأْمِرِي أَبَوَيْكِ ‏\"‏‏.‏ قَالَتْ وَقَدْ عَلِمَ أَنَّ أَبَوَىَّ لَمْ يَكُونَا يَأْمُرَانِي بِفِرَاقِهِ، قَالَتْ ثُمَّ قَالَ ‏\"‏ إِنَّ اللَّهَ جَلَّ ثَنَاؤُهُ قَالَ ‏{‏يَا أَيُّهَا النَّبِيُّ قُلْ لأَزْوَاجِكَ إِنْ كُنْتُنَّ تُرِدْنَ الْحَيَاةَ الدُّنْيَا وَزِينَتَهَا‏}‏ إِلَى ‏{‏أَجْرًا عَظِيمًا‏}‏ ‏\"‏‏.‏ قَالَتْ فَقُلْتُ فَفِي أَىِّ هَذَا أَسْتَأْمِرُ أَبَوَىَّ فَإِنِّي أُرِيدُ اللَّهَ وَرَسُولَهُ وَالدَّارَ الآخِرَةَ، قَالَتْ ثُمَّ فَعَلَ أَزْوَاجُ النَّبِيِّ صلى الله عليه وسلم مِثْلَ مَا فَعَلْتُ‏.‏ تَابَعَهُ مُوسَى بْنُ أَعْيَنَ عَنْ مَعْمَرٍ عَنِ الزُّهْرِيِّ قَالَ أَخْبَرَنِي أَبُو سَلَمَةَ‏.‏ وَقَالَ عَبْدُ الرَّزَّاقِ وَأَبُو سُفْيَانَ الْمَعْمَرِيُّ عَنْ مَعْمَرٍ عَنِ الزُّهْرِيِّ عَنْ عُرْوَةَ عَنْ عَائِشَةَ‏.‏",
+      "turkishText": "Âişe'den (r.anhâ) rivayet edildiğine göre şöyle demiştir: «Resûlullah (s.a.v.) eşlerine serbest seçim hakkı tanımakla emredildiğinde bana ilk sırada başladı ve şöyle dedi: Sana bir şey söyleyeceğim; anne ve babana danışmadan acele etmemen senin için daha uygundur. O, anne ve babamın beni ondan ayırmayı emretmeyeceklerini biliyordu. Sonra şöyle dedi: Allah buyuruyor ki: “Ey Peygamber! Eşlerine söyle: Eğer dünya hayatını ve süsünü istiyorsanız...” (Ahzâb, 28) ayetinden “...büyük bir mükâfat.” (Ahzâb, 29) ifadesine kadar. Ben de: “Bunun hangi kısmı için anne ve babama danışacağım ki? Ben Allah'ı, Resûlü'nü ve âhiret yurdunu istiyorum” dedim. Sonra Peygamber'in (s.a.v.) diğer eşleri de benim yaptığım gibi yaptılar.»",
+      "englishText": "Narrated `Aisha:(the wife of the Prophet) when Allah's Messenger (ﷺ) was ordered to give option to his wives, he started with me, saying, \"I am going to mention to you something, but you shall not hasten (to give your reply) unless you consult your parents.\" The Prophet (ﷺ) knew that my parents would not order me to leave him. Then he said, \"Allah says: 'O Prophet (Muhammad)! Say to your wives: If you desire the life of this world and its glitter........a great reward.\" (33.28-29) I said, \"Then why I consult my parents? Verily, I seek Allah, His Apostle and the Home of the Hereafter.\" Then all the other wives of the Prophet (ﷺ) did the same as I did",
+      "summaryTr": "Peygamber’in eşlerine seçim hakkı tanımasını ve Ahzâb 28-29 ayetlerini konu alan muʿallak rivayet.",
+      "summaryEn": "A muʿallaq narration about the Prophet giving his wives the choice, quoting Q 33:28–29.",
+      "topics": [
+        "aile",
+        "eşler",
+        "ahzab 28",
+        "ahzab 29",
+        "seçim",
+        "muallak",
+        "family",
+        "wives",
+        "choice",
+        "ahzab",
+        "muallaq"
+      ],
+      "aliases": [
+        "Bukhari 4786",
+        "Buhari 4786",
+        "Buhârî 4786",
+        "Sahih al-Bukhari 4786",
+        "Ahzab 28",
+        "Ahzab 29",
+        "Muallak"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:4786",
+          "narratorIds": [
+            "n:aisha",
+            "n:abu_salama",
+            "n:zuhri",
+            "n:yunus",
+            "n:layth",
+            "n:bukhari"
+          ],
+          "complete": false,
+          "gapAfterNarratorId": "n:layth",
+          "noteTr": "Muʿallak: İmam Buhârî, Leys b. Sa‘d ile kendisi arasındaki hocalarını hazfetmiştir. Senedin Leys’ten Hz. Âişe’ye kadar olan kısmı muttasıldır.",
+          "noteEn": "Muʿallaq: al-Bukhari omits his teachers between himself and al-Layth ibn Saʿd. The chain from al-Layth back to Aisha is connected."
+        }
+      ],
+      "links": [
+        {
+          "target": "a:33:28",
+          "kind": "explains",
+          "noteTr": "Ayetin iniş sebebini ve Peygamber’in eşlerine tanıdığı seçimi açıklar.",
+          "noteEn": "Explains the occasion of revelation and the choice given to the Prophet’s wives."
+        },
+        {
+          "target": "a:33:29",
+          "kind": "explains",
+          "noteTr": "Âişe’nin “Allah’ı, Resûlü’nü ve âhiret yurdunu istiyorum” cevabıyla ayetin devamını açıklar.",
+          "noteEn": "Explains the continuation of the verse through Aisha’s choice of Allah, His Messenger, and the Hereafter."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:aile_anne_baba",
+          "noteTr": "Peygamber’in eşleriyle aile ilişkilerini ve onlara tanınan seçimi konu edinir.",
+          "noteEn": "Concerns the Prophet’s household and the choice given to his wives."
+        },
+        {
+          "target": "c:ahiret",
+          "noteTr": "Âişe’nin “âhiret yurdunu istiyorum” cevabını öne çıkarır.",
+          "noteEn": "Highlights Aisha’s choice of “the home of the Hereafter.”"
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: source translation was corrupted; re-rendered faithfully from the Arabic and English editions with Fethu’l-Bari commentary removed.",
+        "English: minor punctuation closure added."
+      ]
+    },
+    {
+      "id": "h:bukhari:5010",
+      "bookNo": 66,
+      "bookNameTr": "Kur'an'ın Faziletleri",
+      "bookNameEn": "Book of Virtues of the Qur'an",
+      "hadithNo": 5010,
+      "inBookNo": 32,
+      "authenticity": "sahih",
+      "arabicText": "وَقَالَ عُثْمَانُ بْنُ الْهَيْثَمِ حَدَّثَنَا عَوْفٌ، عَنْ مُحَمَّدِ بْنِ سِيرِينَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ وَكَّلَنِي رَسُولُ اللَّهِ صلى الله عليه وسلم بِحِفْظِ زَكَاةِ رَمَضَانَ فَأَتَانِي آتٍ فَجَعَلَ يَحْثُو مِنَ الطَّعَامِ فَأَخَذْتُهُ فَقُلْتُ لأَرْفَعَنَّكَ إِلَى رَسُولِ اللَّهِ صلى الله عليه وسلم فَقَصَّ الْحَدِيثَ فَقَالَ إِذَا أَوَيْتَ إِلَى فِرَاشِكَ فَاقْرَأْ آيَةَ الْكُرْسِيِّ لَنْ يَزَالَ مَعَكَ مِنَ اللَّهِ حَافِظٌ وَلاَ يَقْرَبُكَ شَيْطَانٌ حَتَّى تُصْبِحَ‏.‏ وَقَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ صَدَقَكَ وَهْوَ كَذُوبٌ ذَاكَ شَيْطَانٌ ‏\"‏‏.‏",
+      "turkishText": "Ebû Hüreyre'den (r.a.) rivayet edildiğine göre şöyle demiştir: «Resûlullah (s.a.v.) beni Ramazan zekâtını korumakla görevlendirdi. Bir gün birisi gelip yiyecekten avuç avuç almaya başladı. Onu yakaladım ve: Seni Resûlullah'a (s.a.v.) götüreceğim, dedim. Sonra Ebû Hüreyre olayın devamını şöyle anlattı: O bana: Yatağına girdiğinde Âyetü'l-Kürsî'yi oku; muhakkak Allah tarafından sana bir koruyucu görevlendirilir ve sabaha kadar sana şeytan yaklaşamaz, dedi. Nebî (s.a.v.) da: “O, yalancı olduğu hâlde sana doğru söylemiş; o şeytandı” buyurdu.»",
+      "englishText": "Narrated Abu Huraira:Allah's Messenger (ﷺ) ordered me to guard the Zakat revenue of Ramadan. Then somebody came to me and started stealing from the foodstuff. I caught him and said, \"I will take you to Allah's Messenger (ﷺ)!\" Then Abu Huraira described the whole narration and said: That person said (to me), \"(Please don't take me to Allah's Messenger (ﷺ) and I will tell you a few words by which Allah will benefit you.) When you go to your bed, recite Ayat-al-Kursi, (2.255) for then there will be a guard from Allah who will protect you all night long, and Satan will not be able to come near you till dawn.\" (When the Prophet (ﷺ) heard the story) he said (to me), \"He (who came to you at night) told you the truth although he is a liar; and it was Satan.\"",
+      "summaryTr": "Yatmadan önce Âyetü’l-Kürsî (2:255) okunduğunda Allah’ın koruması altında kalınacağını bildiren rivayet.",
+      "summaryEn": "Reports that reciting Ayat al-Kursi (2:255) before sleep brings divine protection until morning.",
+      "topics": [
+        "ayetel kürsi",
+        "ayetül kürsi",
+        "bakara 255",
+        "koruma",
+        "şeytan",
+        "zekat",
+        "ayat al-kursi",
+        "ayatul kursi",
+        "protection",
+        "satan",
+        "2:255"
+      ],
+      "aliases": [
+        "Bukhari 5010",
+        "Buhari 5010",
+        "Buhârî 5010",
+        "Sahih al-Bukhari 5010",
+        "Ayetel Kürsi",
+        "Ayat al-Kursi",
+        "2:255"
+      ],
+      "chains": [
+        {
+          "id": "isnad:bukhari:5010",
+          "narratorIds": [
+            "n:abu_huraira",
+            "n:ibn_sirin",
+            "n:awf",
+            "n:uthman_haytham",
+            "n:bukhari"
+          ],
+          "complete": true
+        }
+      ],
+      "links": [
+        {
+          "target": "a:2:255",
+          "kind": "explains",
+          "noteTr": "Âyetü’l-Kürsî’nin (Bakara 255) yatmadan önce okunmasını ve koruma sebebi oluşunu açıklar.",
+          "noteEn": "Explains the recitation of Ayat al-Kursi (2:255) before sleep and the protection it brings."
+        }
+      ],
+      "related": [
+        {
+          "target": "c:tevhid",
+          "noteTr": "Âyetü’l-Kürsî’nin tevhid muhtevasına atıf yapar.",
+          "noteEn": "Points to the tawhid content of Ayat al-Kursi."
+        },
+        {
+          "target": "c:takva",
+          "noteTr": "Allah’ın korumasına sığınmayı ve takvayı yansıtır.",
+          "noteEn": "Reflects seeking divine protection and God-consciousness."
+        }
+      ],
+      "sourceEdits": [
+        "Turkish: Fethu’l-Bari commentary and takhrij footnote removed; OCR errors corrected."
+      ]
+    }
+  ]
+}
