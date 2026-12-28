@@ -35,3 +35,32 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(246, 196, 83, 0.45);
 }
+
+/* Subtle first-visit pulse ring for the ? Guide trigger */
+@keyframes guide-pulse-ring {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(252, 211, 77, 0.48),
+      0 0 0 0 rgba(252, 211, 77, 0.22);
+  }
+  70% {
+    box-shadow:
+      0 0 0 7px rgba(252, 211, 77, 0),
+      0 0 0 13px rgba(252, 211, 77, 0);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(252, 211, 77, 0),
+      0 0 0 0 rgba(252, 211, 77, 0);
+  }
+}
+
+.guide-pulse-ring {
+  animation: guide-pulse-ring 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-pulse-ring {
+    animation: none;
+  }
+}

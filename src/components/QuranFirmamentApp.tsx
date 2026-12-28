@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  CircleHelp,
   Compass,
   GitCompare,
   Globe,
@@ -37,6 +38,7 @@ import {
   attachEvidenceAyahs,
   attachSupplementaryHadiths,
   findShortestPath,
+  searchFirmament,
 } from "@/lib/graphUtils";
 import { EMPTY_NARRATOR_LOD, resolveNarratorLod } from "@/lib/narratorLod";
 import {
@@ -49,7 +51,11 @@ import {
   loadHadithSearchIndex,
   mergeHadithMeta,
 } from "@/lib/hadith";
-import type { SmartQueryResult } from "@/lib/smartQuery";
+import {
+  parseAndRunSmartQuery,
+  type SmartQueryResult,
+} from "@/lib/smartQuery";
+import { GUIDE_CONTENT } from "@/lib/guideContent";
 import {
   SIRET_JOURNEY,
   resolveSiretJourney,
@@ -63,6 +69,9 @@ import ConnectPanel from "./ConnectPanel";
 import InspectorPanel from "./InspectorPanel";
 import JourneyPlayer from "./JourneyPlayer";
 import NodeMarker from "./NodeMarker";
+import GuideModal from "./GuideModal";
+
+const HELP_SEEN_STORAGE_KEY = "quran_firmament_help_seen";
 
 const ALL_NODE_TYPES: NodeType[] = [
   "ayah",
@@ -158,7 +167,22 @@ export default function QuranFirmamentApp() {
   const [journeyStepIndex, setJourneyStepIndex] = useState(0);
   const preJourneyLayoutRef = useRef<LayoutMode>("firmament");
 
+  // Phase 26 — in-app Guide & Methodology modal + first-visit pulse hint.
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [helpSeen, setHelpSeen] = useState(true);
+
   const t = TEXTS[locale];
+  const guideUi = GUIDE_CONTENT[locale].ui;
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(HELP_SEEN_STORAGE_KEY) !== "1") {
+        setHelpSeen(false);
+      }
+    } catch {
+      // Storage unavailable (private mode / restricted context): keep the hint off.
+    }
+  }, []);
 
   // Fetch the base graph + compact hadith metadata together, then merge BEFORE
   // the first FirmamentCanvas mount (the canvas rebuilds its scene when `nodes`
@@ -646,6 +670,20 @@ export default function QuranFirmamentApp() {
     [activeLayers, visibleTypes, handleTracePath, journeyActive, leaveJourneyState]
   );
 
+  const handleOpenGuide = useCallback(() => {
+    setGuideOpen(true);
+    setHelpSeen(true);
+    try {
+      window.localStorage.setItem(HELP_SEEN_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage write failures; the hint still clears for this session.
+    }
+  }, []);
+
+  const handleCloseGuide = useCallback(() => {
+    setGuideOpen(false);
+  }, []);
+
   const handleOpenAsbabJourney = useCallback(() => {
     setQueryHighlight(null);
     setActiveLayers((prev) =>
@@ -774,6 +812,51 @@ export default function QuranFirmamentApp() {
       }
     },
     [handleTracePath, handleSelectNode, nodesById, journeyActive, leaveJourneyState]
+  );
+
+  // Guide example chips execute the same search path as pressing Enter in the
+  // Omni-Search bar (smart intent first, then the top direct match).
+  const handleGuideSearch = useCallback(
+    (rawQuery: string) => {
+      if (!graph) return;
+      const q = rawQuery.trim();
+      if (!q) return;
+      requestHadithSearch();
+      const smart = parseAndRunSmartQuery(
+        q,
+        graph,
+        verses,
+        rootVerseIndex,
+        locale,
+        hadithSearch
+      );
+      if (smart) {
+        handleRunSmartQuery(smart);
+        return;
+      }
+      const hits = searchFirmament(
+        q,
+        graph.nodes,
+        verses,
+        locale,
+        12,
+        hadithSearch,
+        graph.edges
+      );
+      if (hits.length > 0) {
+        handleSelectNode(hits[0].node.id);
+      }
+    },
+    [
+      graph,
+      verses,
+      rootVerseIndex,
+      locale,
+      hadithSearch,
+      requestHadithSearch,
+      handleRunSmartQuery,
+      handleSelectNode,
+    ]
   );
 
   // Guided journey keyboard controls: ←/→ step navigation, Esc closes and
@@ -939,7 +1022,7 @@ export default function QuranFirmamentApp() {
         </div>
 
         {/* Quick Toolbar */}
-        <div className="pointer-events-auto order-2 flex flex-wrap items-center gap-2 md:order-3">
+        <div className="pointer-events-auto order-2 flex flex-wrap items-center gap-1 sm:gap-2 md:order-3">
           <div
             role="group"
             aria-label={t.layoutTitle}
@@ -955,7 +1038,7 @@ export default function QuranFirmamentApp() {
                 }}
                 aria-pressed={layoutMode === mode}
                 title={t.layouts[mode]}
-                className={`rounded-lg px-2 py-1.5 text-[10px] font-medium transition sm:text-[11px] ${
+                className={`rounded-lg px-1.5 py-1.5 text-[10px] font-medium transition sm:px-2 sm:text-[11px] ${
                   layoutMode === mode
                     ? "bg-amber-400/20 text-amber-100 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.3)]"
                     : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -972,7 +1055,7 @@ export default function QuranFirmamentApp() {
               if (journeyActive) closeSiretJourney();
               setLeftDrawer((d) => (d === "filters" ? null : "filters"));
             }}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-xl transition ${
+            className={`flex items-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium backdrop-blur-xl transition sm:px-3 ${
               leftDrawer === "filters"
                 ? "border-amber-300/60 bg-amber-400/20 text-amber-100"
                 : "border-white/15 bg-slate-950/75 text-slate-200 hover:bg-slate-900"
@@ -988,7 +1071,7 @@ export default function QuranFirmamentApp() {
               if (journeyActive) closeSiretJourney();
               setLeftDrawer((d) => (d === "connect" ? null : "connect"));
             }}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-xl transition ${
+            className={`flex items-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium backdrop-blur-xl transition sm:px-3 ${
               leftDrawer === "connect" || pathSteps
                 ? "border-cyan-300/60 bg-cyan-400/20 text-cyan-100"
                 : "border-white/15 bg-slate-950/75 text-slate-200 hover:bg-slate-900"
@@ -1001,7 +1084,7 @@ export default function QuranFirmamentApp() {
           <button
             type="button"
             onClick={handleResetView}
-            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/75 px-2.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-xl transition hover:bg-slate-900"
+            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/75 px-2 py-2 text-xs font-medium text-slate-200 backdrop-blur-xl transition hover:bg-slate-900 sm:px-2.5"
             title={t.resetView}
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -1010,12 +1093,34 @@ export default function QuranFirmamentApp() {
           <button
             type="button"
             onClick={() => setLocale((l) => (l === "tr" ? "en" : "tr"))}
-            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/75 px-2.5 py-2 text-xs font-bold text-amber-200 backdrop-blur-xl transition hover:bg-slate-900"
+            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/75 px-2 py-2 text-xs font-bold text-amber-200 backdrop-blur-xl transition hover:bg-slate-900 sm:px-2.5"
             title="Switch Language / Dil Değiştir"
           >
             <Globe className="h-3.5 w-3.5" />
             <span>{locale.toUpperCase()}</span>
           </button>
+
+          {/* Phase 26 — Guide & Methodology trigger (? help button) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={handleOpenGuide}
+              title={guideUi.tooltip}
+              aria-label={guideUi.tooltip}
+              className={`relative flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/75 text-amber-200 backdrop-blur-xl transition hover:bg-slate-900 ${
+                !helpSeen
+                  ? "guide-pulse-ring border-amber-300/60"
+                  : "border-white/15 hover:border-amber-300/50"
+              }`}
+            >
+              <CircleHelp className="h-4 w-4" />
+            </button>
+            {!helpSeen && (
+              <span className="pointer-events-none absolute bottom-full right-0 z-40 mb-1.5 whitespace-nowrap rounded-full border border-amber-300/45 bg-slate-950/92 px-2 py-0.5 text-[10px] font-medium text-amber-100 shadow-[0_0_16px_rgba(252,211,77,0.22)] backdrop-blur-md sm:bottom-auto sm:top-full sm:mb-0 sm:mt-1.5">
+                {guideUi.newBadge}
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -1131,6 +1236,22 @@ export default function QuranFirmamentApp() {
           />
         </aside>
       )}
+
+      {/* Phase 26 — Guide & Methodology modal */}
+      <GuideModal
+        open={guideOpen}
+        locale={locale}
+        stats={{
+          totalNodes: graph.meta.totalNodes,
+          totalEdges: graph.meta.totalEdges,
+          hadithCount: hadithNodes.length,
+          bookCount: booksIndex ? Object.keys(booksIndex).length : 0,
+          narratorCount: graph.nodes.filter((n) => n.type === "narrator").length,
+        }}
+        onClose={handleCloseGuide}
+        onRunSearch={handleGuideSearch}
+        onRunConnect={handleConnectJourney}
+      />
 
       {/* Right Journey Player (Phase 25 chronological Sîret tour) */}
       {journeyActive && siretSteps.length > 0 && (

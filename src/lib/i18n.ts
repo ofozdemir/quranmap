@@ -225,17 +225,17 @@ export const TEXTS = {
       related_concept: "İlgili Kavram",
     } as Record<EdgeKind, string>,
     verification: {
-      curated: "Klasik Tahkik",
+      curated: "Küratörlü",
       cross_verified: "Çapraz Doğrulandı",
       machine_linked: "Otomatik Bağlantı",
     } as Record<VerificationStatus, string>,
     verificationHints: {
       curated:
-        "Fethu'l-Bârî / Tecrid-i Sarih gibi klasik şerh ve tahkik kaynaklarına dayanan elle doğrulanmış bağlantı.",
+        "Fethu'l-Bârî / Tecrid-i Sarih gibi klasik şerh ve tahkik kaynaklarına dayanan elle doğrulanmış küratörlü bağlantı (tüm Asbab al-Nuzul kayıtları dahil).",
       cross_verified:
-        "Kur'an ayeti ile sabitlenmiş Arapça, Türkçe ve İngilizce edisyonlar üzerinden insan kontrolüyle çapraz doğrulanmış bağlantı.",
+        "Açık surah:ayah atıfları veya belirsiz olmayan Kitap 65 bâb başlıklarıyla desteklenen ve geçerli Kur'an düğümleri ile AR/TR/EN edisyonları üzerinden doğrulanmış bağlantı.",
       machine_linked:
-        "Otomatik eşleştirme/çıkarımla oluşturulmuş, henüz insan tahkikinden geçmemiş bağlantı.",
+        "Normalize Arapça iktibas eşleşmesiyle kurulan, sıkı uzunluk ve destek şartlarını geçen otomatik bağlantı; kısa/zayıf yanlış pozitifler denetlenip budanır.",
     } as Record<VerificationStatus, string>,
     hadithCoverageNote: "1.604 Sahih-i Buhârî rivayeti (11 kitap) • Fawaz Ahmed Hadith API (Unlicense)",
     bookFilterLabel: "Kitap Filtresi",
@@ -467,17 +467,17 @@ export const TEXTS = {
       related_concept: "Related Concept",
     } as Record<EdgeKind, string>,
     verification: {
-      curated: "Classically Verified",
+      curated: "Curated",
       cross_verified: "Cross-Verified",
-      machine_linked: "Auto-Linked",
+      machine_linked: "Machine-Linked",
     } as Record<VerificationStatus, string>,
     verificationHints: {
       curated:
-        "Manually verified against classical commentary/tahqiq references such as Fath al-Bari and Tecrid-i Sarih.",
+        "Hand-verified curated seed link backed by classical commentary/tahqiq references such as Fath al-Bari and Tecrid-i Sarih (includes all Asbab al-Nuzul entries).",
       cross_verified:
-        "Human-checked against the Quranic verse and the pinned Arabic, Turkish and English editions.",
+        "Backed by explicit surah:ayah citations or unambiguous Book 65 chapter headings and verified against valid Quranic nodes and AR/TR/EN editions.",
       machine_linked:
-        "Produced by automated matching; not yet reviewed by a human scholar/editor.",
+        "Automated normalized Arabic quotation match passing strict length and corroboration thresholds; short/weak false positives are audited and pruned.",
     } as Record<VerificationStatus, string>,
     hadithCoverageNote: "1,604 Sahih al-Bukhari narrations (11 books) • Fawaz Ahmed Hadith API (Unlicense)",
     bookFilterLabel: "Book Filter",
