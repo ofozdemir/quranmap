@@ -40,6 +40,134 @@ export interface SearchHit {
   node: GraphNode;
   score: number;
   snippet?: string;
+  /** Optional localized badge shown for special-edge search results. */
+  badge?: string;
+  /** Optional paired label such as “Mâide 5:3 ↔ Buhârî 45”. */
+  pairLabel?: string;
+}
+
+const ASBAB_NUZUL_QUERY_TERMS = [
+  "sebebi nuzul",
+  "sebeb i nuzul",
+  "sebeb nuzul",
+  "sebeb",
+  "nuzul",
+  "asbab",
+  "asbab al nuzul",
+  "esbab i nuzul",
+  "esbabi nuzul",
+  "inis sebebi",
+];
+
+const ASBAB_NUZUL_QUERY_SET = new Set(ASBAB_NUZUL_QUERY_TERMS);
+
+const ASBAB_NUZUL_QUERY_COMPACT_SET = new Set(
+  ASBAB_NUZUL_QUERY_TERMS.map((term) => term.replace(/\s+/g, ""))
+);
+
+/**
+ * True when the query is a Turkish or English keyword for the `asbab_nuzul`
+ * edge kind. Strips diacritics/apostrophes/punctuation and treats hyphens and
+ * underscores as word separators so “sebeb-i nüzul”, “sebebi nuzul”,
+ * “asbab al-nuzul”, “iniş sebebi” etc. all match.
+ */
+export function isAsbabNuzulQuery(input: string): boolean {
+  const q = normalizeText(input)
+    .replace(/[-_/]+/g, " ")
+    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!q) return false;
+  if (ASBAB_NUZUL_QUERY_SET.has(q)) return true;
+  return ASBAB_NUZUL_QUERY_COMPACT_SET.has(q.replace(/\s+/g, ""));
+}
+
+export interface AsbabNuzulEntry {
+  edge: GraphEdge;
+  ayah: GraphNode;
+  hadith: GraphNode;
+  ayahLabel: string;
+  hadithLabel: string;
+  pairLabel: string;
+}
+
+/**
+ * Collect every `asbab_nuzul` edge in the loaded graph with both linked
+ * endpoints resolved, sorted deterministically by surah/ayah and hadith number.
+ */
+export function collectAsbabNuzulEntries(
+  nodes: GraphNode[],
+  edges: GraphEdge[] | null | undefined,
+  locale: Locale
+): AsbabNuzulEntry[] {
+  if (!edges || edges.length === 0) return [];
+  const nodesById = new Map<string, GraphNode>();
+  for (const node of nodes) nodesById.set(node.id, node);
+
+  const entries: AsbabNuzulEntry[] = [];
+  const seenPairs = new Set<string>();
+
+  for (const edge of edges) {
+    if (edge.kind !== "asbab_nuzul") continue;
+    const a = nodesById.get(edge.s);
+    const b = nodesById.get(edge.t);
+    if (!a || !b) continue;
+    const hadith = a.type === "hadith" ? a : b.type === "hadith" ? b : null;
+    const ayah = a.type === "ayah" ? a : b.type === "ayah" ? b : null;
+    if (!hadith || !ayah) continue;
+
+    const pairKey = `${ayah.id}|${hadith.id}`;
+    if (seenPairs.has(pairKey)) continue;
+    seenPairs.add(pairKey);
+
+    const ayahLabel =
+      (locale === "tr" ? ayah.nameTr : ayah.nameEn) ||
+      ayah.nameTr ||
+      ayah.key ||
+      ayah.id.replace(/^a:/, "");
+    const hadithLabel =
+      (locale === "tr" ? hadith.nameTr : hadith.nameEn) ||
+      hadith.nameTr ||
+      (hadith.hadithRef
+        ? `${locale === "tr" ? "Buhârî" : "Sahih al-Bukhari"} ${hadith.hadithRef.hadithNo}`
+        : hadith.id);
+
+    entries.push({
+      edge,
+      ayah,
+      hadith,
+      ayahLabel,
+      hadithLabel,
+      pairLabel: `${ayahLabel} ↔ ${hadithLabel}`,
+    });
+  }
+
+  const surahOf = (n: GraphNode): number => {
+    if (typeof n.surah === "number") return n.surah;
+    const m = (n.key ?? n.id).match(/(\d+):(\d+)/);
+    return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+  };
+  const ayahNoOf = (n: GraphNode): number => {
+    if (typeof n.ayah === "number") return n.ayah;
+    const m = (n.key ?? n.id).match(/(\d+):(\d+)/);
+    return m ? parseInt(m[2], 10) : Number.MAX_SAFE_INTEGER;
+  };
+  const hadithNoOf = (n: GraphNode): number =>
+    n.hadithRef?.hadithNo ?? Number.MAX_SAFE_INTEGER;
+
+  entries.sort((x, y) => {
+    const ds = surahOf(x.ayah) - surahOf(y.ayah);
+    if (ds !== 0) return ds;
+    const da = ayahNoOf(x.ayah) - ayahNoOf(y.ayah);
+    if (da !== 0) return da;
+    const dh = hadithNoOf(x.hadith) - hadithNoOf(y.hadith);
+    if (dh !== 0) return dh;
+    const byAyah = x.ayah.id.localeCompare(y.ayah.id);
+    if (byAyah !== 0) return byAyah;
+    return x.hadith.id.localeCompare(y.hadith.id);
+  });
+
+  return entries;
 }
 
 function findHadithMatches(
@@ -227,6 +355,34 @@ export function searchFirmament(
   const raw = query.trim();
   if (!raw) return [];
   const norm = normalizeText(raw);
+
+  // Asbab al-Nuzul keyword lookup: return every linked ayah + hadith node
+  // deterministically ordered by surah/ayah and hadith number.
+  if (isAsbabNuzulQuery(raw)) {
+    const entries = collectAsbabNuzulEntries(nodes, edges, locale);
+    if (entries.length > 0) {
+      const badge = locale === "tr" ? "Sebeb-i Nüzul" : "Asbab al-Nuzul";
+      const asbabHits: SearchHit[] = [];
+      for (const entry of entries) {
+        const snippet = locale === "tr" ? entry.edge.tr : entry.edge.en;
+        asbabHits.push({
+          node: entry.ayah,
+          score: 900,
+          snippet,
+          badge,
+          pairLabel: entry.pairLabel,
+        });
+        asbabHits.push({
+          node: entry.hadith,
+          score: 890,
+          snippet,
+          badge,
+          pairLabel: entry.pairLabel,
+        });
+      }
+      return asbabHits.slice(0, limit);
+    }
+  }
 
   // Direct surah:ayah shortcut e.g. "2:255" or "2 255"
   const coordMatch = raw.match(/^(\d{1,3})\s*[:./\s]\s*(\d{1,3})$/);

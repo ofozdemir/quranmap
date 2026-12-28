@@ -5,7 +5,17 @@ import type {
   Locale,
   VersesMap,
 } from "@/types/firmament";
-import { normalizeText, searchFirmament } from "./graphUtils";
+import {
+  collectAsbabNuzulEntries,
+  isAsbabNuzulQuery,
+  normalizeText,
+  searchFirmament,
+} from "./graphUtils";
+
+export interface SmartQueryChip {
+  label: string;
+  nodeId: string;
+}
 
 export type SmartQueryResult =
   | {
@@ -19,6 +29,10 @@ export type SmartQueryResult =
       title: string;
       subtitle: string;
       nodeIds: string[];
+      /** Optional paired chips (e.g. ayah ↔ hadith rows) for the bottom toast. */
+      chips?: SmartQueryChip[];
+      /** Optional semantic emphasis used by the 3D scene. */
+      emphasis?: "asbab_nuzul";
     };
 
 const STOP_SUFFIXES_TR = [
@@ -345,6 +359,39 @@ export function parseAndRunSmartQuery(
         }`,
         fromNode,
         toNode,
+      };
+    }
+  }
+
+  // 1a. Asbab al-Nuzul / Sebeb-i Nüzul: highlight every linked ayah + hadith
+  // pair and emphasize the curved provenance arcs between them.
+  if (isAsbabNuzulQuery(q)) {
+    const entries = collectAsbabNuzulEntries(graph.nodes, graph.edges, locale);
+    if (entries.length > 0) {
+      const nodeIds: string[] = [];
+      const seen = new Set<string>();
+      const chips: SmartQueryChip[] = [];
+      for (const entry of entries) {
+        for (const id of [entry.ayah.id, entry.hadith.id]) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+          nodeIds.push(id);
+        }
+        chips.push({ label: entry.pairLabel, nodeId: entry.ayah.id });
+      }
+      return {
+        kind: "highlight",
+        title:
+          locale === "tr"
+            ? "Sebeb-i Nüzul Bağlantıları"
+            : "Asbab al-Nuzul Links",
+        subtitle:
+          locale === "tr"
+            ? `${entries.length} Sebeb-i Nüzul bağlantısı 3D'de vurgulandı`
+            : `${entries.length} Asbab al-Nuzul link${entries.length === 1 ? "" : "s"} highlighted in 3D`,
+        nodeIds,
+        chips,
+        emphasis: "asbab_nuzul",
       };
     }
   }

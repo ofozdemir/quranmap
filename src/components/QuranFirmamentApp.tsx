@@ -164,6 +164,8 @@ export default function QuranFirmamentApp() {
     title: string;
     subtitle: string;
     nodeIds: string[];
+    chips?: { label: string; nodeId: string }[];
+    emphasis?: "asbab_nuzul";
   } | null>(null);
 
   // Phase 25 — chronological Sîret guided journey (7 milestones, 610–632).
@@ -809,6 +811,8 @@ export default function QuranFirmamentApp() {
           title: res.title,
           subtitle: res.subtitle,
           nodeIds: validIds,
+          chips: res.chips?.filter((chip) => nodesById.has(chip.nodeId)),
+          emphasis: res.emphasis,
         });
         if (validIds.length === 1) {
           handleSelectNode(validIds[0]);
@@ -980,6 +984,7 @@ export default function QuranFirmamentApp() {
         journey={journeyCanvasState}
         selectedNodeId={selectedNodeId}
         highlightedNodeIds={highlightedNodeIds}
+        highlightAsbabNuzul={queryHighlight?.emphasis === "asbab_nuzul"}
         focusSeq={focusSeq}
         resetSeq={resetSeq}
         pathSteps={pathSteps}
@@ -1315,6 +1320,11 @@ export default function QuranFirmamentApp() {
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-200">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
                   <span className="truncate">{queryHighlight.title}</span>
+                  {queryHighlight.emphasis === "asbab_nuzul" && (
+                    <span className="shrink-0 rounded border border-amber-300/35 bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-200">
+                      {locale === "tr" ? "Sebeb-i Nüzul" : "Asbab al-Nuzul"}
+                    </span>
+                  )}
                 </div>
                 <div className="text-[11px] text-slate-400">
                   {queryHighlight.subtitle}
@@ -1330,28 +1340,47 @@ export default function QuranFirmamentApp() {
               </button>
             </div>
             <div className="mt-2 flex max-h-28 flex-wrap gap-1 overflow-y-auto">
-              {queryHighlight.nodeIds.slice(0, 80).map((nid) => {
-                const n = nodesById.get(nid);
-                if (!n) return null;
-                const isHadith = n.type === "hadith";
-                return (
-                  <button
-                    key={nid}
-                    type="button"
-                    onClick={() => handleSelectNode(nid)}
-                    className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
-                      selectedNodeId === nid
-                        ? "border-amber-300 bg-amber-400/20 text-amber-100"
-                        : isHadith
-                          ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-100 hover:border-emerald-300/60 hover:bg-emerald-400/20"
-                          : "border-white/15 bg-white/5 text-slate-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"
-                    }`}
-                  >
-                    {locale === "tr" ? n.nameTr : n.nameEn}
-                  </button>
-                );
-              })}
-              {queryHighlight.nodeIds.length > 80 && (
+              {queryHighlight.chips
+                ? queryHighlight.chips.map((chip) => {
+                    const n = nodesById.get(chip.nodeId);
+                    if (!n) return null;
+                    return (
+                      <button
+                        key={`${chip.nodeId}-${chip.label}`}
+                        type="button"
+                        onClick={() => handleSelectNode(chip.nodeId)}
+                        className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
+                          selectedNodeId === chip.nodeId
+                            ? "border-amber-300 bg-amber-400/20 text-amber-100"
+                            : "border-amber-300/30 bg-amber-400/10 text-amber-100 hover:border-amber-300/60 hover:bg-amber-400/20"
+                        }`}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })
+                : queryHighlight.nodeIds.slice(0, 80).map((nid) => {
+                    const n = nodesById.get(nid);
+                    if (!n) return null;
+                    const isHadith = n.type === "hadith";
+                    return (
+                      <button
+                        key={nid}
+                        type="button"
+                        onClick={() => handleSelectNode(nid)}
+                        className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
+                          selectedNodeId === nid
+                            ? "border-amber-300 bg-amber-400/20 text-amber-100"
+                            : isHadith
+                              ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-100 hover:border-emerald-300/60 hover:bg-emerald-400/20"
+                              : "border-white/15 bg-white/5 text-slate-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"
+                        }`}
+                      >
+                        {locale === "tr" ? n.nameTr : n.nameEn}
+                      </button>
+                    );
+                  })}
+              {!queryHighlight.chips && queryHighlight.nodeIds.length > 80 && (
                 <span className="px-1.5 py-0.5 text-[10px] text-slate-400">
                   +{queryHighlight.nodeIds.length - 80}
                 </span>

@@ -8,7 +8,7 @@ import type {
   Locale,
   VersesMap,
 } from "@/types/firmament";
-import { searchFirmament } from "@/lib/graphUtils";
+import { isAsbabNuzulQuery, searchFirmament } from "@/lib/graphUtils";
 import { getNodeColorHex } from "@/lib/hadith";
 import { parseAndRunSmartQuery, type SmartQueryResult } from "@/lib/smartQuery";
 import { TEXTS } from "@/lib/i18n";
@@ -72,6 +72,11 @@ export default function SearchBar({
     );
   }, [query, graph, verses, rootVerseIndex, locale, hadithSearch]);
 
+  const isAsbabQuery = useMemo(
+    () => isAsbabNuzulQuery(query),
+    [query]
+  );
+
   const results = useMemo(() => {
     if (!query.trim()) return [];
     return searchFirmament(
@@ -79,11 +84,11 @@ export default function SearchBar({
       graph.nodes,
       verses,
       locale,
-      16,
+      isAsbabQuery ? 64 : 16,
       hadithSearch,
       graph.edges
     );
-  }, [query, graph.nodes, verses, locale, hadithSearch]);
+  }, [query, graph.nodes, graph.edges, verses, locale, hadithSearch, isAsbabQuery]);
 
   // '/' shortcut to focus search, Esc to close
   useEffect(() => {
@@ -220,8 +225,11 @@ export default function SearchBar({
               <Sparkles className="h-4 w-4 shrink-0 text-cyan-300" />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-cyan-100">
-                  {locale === "tr" ? "Akıllı Keşif:" : "Smart Query:"}{" "}
-                  {smartPreview.title}
+                  {isAsbabQuery
+                    ? locale === "tr"
+                      ? "Tüm Sebeb-i Nüzulleri 3D'de Vurgula"
+                      : "Highlight all Asbab al-Nuzul in 3D"
+                    : `${locale === "tr" ? "Akıllı Keşif:" : "Smart Query:"} ${smartPreview.title}`}
                 </div>
                 <div className="text-[11px] text-slate-300">
                   {smartPreview.kind === "connect"
@@ -248,9 +256,11 @@ export default function SearchBar({
             results.map((hit) => {
               const n = hit.node;
               const dotColor = getNodeColorHex(n);
+              const nodeName = locale === "tr" ? n.nameTr : n.nameEn;
+              const isSpecial = Boolean(hit.badge || hit.pairLabel);
               return (
                 <button
-                  key={n.id}
+                  key={`${n.id}-${hit.pairLabel ?? ""}`}
                   type="button"
                   onClick={() => {
                     onSelect(n.id);
@@ -265,12 +275,26 @@ export default function SearchBar({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold text-slate-100 sm:text-sm">
-                        {locale === "tr" ? n.nameTr : n.nameEn}
+                        {hit.pairLabel ?? nodeName}
                       </span>
-                      <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300">
-                        {t.nodeTypes[n.type]}
-                      </span>
+                      {isSpecial && hit.badge ? (
+                        <span className="shrink-0 rounded border border-amber-300/35 bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                          {hit.badge}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300">
+                          {t.nodeTypes[n.type]}
+                        </span>
+                      )}
                     </div>
+                    {isSpecial && (
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-300">
+                        <span className="truncate">{nodeName}</span>
+                        <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">
+                          {t.nodeTypes[n.type]}
+                        </span>
+                      </div>
+                    )}
                     {hit.snippet && (
                       <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-400">
                         {hit.snippet}

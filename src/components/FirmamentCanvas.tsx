@@ -46,6 +46,8 @@ interface FirmamentCanvasProps {
   journey: JourneyCanvasState | null;
   selectedNodeId: string | null;
   highlightedNodeIds?: Set<string> | null;
+  /** Emphasize asbab_nuzul provenance arcs among the highlighted constellation. */
+  highlightAsbabNuzul?: boolean;
   focusSeq: number;
   resetSeq: number;
   pathSteps: PathStep[] | null;
@@ -158,6 +160,7 @@ export default function FirmamentCanvas({
   journey = null,
   selectedNodeId,
   highlightedNodeIds = null,
+  highlightAsbabNuzul = false,
   focusSeq,
   resetSeq,
   pathSteps,
@@ -186,6 +189,7 @@ export default function FirmamentCanvas({
     journey,
     selectedNodeId,
     highlightedNodeIds,
+    highlightAsbabNuzul,
     pathSteps,
     showLabels,
     hoveredId,
@@ -208,6 +212,7 @@ export default function FirmamentCanvas({
     journey,
     selectedNodeId,
     highlightedNodeIds,
+    highlightAsbabNuzul,
     pathSteps,
     showLabels,
     hoveredId,
@@ -759,6 +764,8 @@ export default function FirmamentCanvas({
       const {
         selectedNodeId: selId,
         hoveredId: hovId,
+        highlightedNodeIds: hSetArcs,
+        highlightAsbabNuzul: highlightAsbabArcs,
         pathSteps: pSteps,
         adjacency: adj,
         chains: chainList,
@@ -1021,6 +1028,43 @@ export default function FirmamentCanvas({
             const dst = nMap.get(neighbor);
             if (!hNode || !dst) continue;
             drawEdgeArc(hNode, dst, edge, 0.36);
+          }
+        }
+      }
+
+      // Smart-query Asbab al-Nuzul: emphasize every curved arc from the outer
+      // hadith ring inward to its linked Quranic ayah among the highlighted set.
+      if (
+        !jState &&
+        highlightAsbabArcs &&
+        layers.has("hadith") &&
+        hSetArcs &&
+        hSetArcs.size > 0
+      ) {
+        const style = EDGE_KIND_STYLES.asbab_nuzul;
+        for (const n of nodes) {
+          if (n.type !== "hadith" || !hSetArcs.has(n.id)) continue;
+          for (const { neighbor, edge } of adj.get(n.id) || []) {
+            if (edge.kind !== "asbab_nuzul" || !hSetArcs.has(neighbor)) continue;
+            const ayahNode = nMap.get(neighbor);
+            if (!ayahNode || ayahNode.type !== "ayah") continue;
+            const aIdx = nodeIndexMap.get(ayahNode.id);
+            if (
+              aIdx === undefined ||
+              filterRef.current.visibleMask[aIdx] === 0
+            ) {
+              continue;
+            }
+            // Warm white halo + gold base arc + rose companion glow.
+            addArc(n, ayahNode, "#fff7ed", 0.42, style.arcLift + 0.078);
+            addArc(n, ayahNode, style.color, 1.0, style.arcLift + 0.02);
+            addArc(
+              n,
+              ayahNode,
+              style.glowColor ?? "#fb7185",
+              0.58,
+              style.arcLift + 0.055
+            );
           }
         }
       }
@@ -1700,6 +1744,7 @@ export default function FirmamentCanvas({
     pathNodeIds,
     selectedNodeId,
     highlightedNodeIds,
+    highlightAsbabNuzul,
     hoveredId,
     activeLayers,
     pathSteps,
