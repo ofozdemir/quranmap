@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -95,6 +95,13 @@ export default function InspectorPanel({
 }: InspectorPanelProps) {
   const t = TEXTS[locale];
   const [showAllRootOcc, setShowAllRootOcc] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Reset scroll to top whenever the inspected node changes (links, search,
+  // Connect, Book Explorer, Back/Forward, or switching Ayah/Hadith/Narrator).
+  useEffect(() => {
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [node.id]);
 
   const verse = node.type === "ayah" && node.key && verses ? verses[node.key] : null;
   const surahMeta =
@@ -258,7 +265,10 @@ export default function InspectorPanel({
       </div>
 
       {/* Scrollable Body */}
-      <div className="space-y-4 overflow-y-auto p-4 text-xs">
+      <div
+        ref={scrollContainerRef}
+        className="space-y-4 overflow-y-auto p-4 text-xs"
+      >
         {/* Description for Ontology/Surah/Root nodes (hadith & narrator views render their own) */}
         {node.type !== "hadith" && node.type !== "narrator" && (node.descTr || node.descEn) && (
           <p className="leading-relaxed text-slate-300">
